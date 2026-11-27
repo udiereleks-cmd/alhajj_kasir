@@ -2,318 +2,1141 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Toko — Ringkasan Publik (Read-Only)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Al-HAJJ_kasir.pro — POS Toko Sembako</title>
+
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
   <style>
+    :root {
+      --bg-page: #f6f5fc;
+      --bg-card: rgba(255, 255, 255, 0.94);
+      --bg-elevated: #f3f1fa;
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --border-subtle: rgba(24, 24, 27, 0.08);
+      --accent-primary: #e11d74;
+      --accent-secondary: #7c3aed;
+    }
+    body.dark-mode {
+      --bg-page: #0f1016;
+      --bg-card: rgba(24, 26, 36, 0.94);
+      --bg-elevated: #1e2130;
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+    }
     body {
-      font-family: 'Nunito', system-ui, sans-serif;
-      background: radial-gradient(circle at 10% 5%, rgba(251, 207, 232, 0.45), transparent 40%),
-                  radial-gradient(circle at 90% 10%, rgba(186, 230, 253, 0.48), transparent 42%),
-                  #f6f5fc;
-      color: #18181b;
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      margin: 0;
+      padding-bottom: 84px;
+      overflow-x: hidden;
     }
-    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
-    .dash-card {
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(24, 24, 27, 0.08);
+    .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, monospace; }
+    .app-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
       border-radius: 1.15rem;
-      box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.1);
+      box-shadow: 0 8px 22px -8px rgba(79, 70, 229, 0.12);
     }
-    .btn-dash-accent {
-      background: linear-gradient(135deg, #e11d74, #7c3aed);
+    .app-elevated {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.9rem;
+    }
+    .app-input {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 0.85rem;
+      outline: none;
+    }
+    .app-input:focus {
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(225, 29, 116, 0.14);
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
       color: #ffffff;
+      border-radius: 0.85rem;
+    }
+    .bg-accent-soft { background: rgba(225, 29, 116, 0.12); }
+    .text-accent { color: var(--accent-primary); }
+
+    @media print {
+      body * { visibility: hidden; }
+      #printAreaContainer, #printAreaContainer * { visibility: visible; }
+      #printAreaContainer {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+      }
     }
   </style>
 </head>
-<body class="min-h-screen p-3.5 sm:p-6">
-  <div class="max-w-5xl mx-auto space-y-4">
+<body class="min-h-screen">
 
-    <!-- Header Toko dengan Logo Sesuai Aplikasi -->
-    <header class="dash-card p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div id="dashStoreLogoBox" class="w-12 h-12 rounded-2xl btn-dash-accent flex items-center justify-center shrink-0 overflow-hidden shadow-sm"></div>
-          <div class="min-w-0">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/10 text-pink-700 text-[11px] font-extrabold mb-0.5">
-              <span>📊</span><span>DASHBOARD PANTAU TOKO (LIHAT SAJA)</span>
-            </div>
-            <h1 id="dashStoreName" class="text-lg sm:text-2xl font-black truncate">Al-HAJJ_kasir.pro</h1>
-            <p class="text-xs font-semibold text-slate-600 truncate">
-              WA: <span id="dashStorePhone" class="font-mono-code font-bold text-slate-800">-</span> • <span id="dashStoreAddress">-</span>
-            </p>
+  <div id="statusToast" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-extrabold shadow-xl max-w-[92vw] text-center"></div>
+
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-[var(--bg-card)] border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="headerStoreLogoBox" class="w-10 h-10 rounded-xl btn-accent flex items-center justify-center font-black shrink-0 overflow-hidden shadow-sm"></div>
+        <div class="min-w-0">
+          <h1 id="headerStoreName" class="text-sm sm:text-base font-black truncate leading-tight">Al-HAJJ_kasir.pro</h1>
+          <p id="headerStoreTagline" class="text-[11px] text-[var(--text-secondary)] truncate">Kasir Sembako & Katalog Online</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="pushToGoogleSheets(true, true)" title="Upload ke Google Sheets"
+          class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold transition">
+          ⬆️ Push
+        </button>
+        <button type="button" onclick="pullFromGoogleSheets(true)" title="Tarik dari Google Sheets"
+          class="px-2.5 py-1.5 rounded-xl app-elevated text-[11px] font-extrabold hover:border-pink-400 transition">
+          🔄 Pull
+        </button>
+        <button type="button" onclick="toggleDarkMode()" title="Mode Gelap/Terang"
+          class="w-8 h-8 rounded-xl app-elevated flex items-center justify-center text-xs">
+          🌓
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto p-3.5 space-y-4">
+
+    <!-- 1. BERANDA / RINGKASAN -->
+    <section id="sec-home" class="app-section space-y-3.5">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="app-card p-3.5">
+          <div class="text-[11px] font-bold text-[var(--text-secondary)]">💰 Omzet Hari Ini</div>
+          <div id="homeTodaySales" class="text-base sm:text-xl font-black text-accent font-mono-code mt-1">Rp 0</div>
+          <div id="homeTodayCount" class="text-[11px] text-[var(--text-muted)]">0 transaksi</div>
+        </div>
+        <div class="app-card p-3.5">
+          <div class="text-[11px] font-bold text-[var(--text-secondary)]">📈 Laba Hari Ini</div>
+          <div id="homeTodayProfit" class="text-base sm:text-xl font-black text-emerald-600 font-mono-code mt-1">Rp 0</div>
+          <div class="text-[11px] text-[var(--text-muted)]">Estimasi kotor</div>
+        </div>
+        <div class="app-card p-3.5">
+          <div class="text-[11px] font-bold text-[var(--text-secondary)]">🛍️ Order Online Baru</div>
+          <div id="homeNewOrdersCount" class="text-base sm:text-xl font-black text-indigo-600 font-mono-code mt-1">0</div>
+          <button type="button" onclick="navigateTo('online')" class="text-[11px] font-extrabold text-accent underline">Lihat Pesanan →</button>
+        </div>
+        <div class="app-card p-3.5">
+          <div class="text-[11px] font-bold text-[var(--text-secondary)]">📒 Total Kasbon</div>
+          <div id="homeTotalReceivable" class="text-base sm:text-xl font-black text-amber-600 font-mono-code mt-1">Rp 0</div>
+          <div id="homeSyncTimeText" class="text-[10px] font-mono-code text-[var(--text-muted)] truncate">Sync: -</div>
+        </div>
+      </div>
+
+      <div class="app-card p-3.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="min-w-0 space-y-0.5">
+          <div class="font-black">📍 Lokasi Toko: <span id="homeStoreAddressText" class="font-bold text-[var(--text-secondary)]">-</span></div>
+          <div class="text-[11px] font-mono-code text-[var(--text-muted)]">GPS: -3.3246843005516995, 114.69972757135368</div>
+        </div>
+        <a href="https://www.google.com/maps/search/?api=1&query=-3.3246843005516995,114.69972757135368"
+          target="_blank" rel="noopener noreferrer"
+          class="px-3 py-1.5 rounded-xl app-elevated font-extrabold text-accent shrink-0">
+          🗺️ Buka Maps
+        </a>
+      </div>
+
+      <div class="app-card p-3.5 space-y-2.5">
+        <h2 class="text-xs font-black uppercase tracking-wider text-[var(--text-secondary)]">Menu Cepat Toko</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-extrabold">
+          <button type="button" onclick="navigateTo('pos')" class="p-3 rounded-xl btn-accent text-left">🛒 Buka Kasir POS</button>
+          <button type="button" onclick="navigateTo('products')" class="p-3 rounded-xl app-elevated text-left">📦 Produk & Stok Opname</button>
+          <button type="button" onclick="navigateTo('online')" class="p-3 rounded-xl app-elevated text-left">📲 Order Online & Link</button>
+          <button type="button" onclick="navigateTo('settings')" class="p-3 rounded-xl app-elevated text-left">🎨 Logo, Struk & Sheets</button>
+        </div>
+      </div>
+
+      <div class="app-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black">🧾 Nota Penjualan Terakhir</h2>
+          <button type="button" onclick="exportFullFinancialExcel()" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">📊 Excel</button>
+        </div>
+        <div id="homeRecentTxList" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 2. KASIR POS -->
+    <section id="sec-pos" class="app-section hidden space-y-3.5">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-3.5">
+        <div class="lg:col-span-2 app-card p-3.5 space-y-2.5">
+          <div class="flex gap-2">
+            <input id="posSearchInput" type="search" oninput="renderPosModule()" placeholder="Cari nama produk atau scan barcode..." class="flex-1 app-input px-3 py-2 text-xs sm:text-sm" />
+            <button type="button" onclick="openCameraScanner('pos')" class="px-3 py-2 rounded-xl btn-accent text-xs font-extrabold">📷 Scan</button>
           </div>
+          <div id="posCategoryPills" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+          <div id="posProductGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-[56vh] overflow-y-auto pr-0.5"></div>
         </div>
 
-        <div class="flex items-center gap-2 shrink-0">
-          <span id="dashSyncStatus" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Memuat...</span>
-          <button type="button" onclick="loadDashboardData(true)"
-            class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold transition">
-            🔄 Refresh
-          </button>
-        </div>
-      </div>
+        <div class="app-card p-3.5 space-y-2.5 flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-black">🧺 Keranjang Kasir</h2>
+              <button type="button" onclick="clearPosCart()" class="text-[11px] font-extrabold text-rose-600">Kosongkan</button>
+            </div>
+            <select id="posCustomerSelect" onchange="renderPosCart()" class="w-full app-input px-2.5 py-2 text-xs font-bold"></select>
+            <div id="posCartList" class="space-y-1.5 max-h-60 overflow-y-auto text-xs"></div>
+          </div>
 
-      <!-- Kontrol Auto Refresh -->
-      <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer">
-          <input id="dashAutoRefreshToggle" type="checkbox" checked onchange="configureDashAutoRefresh()" class="w-4 h-4 accent-pink-600" />
-          <span>⚡ Refresh Otomatis</span>
-        </label>
-        <div class="flex items-center gap-2">
-          <span id="dashLastUpdated" class="text-[11px] font-mono-code text-slate-500">Update: -</span>
-          <select id="dashIntervalSelect" onchange="configureDashAutoRefresh()" class="px-2.5 py-1 rounded-xl bg-slate-100 font-extrabold">
-            <option value="3000">3 dtk</option>
-            <option value="5000" selected>5 dtk</option>
-            <option value="10000">10 dtk</option>
-            <option value="30000">30 dtk</option>
-          </select>
-        </div>
-      </div>
+          <div class="pt-2.5 border-t border-[var(--border-subtle)] space-y-2 text-xs">
+            <div class="flex justify-between font-bold">
+              <span>Subtotal</span>
+              <span id="posSubtotalText" class="font-mono-code">Rp 0</span>
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <span>Diskon (Rp)</span>
+              <input id="posDiscountInput" type="number" min="0" value="0" oninput="renderPosCart()" class="w-28 app-input px-2 py-1 text-right font-mono-code font-bold" />
+            </div>
+            <div class="flex justify-between text-base font-black text-accent">
+              <span>TOTAL</span>
+              <span id="posGrandTotalText" class="font-mono-code">Rp 0</span>
+            </div>
 
-      <!-- Kontrol Ganti Logo Toko & Background Dashboard (Hanya Muncul di Mode Admin/Kasir) -->
-      <div id="dashAdminAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-extrabold text-slate-700">🎨 [Mode Admin] Ganti Logo Toko & Background Dashboard</span>
-          <div class="flex items-center gap-1.5">
-            <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
-              🖼️ Ganti Logo
-              <input id="dashLogoFileInput" type="file" accept="image/*" onchange="handleDashLogoChange(event)" class="hidden" />
-            </label>
-            <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
-              🌄 Foto BG
-              <input id="dashBgFileInput" type="file" accept="image/*" onchange="handleDashBgPhotoChange(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="resetDashAppearanceCustom()" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 font-extrabold">
-              Reset
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <select id="posPaymentMethodSelect" onchange="renderPosCart()" class="app-input px-2 py-2 font-extrabold">
+                <option value="Tunai">Tunai</option>
+                <option value="QRIS">QRIS</option>
+                <option value="Transfer">Transfer</option>
+                <option value="Kasbon">Kasbon</option>
+              </select>
+              <input id="posCashPaidInput" type="number" min="0" placeholder="Uang Bayar" oninput="renderPosCart()" class="col-span-2 app-input px-2.5 py-2 font-mono-code font-bold" />
+            </div>
+            <div class="flex justify-between font-extrabold text-emerald-600">
+              <span>Kembalian</span>
+              <span id="posChangeText" class="font-mono-code">Rp 0</span>
+            </div>
+
+            <button type="button" onclick="processPosCheckout()" class="w-full py-3 btn-accent text-sm font-black">
+              ✅ BAYAR & CETAK STRUK
             </button>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <button type="button" onclick="applyDashBgPreset('pastel')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌸 Pastel</button>
-          <button type="button" onclick="applyDashBgPreset('mint')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌿 Mint Segar</button>
-          <button type="button" onclick="applyDashBgPreset('sunset')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌅 Senja Hangat</button>
-          <button type="button" onclick="applyDashBgPreset('ocean')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌊 Biru Laut</button>
-          <button type="button" onclick="applyDashBgPreset('dark')" class="px-2.5 py-1 rounded-full bg-slate-900 text-white font-extrabold shrink-0">🌙 Gelap Elegan</button>
+      </div>
+    </section>
+
+    <!-- 3. PRODUK, STOK OPNAME & PELANGGAN -->
+    <section id="sec-products" class="app-section hidden space-y-3.5">
+      <div class="app-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 id="prodFormTitle" class="text-sm font-black">➕ Tambah / Edit Produk</h2>
+          <button type="button" onclick="resetProductForm()" class="text-xs font-extrabold text-[var(--text-secondary)]">Reset Form</button>
+        </div>
+        <form onsubmit="saveProductForm(event)" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <input type="hidden" id="prodEditId" />
+          <input id="prodNameInput" type="text" required placeholder="Nama Produk *" class="col-span-2 app-input px-3 py-2 font-bold" />
+          <input id="prodSkuInput" type="text" placeholder="Kode / Barcode" class="app-input px-3 py-2 font-mono-code" />
+          <input id="prodCategoryInput" type="text" placeholder="Kategori (Sembako)" class="app-input px-3 py-2" />
+          <input id="prodBuyPriceInput" type="number" min="0" placeholder="Harga Modal" class="app-input px-3 py-2 font-mono-code" />
+          <input id="prodPriceInput" type="number" min="0" required placeholder="Harga Ecer *" class="app-input px-3 py-2 font-mono-code font-bold" />
+          <input id="prodGrosirPriceInput" type="number" min="0" placeholder="Harga Grosir" class="app-input px-3 py-2 font-mono-code" />
+          <input id="prodGrosirMinInput" type="number" min="2" value="5" placeholder="Min Qty Grosir" class="app-input px-3 py-2 font-mono-code" />
+          <input id="prodStockInput" type="number" min="0" value="0" placeholder="Stok Awal" class="app-input px-3 py-2 font-mono-code font-bold" />
+          <input id="prodUnitInput" type="text" value="pcs" placeholder="Satuan (pcs/kg)" class="app-input px-3 py-2" />
+          <input id="prodPhotoInput" type="url" placeholder="URL Foto Produk (opsional)" class="col-span-2 app-input px-3 py-2" />
+          <button type="submit" class="col-span-2 sm:col-span-4 py-2.5 btn-accent font-black">💾 Simpan Produk</button>
+        </form>
+      </div>
+
+      <div class="app-card p-3.5 space-y-2.5">
+        <h2 class="text-sm font-black">📋 Catat Mutasi Stok Opname (IN / OUT)</h2>
+        <form onsubmit="submitOpnameMutation(event)" class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          <select id="opnameProductSelect" class="col-span-2 app-input px-2.5 py-2 font-bold"></select>
+          <select id="opnameTypeSelect" class="app-input px-2.5 py-2 font-extrabold">
+            <option value="IN">IN (Barang Masuk)</option>
+            <option value="OUT">OUT (Keluar/Rusak)</option>
+          </select>
+          <input id="opnameQtyInput" type="number" min="1" value="1" required placeholder="Jumlah" class="app-input px-2.5 py-2 font-mono-code font-bold" />
+          <input id="opnameReasonInput" type="text" placeholder="Keterangan (Kulakan)" class="col-span-2 sm:col-span-1 app-input px-2.5 py-2" />
+          <button type="submit" class="col-span-2 sm:col-span-5 py-2 rounded-xl bg-emerald-600 text-white font-black">✅ Simpan Mutasi Stok</button>
+        </form>
+      </div>
+
+      <div class="app-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-black">📦 Daftar Produk (<span id="manageProdCount">0</span>)</h2>
+          <input id="manageProdSearch" type="search" oninput="renderManageProductsList()" placeholder="Filter produk..." class="w-44 app-input px-2.5 py-1.5 text-xs" />
+        </div>
+        <div id="manageProductsList" class="space-y-2 text-xs"></div>
+      </div>
+
+      <div class="app-card p-3.5 space-y-2.5">
+        <h2 class="text-sm font-black">👥 Pelanggan, Kasbon & Poin Loyalitas</h2>
+        <form onsubmit="addCustomerRecord(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+          <input id="custNameInput" type="text" required placeholder="Nama Pelanggan *" class="app-input px-3 py-2 font-bold" />
+          <input id="custPhoneInput" type="tel" placeholder="No. WhatsApp" class="app-input px-3 py-2 font-mono-code" />
+          <input id="custAddressInput" type="text" placeholder="Alamat" class="app-input px-3 py-2" />
+          <button type="submit" class="py-2 btn-accent font-black">+ Tambah Pelanggan</button>
+        </form>
+        <div id="customersList" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 4. PESANAN ONLINE & LINK PUBLIK -->
+    <section id="sec-online" class="app-section hidden space-y-3.5">
+      <div class="app-card p-3.5 space-y-2.5">
+        <h2 class="text-sm font-black">🔗 Link Katalog Pelanggan & Dashboard Pantau</h2>
+        <div class="space-y-2 text-xs">
+          <div>
+            <label class="font-extrabold text-[var(--text-secondary)]">Link Katalog Order Pelanggan (order.html):</label>
+            <div class="flex gap-1.5 mt-1">
+              <input id="publicOrderUrlInput" type="text" readonly class="flex-1 app-input px-2.5 py-2 font-mono-code text-[11px]" />
+              <button type="button" onclick="copyTextField('publicOrderUrlInput', 'Link Katalog')" class="px-3 py-2 rounded-xl btn-accent font-extrabold">Salin</button>
+              <a id="previewOrderModeLink" target="_blank" class="px-3 py-2 rounded-xl app-elevated font-extrabold flex items-center">Buka</a>
+            </div>
+          </div>
+          <div>
+            <label class="font-extrabold text-[var(--text-secondary)]">Link Dashboard Pemilik Read-Only (dashboard.html):</label>
+            <div class="flex gap-1.5 mt-1">
+              <input id="publicDashboardUrlInput" type="text" readonly class="flex-1 app-input px-2.5 py-2 font-mono-code text-[11px]" />
+              <button type="button" onclick="copyTextField('publicDashboardUrlInput', 'Link Dashboard')" class="px-3 py-2 rounded-xl bg-slate-900 text-white font-extrabold">Salin</button>
+              <a id="previewDashboardModeLink" target="_blank" class="px-3 py-2 rounded-xl app-elevated font-extrabold flex items-center">Buka</a>
+            </div>
+          </div>
         </div>
       </div>
-    </header>
 
-    <!-- 4 Kartu Ringkasan Utama -->
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="dash-card p-3.5">
-        <div class="text-xs font-bold text-slate-500">💰 Total Penjualan</div>
-        <div id="dashSalesTotal" class="text-base sm:text-xl font-black text-pink-600 font-mono-code mt-1">Rp 0</div>
-        <div id="dashSalesCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Nota</div>
-      </div>
-      <div class="dash-card p-3.5">
-        <div class="text-xs font-bold text-slate-500">📦 Pembelian / IN</div>
-        <div id="dashPurchaseTotal" class="text-base sm:text-xl font-black text-emerald-600 font-mono-code mt-1">Rp 0</div>
-        <div id="dashPurchaseQty" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Unit Masuk</div>
-      </div>
-      <div class="dash-card p-3.5">
-        <div class="text-xs font-bold text-slate-500">📒 Hutang Pelanggan</div>
-        <div id="dashReceivableTotal" class="text-base sm:text-xl font-black text-amber-600 font-mono-code mt-1">Rp 0</div>
-        <div id="dashReceivableCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Pelanggan Kasbon</div>
-      </div>
-      <div class="dash-card p-3.5">
-        <div class="text-xs font-bold text-slate-500">⭐ Total Poin Pelanggan</div>
-        <div id="dashTotalPoints" class="text-base sm:text-xl font-black text-indigo-600 font-mono-code mt-1">0 pt</div>
-        <div id="dashCustomerCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Member</div>
+      <div class="app-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black">🛍️ Daftar Pesanan Online Masuk</h2>
+          <button type="button" onclick="pullFromGoogleSheets(true)" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-extrabold">🔄 Tarik Order</button>
+        </div>
+        <div id="onlineOrderStatusPills" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+        <div id="onlineOrdersList" class="space-y-2.5 text-xs"></div>
       </div>
     </section>
 
-    <!-- Daftar Produk & Stok (Read-Only) -->
-    <section class="dash-card p-4 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-black">📦 Daftar Produk & Sisa Stok (Read-Only)</h2>
-        <input id="dashProductSearch" type="search" oninput="renderFilteredProducts()" placeholder="Cari produk..."
-          class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs w-48" />
-      </div>
-      <div id="dashProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs max-h-72 overflow-y-auto"></div>
-    </section>
+    <!-- 5. PENGATURAN LOGO, IDENTITAS, STRUK & GOOGLE SHEETS -->
+    <section id="sec-settings" class="app-section hidden space-y-3.5">
+      <div class="app-card p-3.5 space-y-3">
+        <h2 class="text-sm font-black">🎨 Logo Toko & Identitas (Otomatis Sinkron ke Order & Dashboard)</h2>
+        <div class="flex items-center gap-3">
+          <div id="settingsLogoPreview" class="w-16 h-16 rounded-2xl btn-accent flex items-center justify-center overflow-hidden shrink-0"></div>
+          <div class="space-y-1.5 text-xs">
+            <input id="logoFileInput" type="file" accept="image/*" onchange="handleStoreLogoUpload(event)" class="block text-xs" />
+            <button type="button" onclick="removeStoreLogo()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 font-extrabold">Hapus Logo</button>
+            <p class="text-[11px] text-[var(--text-muted)]">Logo otomatis dikompres ringan & di-Push ke Google Sheets agar tampil sama di link Order & Dashboard.</p>
+          </div>
+        </div>
 
-    <!-- Hutang Pelanggan & Poin Loyalitas -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-      <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black">📒 Daftar Hutang / Kasbon Pelanggan</h2>
-        <div id="dashDebtCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <input id="setStoreName" type="text" placeholder="Nama Toko" onchange="saveStoreSettings()" class="app-input px-3 py-2 font-bold" />
+          <input id="setStoreTagline" type="text" placeholder="Tagline Toko" onchange="saveStoreSettings()" class="app-input px-3 py-2" />
+          <input id="setStorePhone" type="tel" placeholder="No. WhatsApp Toko (08...)" onchange="saveStoreSettings()" class="app-input px-3 py-2 font-mono-code" />
+          <input id="setStoreAddress" type="text" placeholder="Alamat Toko" onchange="saveStoreSettings()" class="app-input px-3 py-2" />
+          <input id="setReceiptFooter" type="text" placeholder="Catatan Bawah Struk" onchange="saveStoreSettings()" class="sm:col-span-2 app-input px-3 py-2" />
+        </div>
+        <button type="button" onclick="saveStoreSettings(true)" class="px-4 py-2 btn-accent text-xs font-black">💾 Simpan Identitas & Push Logo</button>
       </div>
-      <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black">⭐ Poin Loyalitas Pelanggan</h2>
-        <div id="dashPointsCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
-      </div>
-    </section>
 
-    <!-- Riwayat Stok Opname IN & OUT -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-      <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black text-emerald-700">📥 Riwayat Opname IN (Barang Masuk)</h2>
-        <div id="dashOpnameInList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+      <div class="app-card p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black">📗 Koneksi Google Sheets Cloud</h2>
+          <span id="gsStatusBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[11px] font-extrabold">Siap</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <input id="gsWebAppUrlInput" type="url" placeholder="URL Web App Google Apps Script (.../exec)" class="w-full app-input px-3 py-2 font-mono-code" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="gsStoreKeyInput" type="text" placeholder="Store Key (alhajj-store-01)" class="app-input px-3 py-2 font-mono-code font-bold" />
+            <label class="flex items-center gap-2 app-elevated px-3 py-2 font-extrabold cursor-pointer">
+              <input id="gsAutoPushCheck" type="checkbox" checked />
+              <span>Auto-Push Saat Ubah</span>
+            </label>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveGoogleSheetsConfig(true)" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white font-extrabold">💾 Simpan URL</button>
+            <button type="button" onclick="pushToGoogleSheets(true, true)" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white font-extrabold">⬆️ Push Sekarang</button>
+            <button type="button" onclick="pullFromGoogleSheets(true)" class="px-3.5 py-2 rounded-xl btn-accent font-extrabold">⬇️ Pull Sekarang</button>
+          </div>
+        </div>
       </div>
-      <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black text-rose-700">📤 Riwayat Opname OUT (Barang Keluar)</h2>
-        <div id="dashOpnameOutList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+
+      <div class="app-card p-3.5 space-y-2">
+        <h2 class="text-sm font-black">💾 Backup & Restore File JSON</h2>
+        <div class="flex flex-wrap gap-2 text-xs font-extrabold">
+          <button type="button" onclick="exportBackupJson()" class="px-3.5 py-2 rounded-xl app-elevated">⬇️ Unduh Backup JSON</button>
+          <label class="px-3.5 py-2 rounded-xl app-elevated cursor-pointer">
+            ⬆️ Pulihkan JSON
+            <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden" />
+          </label>
+        </div>
       </div>
     </section>
+  </main>
+
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[var(--bg-card)] border-t border-[var(--border-subtle)] backdrop-blur-md">
+    <div class="max-w-5xl mx-auto grid grid-cols-5 text-[11px] font-extrabold">
+      <button type="button" onclick="navigateTo('home')" data-nav="home" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-accent">
+        <span>🏠</span><span>Beranda</span>
+      </button>
+      <button type="button" onclick="navigateTo('pos')" data-nav="pos" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-[var(--text-secondary)]">
+        <span>🛒</span><span>Kasir</span>
+      </button>
+      <button type="button" onclick="navigateTo('products')" data-nav="products" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-[var(--text-secondary)]">
+        <span>📦</span><span>Produk</span>
+      </button>
+      <button type="button" onclick="navigateTo('online')" data-nav="online" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-[var(--text-secondary)] relative">
+        <span>🛍️</span><span>Online</span>
+        <span id="navOnlineBadge" class="hidden absolute top-1.5 right-4 px-1.5 rounded-full bg-rose-600 text-white text-[9px]">0</span>
+      </button>
+      <button type="button" onclick="navigateTo('settings')" data-nav="settings" class="nav-btn py-2.5 flex flex-col items-center gap-0.5 text-[var(--text-secondary)]">
+        <span>⚙️</span><span>Setelan</span>
+      </button>
+    </div>
+  </nav>
+
+  <div id="receiptModal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="app-card w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black">🧾 Struk Transaksi</h3>
+        <button type="button" onclick="document.getElementById('receiptModal').classList.add('hidden')" class="text-xs font-black px-2 py-1 rounded-lg app-elevated">✕</button>
+      </div>
+      <div id="printAreaContainer" class="p-3 rounded-xl bg-white text-black font-mono-code text-xs whitespace-pre-wrap border"></div>
+      <div class="grid grid-cols-2 gap-2 text-xs font-extrabold">
+        <button type="button" onclick="window.print()" class="py-2 rounded-xl bg-slate-900 text-white">🖨️ Cetak</button>
+        <button type="button" onclick="document.getElementById('receiptModal').classList.add('hidden')" class="py-2 rounded-xl btn-accent">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="barcodeModal" class="hidden fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-4">
+    <div class="app-card w-full max-w-xs p-4 space-y-3 text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black">🏷️ Barcode Produk</h3>
+        <button type="button" onclick="document.getElementById('barcodeModal').classList.add('hidden')" class="text-xs font-black px-2 py-1 rounded-lg app-elevated">✕</button>
+      </div>
+      <div id="barcodeModalTitle" class="text-xs font-extrabold"></div>
+      <div class="bg-white p-3 rounded-xl flex justify-center">
+        <svg id="barcodeSvgCanvas"></svg>
+      </div>
+      <button type="button" onclick="document.getElementById('barcodeModal').classList.add('hidden')" class="w-full py-2 rounded-xl btn-accent text-xs font-extrabold">Tutup</button>
+    </div>
+  </div>
+
+  <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="app-card w-full max-w-sm p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black">📷 Scan / Input Barcode</h3>
+        <button type="button" onclick="closeCameraScanner()" class="text-xs font-black px-2 py-1 rounded-lg app-elevated">✕</button>
+      </div>
+      <video id="cameraVideoEl" autoplay playsinline class="w-full h-44 object-cover rounded-xl bg-black"></video>
+      <div class="flex gap-2">
+        <input id="manualBarcodeInput" type="text" placeholder="Ketik/scan barcode lalu Enter" onkeydown="if(event.key==='Enter') submitManualBarcode()" class="flex-1 app-input px-3 py-2 text-xs font-mono-code" />
+        <button type="button" onclick="submitManualBarcode()" class="px-3 py-2 btn-accent text-xs font-extrabold">OK</button>
+      </div>
+    </div>
   </div>
 
   <script>
+    const STORAGE_KEY = 'alhajj_kasir_pro_gs_v1';
     const DEFAULT_GS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzZbYvIuxEeAzOXskz9gxt2_jIoBHjbK4Mf013AfjGkmIZl8BktCEMtOY9S9Zdwzxlo/exec';
-    const MAIN_LOCAL_STORAGE_KEY = 'alhajj_kasir_pro_gs_v1';
-    const DASH_APPEARANCE_KEY = 'alhajj_dashboard_appearance_v1';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
+    const STORE_LOCATION_COORDS = '-3.3246843005516995, 114.69972757135368';
+    const ORDER_STATUSES = ['Baru', 'Diterima', 'Diproses', 'Selesai', 'Ditolak'];
 
-    const dashUrlParams = new URLSearchParams(window.location.search);
-    const isDashAdminMode = dashUrlParams.get('admin') === '1' || dashUrlParams.get('kasir') === '1';
-
-    const DEFAULT_STORE_LOGO_SVG = `
-      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none">
+    const DEFAULT_LOGO_SVG = `
+      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
         <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
         <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
       </svg>
     `;
 
-    const DASH_BG_PRESETS = {
-      pastel: "radial-gradient(circle at 10% 5%, rgba(251, 207, 232, 0.45), transparent 40%), radial-gradient(circle at 90% 10%, rgba(186, 230, 253, 0.48), transparent 42%), #f6f5fc",
-      mint: "radial-gradient(circle at 15% 10%, rgba(110, 231, 183, 0.42), transparent 45%), radial-gradient(circle at 85% 20%, rgba(165, 243, 252, 0.45), transparent 45%), #ecfdf5",
-      sunset: "radial-gradient(circle at 15% 10%, rgba(253, 186, 116, 0.45), transparent 45%), radial-gradient(circle at 85% 15%, rgba(249, 168, 212, 0.42), transparent 45%), #fff7ed",
-      ocean: "radial-gradient(circle at 15% 10%, rgba(125, 211, 252, 0.48), transparent 45%), radial-gradient(circle at 85% 20%, rgba(165, 180, 252, 0.42), transparent 45%), #eff6ff",
-      dark: "radial-gradient(circle at 20% 10%, rgba(225, 29, 116, 0.22), transparent 45%), radial-gradient(circle at 80% 15%, rgba(124, 58, 237, 0.22), transparent 45%), #11131d"
-    };
+    function createDefaultState() {
+      return {
+        activeSection: 'home',
+        darkMode: false,
+        settings: {
+          storeName: 'Al-HAJJ_kasir.pro',
+          storeTagline: 'Belanja Hemat & Lengkap Setiap Hari',
+          storePhone: '081234567890',
+          storeAddress: 'Jl. Raya Pasar Sembako No. 88',
+          storeCoords: STORE_LOCATION_COORDS,
+          appLogoDataUrl: '',
+          receiptFooter: 'Terima kasih telah berbelanja!'
+        },
+        googleSheets: {
+          webAppUrl: DEFAULT_GS_WEB_APP_URL,
+          storeKey: DEFAULT_STORE_KEY,
+          autoPush: true,
+          lastSyncAt: ''
+        },
+        loyalty: { enabled: true, earnPerRp: 10000, pointValueRp: 100 },
+        products: [
+          { id: 'p-1', sku: '8991001', name: 'Beras Pandan Wangi 5kg', category: 'Sembako', buyPrice: 65000, price: 72000, grosirPrice: 70000, grosirMinQty: 3, stock: 25, unit: 'sak', photo: '' },
+          { id: 'p-2', sku: '8991002', name: 'Minyak Goreng Kita 2L', category: 'Sembako', buyPrice: 30000, price: 34000, grosirPrice: 32500, grosirMinQty: 6, stock: 40, unit: 'pouch', photo: '' },
+          { id: 'p-3', sku: '8991003', name: 'Gula Pasir Gulaku 1kg', category: 'Sembako', buyPrice: 15500, price: 17500, grosirPrice: 16800, grosirMinQty: 5, stock: 30, unit: 'kg', photo: '' }
+        ],
+        transactions: [],
+        opnameLogs: [],
+        cashflow: [],
+        customers: [],
+        supplierDebts: [],
+        onlineOrders: []
+      };
+    }
 
-    let cachedProducts = [];
-    let cachedPayload = null;
-    let dashTimer = null;
-    let dashAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
-    let customLogoDataUrl = '';
-    let isSyncingDashAppearance = false;
+    let state = (() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = createDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          settings: { ...def.settings, ...(parsed.settings || {}), storeCoords: STORE_LOCATION_COORDS },
+          googleSheets: { ...def.googleSheets, ...(parsed.googleSheets || {}) }
+        };
+      } catch (_) {
+        return createDefaultState();
+      }
+    })();
+
+    let posCart = [];
+    let posCategoryFilter = 'Semua';
+    let onlineStatusFilter = 'Semua';
+    let isGsSyncBusy = false;
+    let logoLockUntil = 0;
+    let cameraStream = null;
 
     function formatRp(num) {
       return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
-    function getSourceUrl() {
-      const params = new URLSearchParams(window.location.search);
-      return (params.get('src') || DEFAULT_GS_WEB_APP_URL).trim();
+    function todayIsoDate() {
+      return new Date().toISOString().slice(0, 10);
     }
 
-    /**
-     * Memuat preferensi latar belakang dashboard dari penyimpanan lokal.
-     */
-    function loadDashAppearancePrefs() {
+    function showStatusToast(msg) {
+      const el = document.getElementById('statusToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function saveState(skipAutoPush = false, forcePush = false) {
       try {
-        const raw = localStorage.getItem(DASH_APPEARANCE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          dashAppearance = {
-            bgPreset: parsed.bgPreset || 'pastel',
-            bgPhotoDataUrl: parsed.bgPhotoDataUrl || ''
-          };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+      updateGlobalBadges();
+      if (!skipAutoPush && (forcePush || (state.googleSheets?.autoPush && state.googleSheets?.webAppUrl))) {
+        pushToGoogleSheets(false, forcePush);
+      }
+    }
+
+    function applyAllAppearance() {
+      document.body.classList.toggle('dark-mode', Boolean(state.darkMode));
+      document.getElementById('headerStoreName').textContent = state.settings.storeName || 'Al-HAJJ_kasir.pro';
+      document.getElementById('headerStoreTagline').textContent = state.settings.storeTagline || 'Kasir Sembako & Katalog Online';
+
+      const homeAddrEl = document.getElementById('homeStoreAddressText');
+      if (homeAddrEl) {
+        homeAddrEl.textContent = state.settings.storeAddress || 'Jl. Raya Pasar Sembako No. 88';
+      }
+
+      const logoTargets = ['headerStoreLogoBox', 'settingsLogoPreview'];
+      logoTargets.forEach(id => {
+        const box = document.getElementById(id);
+        if (!box) return;
+        if (state.settings.appLogoDataUrl) {
+          box.innerHTML = '';
+          const img = document.createElement('img');
+          img.src = state.settings.appLogoDataUrl;
+          img.alt = 'Logo Toko';
+          img.className = 'w-full h-full object-cover';
+          img.onerror = () => { box.innerHTML = DEFAULT_LOGO_SVG; };
+          box.appendChild(img);
+        } else {
+          box.innerHTML = DEFAULT_LOGO_SVG;
         }
-      } catch (_) {}
+      });
     }
 
-    /**
-     * Menerapkan background preset atau foto unggahan ke halaman dashboard.
-     */
-    function applyDashBackgroundStyle() {
-      if (dashAppearance.bgPhotoDataUrl) {
-        document.body.style.backgroundImage = `url("${dashAppearance.bgPhotoDataUrl}")`;
-        document.body.style.backgroundSize = 'cover';
-        document.body.style.backgroundPosition = 'center';
-        document.body.style.backgroundAttachment = 'fixed';
-      } else {
-        document.body.style.backgroundImage = DASH_BG_PRESETS[dashAppearance.bgPreset] || DASH_BG_PRESETS.pastel;
-        document.body.style.backgroundSize = '';
-        document.body.style.backgroundPosition = '';
-        document.body.style.backgroundAttachment = '';
+    function toggleDarkMode() {
+      state.darkMode = !state.darkMode;
+      applyAllAppearance();
+      saveState(true);
+    }
+
+    function updateGlobalBadges() {
+      const newCount = (state.onlineOrders || []).filter(o => o.status === 'Baru').length;
+      const badge = document.getElementById('navOnlineBadge');
+      if (badge) {
+        badge.textContent = newCount;
+        badge.classList.toggle('hidden', newCount === 0);
       }
     }
 
-    function applyDashAdminAccess() {
-      const panel = document.getElementById('dashAdminAppearanceControls');
-      if (!panel) return;
-      panel.classList.toggle('hidden', !isDashAdminMode);
+    function navigateTo(sec) {
+      state.activeSection = sec;
+      document.querySelectorAll('.app-section').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById('sec-' + sec);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === sec;
+        btn.classList.toggle('text-accent', active);
+        btn.classList.toggle('text-[var(--text-secondary)]', !active);
+      });
+
+      if (sec === 'home') renderHomeDashboard();
+      if (sec === 'pos') renderPosModule();
+      if (sec === 'products') renderProductsSection();
+      if (sec === 'online') renderOnlineOrdersModule();
+      if (sec === 'settings') renderSettingsSection();
     }
 
-    function applyDashLogoElement(logoUrl) {
-      const logoBox = document.getElementById('dashStoreLogoBox');
-      if (!logoBox) return;
-      const activeUrl = customLogoDataUrl || logoUrl || '';
-      if (activeUrl) {
-        logoBox.innerHTML = '';
-        const img = document.createElement('img');
-        img.src = activeUrl;
-        img.alt = 'Logo Toko';
-        img.className = 'w-full h-full object-cover';
-        img.onerror = () => { logoBox.innerHTML = DEFAULT_STORE_LOGO_SVG; };
-        logoBox.appendChild(img);
-      } else {
-        logoBox.innerHTML = DEFAULT_STORE_LOGO_SVG;
+    function renderHomeDashboard() {
+      const today = todayIsoDate();
+      const todayTxs = (state.transactions || []).filter(t => String(t.createdAt || '').startsWith(today));
+      const todaySales = todayTxs.reduce((s, t) => s + Number(t.total || 0), 0);
+      const todayProfit = todayTxs.reduce((s, t) => s + (Number(t.total || 0) - Number(t.totalModal || 0)), 0);
+      const newOrders = (state.onlineOrders || []).filter(o => o.status === 'Baru').length;
+      const totalKasbon = (state.customers || []).reduce((s, c) => s + Number(c.debt || 0), 0);
+
+      document.getElementById('homeTodaySales').textContent = formatRp(todaySales);
+      document.getElementById('homeTodayCount').textContent = `${todayTxs.length} transaksi`;
+      document.getElementById('homeTodayProfit').textContent = formatRp(todayProfit);
+      document.getElementById('homeNewOrdersCount').textContent = newOrders;
+      document.getElementById('homeTotalReceivable').textContent = formatRp(totalKasbon);
+      document.getElementById('homeSyncTimeText').textContent = `Sync: ${state.googleSheets?.lastSyncAt || '-'}`;
+
+      const listEl = document.getElementById('homeRecentTxList');
+      if (state.transactions.length === 0) {
+        listEl.innerHTML = `<div class="app-elevated p-4 text-center text-[var(--text-muted)]">Belum ada nota transaksi.</div>`;
+        return;
       }
+      listEl.innerHTML = state.transactions.slice(0, 8).map(t => `
+        <div class="app-elevated p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${escapeHtml(t.invoiceNo)} • ${escapeHtml(t.customerName || 'Umum')}</div>
+            <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${escapeHtml(t.paymentMethod)} • ${new Date(t.createdAt).toLocaleString('id-ID')}</div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-black text-accent font-mono-code">${formatRp(t.total)}</span>
+            <button type="button" onclick="openReceiptModal('${t.id}')" class="px-2 py-1 rounded-lg bg-slate-900 text-white text-[10px] font-extrabold">Struk</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    /**
-     * Menyinkronkan perubahan logo dan background dashboard ke Google Sheets.
-     */
-    async function syncDashAppearanceToCloud() {
-      const srcUrl = getSourceUrl();
-      if (!isDashAdminMode || !srcUrl || isSyncingDashAppearance) return;
-      isSyncingDashAppearance = true;
-      try {
-        const basePayload = cachedPayload && typeof cachedPayload === 'object' ? { ...cachedPayload } : {};
-        const safeBgPhoto = (dashAppearance.bgPhotoDataUrl && dashAppearance.bgPhotoDataUrl.length < 180000)
-          ? dashAppearance.bgPhotoDataUrl
-          : '';
-        basePayload.settings = {
-          ...(basePayload.settings || {}),
-          appLogoDataUrl: customLogoDataUrl || (basePayload.settings?.appLogoDataUrl || ''),
-          dashboardAppearance: {
-            bgPreset: dashAppearance.bgPreset || 'pastel',
-            bgPhotoDataUrl: safeBgPhoto
-          }
-        };
-        await fetch(srcUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            store_key: DEFAULT_STORE_KEY,
-            payload: basePayload
-          })
+    function renderPosModule() {
+      const custSel = document.getElementById('posCustomerSelect');
+      custSel.innerHTML = `<option value="">Pelanggan Umum (Tunai)</option>` +
+        (state.customers || []).map(c => `<option value="${c.id}">${escapeHtml(c.name)} (Poin: ${c.points || 0})</option>`).join('');
+
+      const cats = ['Semua', ...new Set((state.products || []).map(p => p.category || 'Umum'))];
+      document.getElementById('posCategoryPills').innerHTML = cats.map(c => `
+        <button type="button" onclick="posCategoryFilter='${escapeHtml(c)}'; renderPosModule()"
+          class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 ${c === posCategoryFilter ? 'btn-accent' : 'app-elevated'}">${escapeHtml(c)}</button>
+      `).join('');
+
+      const q = (document.getElementById('posSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = (state.products || []).filter(p => {
+        const matchCat = posCategoryFilter === 'Semua' || (p.category || 'Umum') === posCategoryFilter;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || String(p.sku || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('posProductGrid').innerHTML = filtered.map(p => `
+        <button type="button" onclick="addProductToPosCart('${p.id}')"
+          class="app-elevated p-2.5 text-left flex flex-col justify-between gap-1.5 hover:border-pink-500 transition">
+          <div class="text-xs font-extrabold line-clamp-2">${escapeHtml(p.name)}</div>
+          <div class="flex items-center justify-between text-[11px] font-mono-code">
+            <span class="font-black text-accent">${formatRp(p.price)}</span>
+            <span class="text-[var(--text-muted)]">Stok ${p.stock}</span>
+          </div>
+        </button>
+      `).join('');
+
+      renderPosCart();
+    }
+
+    function getUnitPriceForQty(prod, qty) {
+      if (Number(prod.grosirPrice) > 0 && qty >= (Number(prod.grosirMinQty) || 5)) {
+        return Number(prod.grosirPrice);
+      }
+      return Number(prod.price) || 0;
+    }
+
+    function addProductToPosCart(prodId) {
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+      const existing = posCart.find(i => i.productId === prodId);
+      if (existing) {
+        existing.qty += 1;
+        existing.unitPrice = getUnitPriceForQty(prod, existing.qty);
+      } else {
+        posCart.push({
+          productId: prod.id,
+          name: prod.name,
+          unit: prod.unit || 'pcs',
+          buyPrice: Number(prod.buyPrice) || 0,
+          unitPrice: getUnitPriceForQty(prod, 1),
+          qty: 1
         });
-        cachedPayload = basePayload;
-      } catch (_) {}
-      finally {
-        isSyncingDashAppearance = false;
       }
+      renderPosCart();
     }
 
-    function saveDashAppearancePrefs() {
+    function changePosCartQty(prodId, delta) {
+      const idx = posCart.findIndex(i => i.productId === prodId);
+      if (idx === -1) return;
+      posCart[idx].qty += delta;
+      if (posCart[idx].qty <= 0) posCart.splice(idx, 1);
+      else {
+        const prod = state.products.find(p => p.id === prodId);
+        if (prod) posCart[idx].unitPrice = getUnitPriceForQty(prod, posCart[idx].qty);
+      }
+      renderPosCart();
+    }
+
+    function clearPosCart() {
+      posCart = [];
+      renderPosCart();
+    }
+
+    function renderPosCart() {
+      const listEl = document.getElementById('posCartList');
+      if (posCart.length === 0) {
+        listEl.innerHTML = `<div class="app-elevated p-3 text-center text-[var(--text-muted)]">Keranjang kosong</div>`;
+      } else {
+        listEl.innerHTML = posCart.map(i => `
+          <div class="app-elevated p-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">${escapeHtml(i.name)}</div>
+              <div class="text-[11px] font-mono-code text-[var(--text-secondary)]">${formatRp(i.unitPrice)} × ${i.qty}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="changePosCartQty('${i.productId}', -1)" class="w-6 h-6 rounded bg-white text-black font-black">-</button>
+              <span class="w-5 text-center font-mono-code font-bold">${i.qty}</span>
+              <button type="button" onclick="changePosCartQty('${i.productId}', 1)" class="w-6 h-6 rounded btn-accent font-black">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const subtotal = posCart.reduce((s, i) => s + (i.unitPrice * i.qty), 0);
+      const discount = Math.max(0, Number(document.getElementById('posDiscountInput')?.value) || 0);
+      const total = Math.max(0, subtotal - discount);
+      const paid = Math.max(0, Number(document.getElementById('posCashPaidInput')?.value) || 0);
+      const change = Math.max(0, paid - total);
+
+      document.getElementById('posSubtotalText').textContent = formatRp(subtotal);
+      document.getElementById('posGrandTotalText').textContent = formatRp(total);
+      document.getElementById('posChangeText').textContent = formatRp(change);
+    }
+
+    function processPosCheckout() {
+      if (posCart.length === 0) {
+        showStatusToast('Keranjang kasir masih kosong!');
+        return;
+      }
+      const subtotal = posCart.reduce((s, i) => s + (i.unitPrice * i.qty), 0);
+      const discount = Math.max(0, Number(document.getElementById('posDiscountInput')?.value) || 0);
+      const total = Math.max(0, subtotal - discount);
+      const totalModal = posCart.reduce((s, i) => s + ((i.buyPrice || 0) * i.qty), 0);
+      const method = document.getElementById('posPaymentMethodSelect').value;
+      const paidInput = Number(document.getElementById('posCashPaidInput').value) || 0;
+      const cashPaid = method === 'Kasbon' ? 0 : (paidInput > 0 ? paidInput : total);
+      const change = method === 'Kasbon' ? 0 : Math.max(0, cashPaid - total);
+
+      const custId = document.getElementById('posCustomerSelect').value;
+      const cust = state.customers.find(c => c.id === custId);
+
+      posCart.forEach(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        if (prod) prod.stock = Math.max(0, (Number(prod.stock) || 0) - item.qty);
+      });
+
+      let pointsEarned = 0;
+      if (cust) {
+        if (method === 'Kasbon') cust.debt = (Number(cust.debt) || 0) + total;
+        if (state.loyalty?.enabled) {
+          pointsEarned = Math.floor(total / (state.loyalty.earnPerRp || 10000));
+          cust.points = (Number(cust.points) || 0) + pointsEarned;
+        }
+      }
+
+      const tx = {
+        id: 'tx-' + Date.now(),
+        invoiceNo: 'INV-' + String(Date.now()).slice(-6),
+        createdAt: new Date().toISOString(),
+        customerId: custId,
+        customerName: cust ? cust.name : 'Umum',
+        customerPhone: cust ? cust.phone : '',
+        items: posCart.map(i => ({ ...i })),
+        subtotal,
+        discount,
+        total,
+        totalModal,
+        paymentMethod: method,
+        cashPaid,
+        change,
+        pointsEarned
+      };
+
+      state.transactions.unshift(tx);
+      posCart = [];
+      document.getElementById('posDiscountInput').value = '0';
+      document.getElementById('posCashPaidInput').value = '';
+      saveState();
+      renderPosModule();
+      openReceiptModal(tx.id);
+    }
+
+    function openReceiptModal(txId) {
+      const tx = state.transactions.find(t => t.id === txId);
+      if (!tx) return;
+      const lines = [
+        (state.settings.storeName || 'Al-HAJJ_kasir.pro').toUpperCase(),
+        state.settings.storeAddress || '',
+        state.settings.storePhone ? `Telp/WA: ${state.settings.storePhone}` : '',
+        '--------------------------------',
+        `Nota : ${tx.invoiceNo}`,
+        `Tgl  : ${new Date(tx.createdAt).toLocaleString('id-ID')}`,
+        `Plg  : ${tx.customerName}`,
+        '--------------------------------',
+        ...(tx.items || []).map(i => `${i.name}\n  ${i.qty} x ${formatRp(i.unitPrice)} = ${formatRp(i.qty * i.unitPrice)}`),
+        '--------------------------------',
+        `TOTAL   : ${formatRp(tx.total)}`,
+        `METODE  : ${tx.paymentMethod}`,
+        `BAYAR   : ${formatRp(tx.cashPaid)}`,
+        `KEMBALI : ${formatRp(tx.change)}`,
+        '--------------------------------',
+        state.settings.receiptFooter || 'Terima kasih!'
+      ].filter(Boolean);
+
+      document.getElementById('printAreaContainer').textContent = lines.join('\n');
+      document.getElementById('receiptModal').classList.remove('hidden');
+    }
+
+    function renderProductsSection() {
+      const opSel = document.getElementById('opnameProductSelect');
+      opSel.innerHTML = (state.products || []).map(p => `<option value="${p.id}">${escapeHtml(p.name)} (Stok: ${p.stock})</option>`).join('');
+      renderManageProductsList();
+      renderCustomersList();
+    }
+
+    function saveProductForm(e) {
+      e.preventDefault();
+      const editId = document.getElementById('prodEditId').value;
+      const data = {
+        name: document.getElementById('prodNameInput').value.trim(),
+        sku: document.getElementById('prodSkuInput').value.trim() || ('SKU-' + String(Date.now()).slice(-5)),
+        category: document.getElementById('prodCategoryInput').value.trim() || 'Sembako',
+        buyPrice: Number(document.getElementById('prodBuyPriceInput').value) || 0,
+        price: Number(document.getElementById('prodPriceInput').value) || 0,
+        grosirPrice: Number(document.getElementById('prodGrosirPriceInput').value) || 0,
+        grosirMinQty: Math.max(2, Number(document.getElementById('prodGrosirMinInput').value) || 5),
+        stock: Number(document.getElementById('prodStockInput').value) || 0,
+        unit: document.getElementById('prodUnitInput').value.trim() || 'pcs',
+        photo: document.getElementById('prodPhotoInput').value.trim()
+      };
+
+      if (editId) {
+        const idx = state.products.findIndex(p => p.id === editId);
+        if (idx !== -1) state.products[idx] = { ...state.products[idx], ...data };
+      } else {
+        state.products.unshift({ id: 'p-' + Date.now(), ...data });
+      }
+
+      resetProductForm();
+      saveState();
+      renderProductsSection();
+      showStatusToast('Produk berhasil disimpan!');
+    }
+
+    function editProductRecord(prodId) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      document.getElementById('prodEditId').value = p.id;
+      document.getElementById('prodNameInput').value = p.name;
+      document.getElementById('prodSkuInput').value = p.sku || '';
+      document.getElementById('prodCategoryInput').value = p.category || '';
+      document.getElementById('prodBuyPriceInput').value = p.buyPrice || 0;
+      document.getElementById('prodPriceInput').value = p.price || 0;
+      document.getElementById('prodGrosirPriceInput').value = p.grosirPrice || 0;
+      document.getElementById('prodGrosirMinInput').value = p.grosirMinQty || 5;
+      document.getElementById('prodStockInput').value = p.stock || 0;
+      document.getElementById('prodUnitInput').value = p.unit || 'pcs';
+      document.getElementById('prodPhotoInput').value = p.photo || '';
+    }
+
+    function resetProductForm() {
+      document.getElementById('prodEditId').value = '';
+      document.getElementById('prodNameInput').value = '';
+      document.getElementById('prodSkuInput').value = '';
+      document.getElementById('prodCategoryInput').value = '';
+      document.getElementById('prodBuyPriceInput').value = '';
+      document.getElementById('prodPriceInput').value = '';
+      document.getElementById('prodGrosirPriceInput').value = '';
+      document.getElementById('prodStockInput').value = '0';
+      document.getElementById('prodPhotoInput').value = '';
+    }
+
+    function deleteProductRecord(prodId) {
+      state.products = state.products.filter(p => p.id !== prodId);
+      saveState();
+      renderProductsSection();
+    }
+
+    function openProductBarcodeModal(prodId) {
+      const p = state.products.find(x => x.id === prodId);
+      if (!p) return;
+      const code = String(p.sku || p.id).replace(/[^A-Za-z0-9-]/g, '') || '12345678';
+      document.getElementById('barcodeModalTitle').textContent = `${p.name} (${code})`;
+      document.getElementById('barcodeModal').classList.remove('hidden');
       try {
-        localStorage.setItem(DASH_APPEARANCE_KEY, JSON.stringify(dashAppearance));
+        JsBarcode('#barcodeSvgCanvas', code, { format: 'CODE128', width: 2, height: 64, displayValue: true });
       } catch (_) {}
-      syncDashAppearanceToCloud();
     }
 
-    function applyDashBgPreset(presetKey) {
-      if (!isDashAdminMode) return;
-      dashAppearance.bgPhotoDataUrl = '';
-      dashAppearance.bgPreset = DASH_BG_PRESETS[presetKey] ? presetKey : 'pastel';
-      applyDashBackgroundStyle();
-      saveDashAppearancePrefs();
+    function renderManageProductsList() {
+      const q = (document.getElementById('manageProdSearch')?.value || '').trim().toLowerCase();
+      const list = (state.products || []).filter(p => !q || p.name.toLowerCase().includes(q));
+      document.getElementById('manageProdCount').textContent = list.length;
+
+      document.getElementById('manageProductsList').innerHTML = list.map(p => `
+        <div class="app-elevated p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
+            <div class="text-[11px] font-mono-code text-[var(--text-secondary)]">
+              Ecer: ${formatRp(p.price)} ${p.grosirPrice ? `• Grosir: ${formatRp(p.grosirPrice)}` : ''} • Stok: <b>${p.stock} ${escapeHtml(p.unit)}</b>
+            </div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" onclick="openProductBarcodeModal('${p.id}')" class="px-2 py-1 rounded-lg bg-slate-900 text-white font-extrabold">🏷️</button>
+            <button type="button" onclick="editProductRecord('${p.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-700 font-extrabold">Edit</button>
+            <button type="button" onclick="deleteProductRecord('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-600 font-extrabold">Hapus</button>
+          </div>
+        </div>
+      `).join('');
     }
 
-    function handleDashBgPhotoChange(e) {
-      if (!isDashAdminMode) return;
+    function submitOpnameMutation(e) {
+      e.preventDefault();
+      const prodId = document.getElementById('opnameProductSelect').value;
+      const type = document.getElementById('opnameTypeSelect').value;
+      const qty = Math.max(1, Number(document.getElementById('opnameQtyInput').value) || 1);
+      const reason = document.getElementById('opnameReasonInput').value.trim() || (type === 'IN' ? 'Kulakan / Barang Masuk' : 'Penyesuaian / Keluar');
+
+      const prod = state.products.find(p => p.id === prodId);
+      if (!prod) return;
+
+      if (type === 'IN') prod.stock = (Number(prod.stock) || 0) + qty;
+      else prod.stock = Math.max(0, (Number(prod.stock) || 0) - qty);
+
+      state.opnameLogs.unshift({
+        id: 'op-' + Date.now(),
+        productId: prod.id,
+        productName: prod.name,
+        unit: prod.unit || 'pcs',
+        type,
+        qty,
+        totalCost: type === 'IN' ? (Number(prod.buyPrice) || 0) * qty : 0,
+        reason,
+        createdAt: new Date().toISOString()
+      });
+
+      document.getElementById('opnameQtyInput').value = '1';
+      document.getElementById('opnameReasonInput').value = '';
+      saveState();
+      renderProductsSection();
+      showStatusToast(`Stok ${prod.name} (${type} ${qty}) berhasil dicatat!`);
+    }
+
+    function addCustomerRecord(e) {
+      e.preventDefault();
+      const name = document.getElementById('custNameInput').value.trim();
+      if (!name) return;
+      state.customers.unshift({
+        id: 'cust-' + Date.now(),
+        name,
+        phone: document.getElementById('custPhoneInput').value.trim(),
+        address: document.getElementById('custAddressInput').value.trim(),
+        points: 0,
+        debt: 0
+      });
+      document.getElementById('custNameInput').value = '';
+      document.getElementById('custPhoneInput').value = '';
+      document.getElementById('custAddressInput').value = '';
+      saveState();
+      renderCustomersList();
+    }
+
+    function payCustomerDebt(custId) {
+      const cust = state.customers.find(c => c.id === custId);
+      if (!cust || (Number(cust.debt) || 0) <= 0) return;
+      cust.debt = 0;
+      saveState();
+      renderCustomersList();
+      showStatusToast(`Kasbon ${cust.name} dilunasi!`);
+    }
+
+    function renderCustomersList() {
+      const el = document.getElementById('customersList');
+      if (state.customers.length === 0) {
+        el.innerHTML = `<div class="app-elevated p-3 text-center text-[var(--text-muted)]">Belum ada data pelanggan.</div>`;
+        return;
+      }
+      el.innerHTML = state.customers.map(c => `
+        <div class="app-elevated p-2.5 flex items-center justify-between gap-2">
+          <div>
+            <div class="font-extrabold">${escapeHtml(c.name)} <span class="text-[11px] font-mono-code text-[var(--text-secondary)]">${escapeHtml(c.phone || '')}</span></div>
+            <div class="text-[11px] font-mono-code mt-0.5">
+              <span class="text-indigo-600 font-bold">⭐ ${c.points || 0} Poin</span> •
+              <span class="text-amber-700 font-bold">Kasbon: ${formatRp(c.debt || 0)}</span>
+            </div>
+          </div>
+          ${(Number(c.debt) || 0) > 0 ? `<button type="button" onclick="payCustomerDebt('${c.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-extrabold">Lunasi</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderOnlineOrdersModule() {
+      const baseDir = window.location.href.split('?')[0].replace(/\/[^/]*$/, '/');
+      const gsUrl = state.googleSheets?.webAppUrl || DEFAULT_GS_WEB_APP_URL;
+      const storeKey = state.googleSheets?.storeKey || DEFAULT_STORE_KEY;
+
+      const orderUrl = `${baseDir}order.html?gs_url=${encodeURIComponent(gsUrl)}&store=${encodeURIComponent(storeKey)}`;
+      const dashUrl = `${baseDir}dashboard.html?src=${encodeURIComponent(gsUrl)}`;
+
+      document.getElementById('publicOrderUrlInput').value = orderUrl;
+      document.getElementById('publicDashboardUrlInput').value = dashUrl;
+      document.getElementById('previewOrderModeLink').href = orderUrl;
+      document.getElementById('previewDashboardModeLink').href = dashUrl;
+
+      const statuses = ['Semua', ...ORDER_STATUSES];
+      document.getElementById('onlineOrderStatusPills').innerHTML = statuses.map(st => {
+        const cnt = st === 'Semua' ? state.onlineOrders.length : state.onlineOrders.filter(o => o.status === st).length;
+        return `<button type="button" onclick="onlineStatusFilter='${st}'; renderOnlineOrdersModule()" class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 ${st === onlineStatusFilter ? 'btn-accent' : 'app-elevated'}">${st} (${cnt})</button>`;
+      }).join('');
+
+      const filtered = state.onlineOrders.filter(o => onlineStatusFilter === 'Semua' || o.status === onlineStatusFilter);
+      const listEl = document.getElementById('onlineOrdersList');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="app-elevated p-4 text-center text-[var(--text-muted)]">Belum ada pesanan online.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(ord => {
+        const itemsText = (ord.items || []).map(i => `${i.name} (${i.qty})`).join(', ');
+        return `
+          <div class="app-elevated p-3 space-y-2">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="font-extrabold">
+                  <span class="px-2 py-0.5 rounded bg-accent-soft text-accent text-[10px] mr-1">${escapeHtml(ord.status)}</span>
+                  ${escapeHtml(ord.customerName)} (${escapeHtml(ord.customerPhone || '-')})
+                </div>
+                <div class="text-[11px] text-[var(--text-secondary)] mt-0.5">${escapeHtml(itemsText)}</div>
+                <div class="text-[10px] text-[var(--text-muted)]">📍 ${escapeHtml(ord.address || '-')}</div>
+              </div>
+              <div class="font-black text-accent font-mono-code shrink-0">${formatRp(ord.total)}</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5 pt-1.5 border-t border-[var(--border-subtle)] text-[11px] font-extrabold">
+              ${ORDER_STATUSES.map(st => `
+                <button type="button" onclick="updateOnlineOrderStatus('${ord.id}', '${st}')"
+                  class="px-2 py-1 rounded-lg ${ord.status === st ? 'btn-accent' : 'app-card'}">${st}</button>
+              `).join('')}
+              <button type="button" onclick="convertOnlineOrderToTransaction('${ord.id}')" class="ml-auto px-2.5 py-1 rounded-lg bg-emerald-600 text-white">✅ Jadi Nota</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateOnlineOrderStatus(orderId, newStatus) {
+      const ord = state.onlineOrders.find(o => o.id === orderId);
+      if (!ord) return;
+      ord.status = newStatus;
+      ord.updatedAt = new Date().toISOString();
+      saveState();
+      renderOnlineOrdersModule();
+      showStatusToast(`Status ${ord.customerName} diubah ke ${newStatus}`);
+    }
+
+    function convertOnlineOrderToTransaction(orderId) {
+      const ord = state.onlineOrders.find(o => o.id === orderId);
+      if (!ord) return;
+      (ord.items || []).forEach(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        if (prod) prod.stock = Math.max(0, (Number(prod.stock) || 0) - Number(item.qty || 0));
+      });
+      const total = (ord.items || []).reduce((s, i) => s + (i.unitPrice * i.qty), 0);
+      const totalModal = (ord.items || []).reduce((s, i) => s + ((i.buyPrice || 0) * i.qty), 0);
+      const tx = {
+        id: 'tx-' + Date.now(),
+        invoiceNo: 'ONL-' + String(Date.now()).slice(-6),
+        createdAt: new Date().toISOString(),
+        customerId: '',
+        customerName: ord.customerName || 'Pelanggan Online',
+        customerPhone: ord.customerPhone || '',
+        items: (ord.items || []).map(i => ({ ...i })),
+        subtotal: total,
+        discount: 0,
+        total,
+        totalModal,
+        paymentMethod: 'Online',
+        cashPaid: total,
+        change: 0
+      };
+      ord.status = 'Selesai';
+      ord.updatedAt = new Date().toISOString();
+      state.transactions.unshift(tx);
+      saveState();
+      renderOnlineOrdersModule();
+      openReceiptModal(tx.id);
+    }
+
+    function copyTextField(id, label) {
+      const inp = document.getElementById(id);
+      if (!inp) return;
+      inp.select();
+      document.execCommand('copy');
+      showStatusToast(`${label} berhasil disalin!`);
+    }
+
+    function renderSettingsSection() {
+      document.getElementById('setStoreName').value = state.settings.storeName || '';
+      document.getElementById('setStoreTagline').value = state.settings.storeTagline || '';
+      document.getElementById('setStorePhone').value = state.settings.storePhone || '';
+      document.getElementById('setStoreAddress').value = state.settings.storeAddress || '';
+      document.getElementById('setReceiptFooter').value = state.settings.receiptFooter || '';
+
+      document.getElementById('gsWebAppUrlInput').value = state.googleSheets.webAppUrl || DEFAULT_GS_WEB_APP_URL;
+      document.getElementById('gsStoreKeyInput').value = state.googleSheets.storeKey || DEFAULT_STORE_KEY;
+      document.getElementById('gsAutoPushCheck').checked = state.googleSheets.autoPush !== false;
+    }
+
+    function handleStoreLogoUpload(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
@@ -321,213 +1144,215 @@
         const img = new Image();
         img.onload = () => {
           const canvas = document.createElement('canvas');
-          const maxSide = 640;
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          dashAppearance.bgPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.65);
-          applyDashBackgroundStyle();
-          saveDashAppearancePrefs();
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handleDashLogoChange(e) {
-      if (!isDashAdminMode) return;
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const img = new Image();
-        img.onload = async () => {
-          const canvas = document.createElement('canvas');
           const maxSide = 160;
           const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
           canvas.width = Math.round(img.width * scale);
           canvas.height = Math.round(img.height * scale);
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          customLogoDataUrl = canvas.toDataURL('image/webp', 0.8);
-          applyDashLogoElement(customLogoDataUrl);
-          await syncDashAppearanceToCloud();
+          state.settings.appLogoDataUrl = canvas.toDataURL('image/webp', 0.8);
+          logoLockUntil = Date.now() + 8000;
+          applyAllAppearance();
+          saveState(false, true);
+          showStatusToast('Logo toko diperbarui & disimpan permanen!');
         };
         img.src = reader.result;
       };
       reader.readAsDataURL(file);
     }
 
-    function resetDashAppearanceCustom() {
-      if (!isDashAdminMode) return;
-      customLogoDataUrl = '';
-      dashAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
-      saveDashAppearancePrefs();
-      applyDashBackgroundStyle();
-      applyDashLogoElement(cachedPayload?.settings?.appLogoDataUrl || '');
+    function removeStoreLogo() {
+      state.settings.appLogoDataUrl = '';
+      logoLockUntil = Date.now() + 8000;
+      applyAllAppearance();
+      saveState(false, true);
+      showStatusToast('Logo dihapus & disimpan.');
     }
 
-    function configureDashAutoRefresh() {
-      const enabled = document.getElementById('dashAutoRefreshToggle')?.checked !== false;
-      const intervalMs = Number(document.getElementById('dashIntervalSelect')?.value) || 5000;
-      if (dashTimer) clearInterval(dashTimer);
-      if (enabled) {
-        dashTimer = setInterval(() => {
-          if (!document.hidden) loadDashboardData(false);
-        }, intervalMs);
-      }
+    function saveStoreSettings(notify = false) {
+      state.settings.storeName = document.getElementById('setStoreName').value.trim() || 'Al-HAJJ_kasir.pro';
+      state.settings.storeTagline = document.getElementById('setStoreTagline').value.trim();
+      state.settings.storePhone = document.getElementById('setStorePhone').value.trim();
+      state.settings.storeAddress = document.getElementById('setStoreAddress').value.trim();
+      state.settings.receiptFooter = document.getElementById('setReceiptFooter').value.trim();
+      state.settings.storeCoords = STORE_LOCATION_COORDS;
+      logoLockUntil = Date.now() + 8000;
+      applyAllAppearance();
+      saveState(false, true);
+      if (notify) showStatusToast('Identitas & Logo toko disimpan & di-Push!');
     }
 
-    function renderFilteredProducts() {
-      const q = (document.getElementById('dashProductSearch')?.value || '').trim().toLowerCase();
-      const filtered = cachedProducts.filter(p => !q || String(p.name || '').toLowerCase().includes(q));
-      const el = document.getElementById('dashProductsGrid');
-      if (filtered.length === 0) {
-        el.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-slate-100 text-center text-slate-500">Tidak ada data produk.</div>`;
-        return;
-      }
-      el.innerHTML = filtered.map(p => {
-        const stock = Number(p.stock) || 0;
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
-              <div class="text-[11px] font-mono-code text-slate-500">${formatRp(p.price)}</div>
-            </div>
-            <span class="px-2 py-0.5 rounded-lg font-mono-code text-[11px] font-black shrink-0 ${stock <= 10 ? 'bg-rose-600 text-white' : 'bg-emerald-500/15 text-emerald-700'}">
-              Stok ${stock} ${escapeHtml(p.unit || 'pcs')}
-            </span>
-          </div>
-        `;
-      }).join('');
+    function saveGoogleSheetsConfig(notify = false) {
+      state.googleSheets.webAppUrl = document.getElementById('gsWebAppUrlInput').value.trim() || DEFAULT_GS_WEB_APP_URL;
+      state.googleSheets.storeKey = document.getElementById('gsStoreKeyInput').value.trim() || DEFAULT_STORE_KEY;
+      state.googleSheets.autoPush = document.getElementById('gsAutoPushCheck').checked;
+      saveState(true);
+      if (notify) showStatusToast('Konfigurasi Google Sheets disimpan!');
     }
 
-    function renderDashboardPayload(data, sourceLabel) {
-      cachedPayload = data || {};
-      const settings = data.settings || data.storeIdentity || {};
-      document.getElementById('dashStoreName').textContent = settings.storeName || 'Al-HAJJ_kasir.pro';
-      document.getElementById('dashStorePhone').textContent = settings.storePhone || '-';
-      document.getElementById('dashStoreAddress').textContent = settings.storeAddress || '-';
-
-      if (!customLogoDataUrl && settings.appLogoDataUrl) {
-        applyDashLogoElement(settings.appLogoDataUrl);
-      } else {
-        applyDashLogoElement(settings.appLogoDataUrl || '');
-      }
-
-      if (settings.dashboardAppearance && !dashAppearance.bgPhotoDataUrl) {
-        dashAppearance.bgPreset = settings.dashboardAppearance.bgPreset || dashAppearance.bgPreset;
-        if (settings.dashboardAppearance.bgPhotoDataUrl) {
-          dashAppearance.bgPhotoDataUrl = settings.dashboardAppearance.bgPhotoDataUrl;
-        }
-        applyDashBackgroundStyle();
-      }
-
-      const transactions = Array.isArray(data.transactions) ? data.transactions : [];
-      const opnameLogs = Array.isArray(data.opnameLogs) ? data.opnameLogs : [];
-      const customers = Array.isArray(data.customers) ? data.customers : [];
-      cachedProducts = Array.isArray(data.products) ? data.products : [];
-
-      const totalSales = transactions.reduce((s, t) => s + Number(t.total || 0), 0);
-      const opnameIn = opnameLogs.filter(l => l.type === 'IN');
-      const opnameOut = opnameLogs.filter(l => l.type === 'OUT');
-      const totalPurchCost = opnameIn.reduce((s, l) => s + Number(l.totalCost || 0), 0);
-      const totalPurchQty = opnameIn.reduce((s, l) => s + Number(l.qty || 0), 0);
-
-      const debtCustomers = customers.filter(c => (Number(c.debt) || 0) > 0);
-      const totalDebt = debtCustomers.reduce((s, c) => s + Number(c.debt || 0), 0);
-      const totalPoints = customers.reduce((s, c) => s + Number(c.points || 0), 0);
-
-      document.getElementById('dashSalesTotal').textContent = formatRp(totalSales);
-      document.getElementById('dashSalesCount').textContent = `${transactions.length} Nota`;
-      document.getElementById('dashPurchaseTotal').textContent = formatRp(totalPurchCost);
-      document.getElementById('dashPurchaseQty').textContent = `${totalPurchQty} Unit Masuk`;
-      document.getElementById('dashReceivableTotal').textContent = formatRp(totalDebt);
-      document.getElementById('dashReceivableCount').textContent = `${debtCustomers.length} Pelanggan Kasbon`;
-      document.getElementById('dashTotalPoints').textContent = `${totalPoints} pt`;
-      document.getElementById('dashCustomerCount').textContent = `${customers.length} Member`;
-
-      renderFilteredProducts();
-
-      const debtEl = document.getElementById('dashDebtCustomersList');
-      debtEl.innerHTML = debtCustomers.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Tidak ada hutang pelanggan.</div>`
-        : debtCustomers.map(c => `
-            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex justify-between items-center">
-              <div>
-                <div class="font-extrabold">${escapeHtml(c.name)}</div>
-                <div class="text-[11px] font-mono-code text-slate-500">${escapeHtml(c.phone || '-')}</div>
-              </div>
-              <span class="font-black text-amber-700 font-mono-code">${formatRp(c.debt)}</span>
-            </div>
-          `).join('');
-
-      const ptsEl = document.getElementById('dashPointsCustomersList');
-      ptsEl.innerHTML = customers.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data poin pelanggan.</div>`
-        : [...customers].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0)).map(c => `
-            <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-200 flex justify-between items-center">
-              <span class="font-extrabold">${escapeHtml(c.name)}</span>
-              <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-mono-code text-[11px] font-black">⭐ ${Number(c.points) || 0} pt</span>
-            </div>
-          `).join('');
-
-      const inEl = document.getElementById('dashOpnameInList');
-      inEl.innerHTML = opnameIn.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada riwayat opname IN.</div>`
-        : opnameIn.slice(0, 15).map(l => `
-            <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between items-center gap-2">
-              <div class="min-w-0">
-                <div class="font-extrabold truncate">+${l.qty} ${escapeHtml(l.unit || 'pcs')} • ${escapeHtml(l.productName)}</div>
-                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(l.reason || '')}</div>
-              </div>
-              <span class="font-mono-code font-bold text-emerald-700 shrink-0">${formatRp(l.totalCost || 0)}</span>
-            </div>
-          `).join('');
-
-      const outEl = document.getElementById('dashOpnameOutList');
-      outEl.innerHTML = opnameOut.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada riwayat opname OUT.</div>`
-        : opnameOut.slice(0, 15).map(l => `
-            <div class="p-2.5 rounded-xl bg-rose-50/60 border border-rose-200 flex justify-between items-center gap-2">
-              <div class="min-w-0">
-                <div class="font-extrabold truncate">-${l.qty} ${escapeHtml(l.unit || 'pcs')} • ${escapeHtml(l.productName)}</div>
-                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(l.reason || '')}</div>
-              </div>
-              <span class="text-[11px] font-mono-code text-slate-500 shrink-0">${l.createdAt ? new Date(l.createdAt).toLocaleDateString('id-ID') : ''}</span>
-            </div>
-          `).join('');
-
-      document.getElementById('dashSyncStatus').textContent = `Terhubung (${sourceLabel})`;
-      document.getElementById('dashSyncStatus').className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 text-xs font-extrabold';
-      document.getElementById('dashLastUpdated').textContent = `Update: ${new Date().toLocaleTimeString('id-ID')}`;
+    function buildCloudPayload() {
+      const syncedSettings = {
+        storeName: state.settings.storeName || 'Al-HAJJ_kasir.pro',
+        storeTagline: state.settings.storeTagline || '',
+        storePhone: state.settings.storePhone || '',
+        storeAddress: state.settings.storeAddress || '',
+        storeCoords: STORE_LOCATION_COORDS,
+        appLogoDataUrl: state.settings.appLogoDataUrl || ''
+      };
+      return {
+        storeIdentity: syncedSettings,
+        settings: syncedSettings,
+        products: state.products,
+        transactions: state.transactions,
+        opnameLogs: state.opnameLogs,
+        cashflow: state.cashflow,
+        customers: state.customers,
+        supplierDebts: state.supplierDebts,
+        onlineOrders: state.onlineOrders,
+        loyalty: state.loyalty
+      };
     }
 
-    async function loadDashboardData() {
-      const srcUrl = getSourceUrl();
+    async function pushToGoogleSheets(notifyUser = false, forceRun = false) {
+      const url = (state.googleSheets?.webAppUrl || DEFAULT_GS_WEB_APP_URL).trim();
+      if (!url || (!forceRun && isGsSyncBusy)) return;
+      isGsSyncBusy = true;
       try {
-        const sep = srcUrl.includes('?') ? '&' : '?';
-        const endpoint = srcUrl.includes('store=') ? `${srcUrl}${sep}_t=${Date.now()}` : `${srcUrl}${sep}store=alhajj-store-01&_t=${Date.now()}`;
+        const res = await fetch(url, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            store_key: state.googleSheets?.storeKey || DEFAULT_STORE_KEY,
+            payload: buildCloudPayload()
+          })
+        });
+        const json = await res.json();
+        if (json && json.ok) {
+          state.googleSheets.lastSyncAt = new Date().toLocaleTimeString('id-ID');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (state.activeSection === 'home') renderHomeDashboard();
+          if (notifyUser) showStatusToast('✅ Berhasil Push data & logo ke Google Sheets!');
+        }
+      } catch (err) {
+        if (notifyUser) showStatusToast('Gagal Push: ' + err.message);
+      } finally {
+        isGsSyncBusy = false;
+      }
+    }
+
+    async function pullFromGoogleSheets(notifyUser = false) {
+      const url = (state.googleSheets?.webAppUrl || DEFAULT_GS_WEB_APP_URL).trim();
+      if (!url || isGsSyncBusy) return;
+      isGsSyncBusy = true;
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const endpoint = `${url}${sep}store=${encodeURIComponent(state.googleSheets?.storeKey || DEFAULT_STORE_KEY)}&_t=${Date.now()}`;
         const res = await fetch(endpoint, { method: 'GET', redirect: 'follow', cache: 'no-store' });
         const json = await res.json();
-        const payload = (json && json.ok && json.payload) ? json.payload : json;
-        renderDashboardPayload(payload || {}, 'Google Sheets');
-      } catch (_) {
-        try {
-          const rawLocal = localStorage.getItem(MAIN_LOCAL_STORAGE_KEY);
-          if (rawLocal) renderDashboardPayload(JSON.parse(rawLocal), 'Lokal');
-        } catch (__) {}
+        if (json && json.ok && json.payload) {
+          const p = json.payload;
+          if (Array.isArray(p.products)) state.products = p.products;
+          if (Array.isArray(p.transactions)) state.transactions = p.transactions;
+          if (Array.isArray(p.opnameLogs)) state.opnameLogs = p.opnameLogs;
+          if (Array.isArray(p.customers)) state.customers = p.customers;
+          if (Array.isArray(p.onlineOrders)) state.onlineOrders = p.onlineOrders;
+          if (p.settings) {
+            state.settings.storeName = p.settings.storeName || state.settings.storeName;
+            state.settings.storeTagline = p.settings.storeTagline || state.settings.storeTagline;
+            state.settings.storePhone = p.settings.storePhone || state.settings.storePhone;
+            state.settings.storeAddress = p.settings.storeAddress || state.settings.storeAddress;
+
+            const isLogoLocked = Date.now() < logoLockUntil;
+            if (!isLogoLocked) {
+              if (p.settings.appLogoDataUrl) {
+                state.settings.appLogoDataUrl = p.settings.appLogoDataUrl;
+              } else if (!state.settings.appLogoDataUrl) {
+                state.settings.appLogoDataUrl = '';
+              }
+            }
+          }
+          state.googleSheets.lastSyncAt = new Date().toLocaleTimeString('id-ID');
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          applyAllAppearance();
+          updateGlobalBadges();
+          navigateTo(state.activeSection || 'home');
+          if (notifyUser) showStatusToast('✅ Berhasil Pull data terbaru dari Google Sheets!');
+        }
+      } catch (err) {
+        if (notifyUser) showStatusToast('Gagal Pull: ' + err.message);
+      } finally {
+        isGsSyncBusy = false;
       }
+    }
+
+    function exportFullFinancialExcel() {
+      if (typeof XLSX === 'undefined') return;
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.transactions), 'Penjualan');
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.products), 'Produk');
+      XLSX.writeFile(wb, `Laporan_AlHAJJ_${todayIsoDate()}.xlsx`);
+    }
+
+    function exportBackupJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Backup_AlHAJJ_${todayIsoDate()}.json`;
+      a.click();
+    }
+
+    function importBackupJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          state = { ...createDefaultState(), ...JSON.parse(reader.result) };
+          saveState();
+          applyAllAppearance();
+          navigateTo('home');
+          showStatusToast('Backup JSON dipulihkan!');
+        } catch (_) {}
+      };
+      reader.readAsText(file);
+    }
+
+    async function openCameraScanner() {
+      document.getElementById('scannerModal').classList.remove('hidden');
+      try {
+        cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        document.getElementById('cameraVideoEl').srcObject = cameraStream;
+      } catch (_) {}
+    }
+
+    function closeCameraScanner() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach(t => t.stop());
+        cameraStream = null;
+      }
+      document.getElementById('scannerModal').classList.add('hidden');
+    }
+
+    function submitManualBarcode() {
+      const code = document.getElementById('manualBarcodeInput').value.trim();
+      if (!code) return;
+      const found = state.products.find(p => String(p.sku || '').toLowerCase() === code.toLowerCase());
+      if (found) {
+        addProductToPosCart(found.id);
+        showStatusToast(`Masuk: ${found.name}`);
+      } else {
+        showStatusToast(`Kode ${code} tidak ditemukan`);
+      }
+      document.getElementById('manualBarcodeInput').value = '';
+      closeCameraScanner();
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      loadDashAppearancePrefs();
-      applyDashAdminAccess();
-      applyDashBackgroundStyle();
-      loadDashboardData();
-      configureDashAutoRefresh();
+      applyAllAppearance();
+      updateGlobalBadges();
+      navigateTo('home');
+      pullFromGoogleSheets(false);
     });
   </script>
 </body>
