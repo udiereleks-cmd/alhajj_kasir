@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Toko — Ringkasan Publik</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      background: radial-gradient(circle at 10% 5%, rgba(251, 207, 232, 0.45), transparent 40%),
+                  radial-gradient(circle at 90% 10%, rgba(186, 230, 253, 0.48), transparent 42%),
+                  #f6f5fc;
+      color: #18181b;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .dash-card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      border-radius: 1.15rem;
+      box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.1);
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3.5 sm:p-6">
+  <div class="max-w-4xl mx-auto space-y-4">
+
+    <!-- Header Identitas Toko (Nama & No. Telp) -->
+    <header class="dash-card p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/10 text-pink-700 text-[11px] font-extrabold mb-1">
+          <span>📊</span><span>DASHBOARD RINGKASAN TOKO</span>
+        </div>
+        <h1 id="dashStoreName" class="text-lg sm:text-2xl font-black truncate">Al-HAJJ_kasir.pro</h1>
+        <p id="dashStoreMeta" class="text-xs sm:text-sm font-semibold text-slate-600 mt-0.5">
+          No. Telp/WA: <span id="dashStorePhone" class="font-mono-code font-bold text-slate-800">-</span> • <span id="dashStoreAddress">-</span>
+        </p>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <span id="dashSyncStatus" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Menunggu Data</span>
+        <button type="button" onclick="loadDashboardData(true)"
+          class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold transition">
+          🔄 Muat Ulang
+        </button>
+      </div>
+    </header>
+
+    <!-- Pengaturan Sumber Data Google Sheets / JSON -->
+    <section class="dash-card p-3.5 space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs font-extrabold text-slate-700">🔗 Sumber Data Sinkronisasi (Google Sheets / GitHub JSON)</span>
+        <span id="dashLastUpdated" class="text-[11px] font-mono-code text-slate-500">Terakhir update: -</span>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="dashSourceUrlInput" type="url"
+          placeholder="Tempel URL Web App Google Sheets (.../exec) atau URL Raw GitHub JSON..."
+          class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono-code focus:outline-none focus:border-pink-500" />
+        <button type="button" onclick="saveAndReloadSource()"
+          class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold shrink-0">
+          Simpan & Tarik Data
+        </button>
+      </div>
+      <p class="text-[11px] text-slate-500">
+        Tip: Mendukung URL Web App Google Apps Script (<code class="font-mono-code">.../exec</code>) maupun URL Raw GitHub JSON (<code class="font-mono-code">sinkron-toko.json</code>), atau lewat parameter <code class="font-mono-code">?src=URL</code>.
+      </p>
+    </section>
+
+    <!-- 4 Kartu Utama: Penjualan, Pembelian/Kulakan, Piutang, Utang -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="dash-card p-3.5">
+        <div class="text-xs font-bold text-slate-500">💰 Total Penjualan</div>
+        <div id="dashSalesTotal" class="text-base sm:text-xl font-black text-pink-600 font-mono-code mt-1">Rp 0</div>
+        <div id="dashSalesCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Nota</div>
+      </div>
+
+      <div class="dash-card p-3.5">
+        <div class="text-xs font-bold text-slate-500">📦 Pembelian / IN</div>
+        <div id="dashPurchaseTotal" class="text-base sm:text-xl font-black text-emerald-600 font-mono-code mt-1">Rp 0</div>
+        <div id="dashPurchaseQty" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Unit Masuk</div>
+      </div>
+
+      <div class="dash-card p-3.5">
+        <div class="text-xs font-bold text-slate-500">📒 Piutang Kasbon</div>
+        <div id="dashReceivableTotal" class="text-base sm:text-xl font-black text-amber-600 font-mono-code mt-1">Rp 0</div>
+        <div id="dashReceivableSub" class="text-[11px] font-bold text-slate-500 mt-0.5">Tagihan Pelanggan</div>
+      </div>
+
+      <div class="dash-card p-3.5">
+        <div class="text-xs font-bold text-slate-500">🚚 Utang Supplier</div>
+        <div id="dashSupplierDebtTotal" class="text-base sm:text-xl font-black text-rose-600 font-mono-code mt-1">Rp 0</div>
+        <div id="dashSupplierDebtSub" class="text-[11px] font-bold text-slate-500 mt-0.5">Kewajiban Kulakan</div>
+      </div>
+    </section>
+
+    <!-- Dua Kolom: Status Penjualan Terbaru & Riwayat Pembelian/Stok Masuk -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="dash-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black">🧾 Status Penjualan Terbaru</h2>
+          <span class="text-[11px] font-bold text-slate-500">Maks. 8 Nota</span>
+        </div>
+        <div id="dashRecentSalesList" class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data penjualan.</div>
+        </div>
+      </div>
+
+      <div class="dash-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black">📥 Pembelian & Mutasi Stok IN</h2>
+          <span class="text-[11px] font-bold text-slate-500">Maks. 8 Catatan</span>
+        </div>
+        <div id="dashRecentPurchasesList" class="space-y-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data pembelian / stok masuk.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stok Menipis -->
+    <section class="dash-card p-4 space-y-2.5">
+      <h2 class="text-sm font-black">⚠️ Daftar Stok Produk Menipis (&le; 10)</h2>
+      <div id="dashLowStockList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500 col-span-full">Belum ada data stok produk.</div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const DASH_SRC_STORAGE_KEY = 'alhajj_dashboard_src_v1';
+    const MAIN_LOCAL_STORAGE_KEY = 'alhajj_kasir_pro_gs_v1';
+
+    function formatRp(num) {
+      return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getConfiguredSourceUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const qSrc = params.get('src');
+      if (qSrc) {
+        localStorage.setItem(DASH_SRC_STORAGE_KEY, qSrc.trim());
+        return qSrc.trim();
+      }
+      const saved = localStorage.getItem(DASH_SRC_STORAGE_KEY);
+      if (saved) return saved;
+
+      try {
+        const rawMain = localStorage.getItem(MAIN_LOCAL_STORAGE_KEY);
+        if (rawMain) {
+          const parsed = JSON.parse(rawMain);
+          const gs = parsed.googleSheets || {};
+          if (gs.webAppUrl) {
+            const sep = gs.webAppUrl.includes('?') ? '&' : '?';
+            return `${gs.webAppUrl}${sep}store=${encodeURIComponent(gs.storeKey || 'alhajj-store-01')}`;
+          }
+        }
+      } catch (_) {}
+      return '';
+    }
+
+    function saveAndReloadSource() {
+      const inp = document.getElementById('dashSourceUrlInput');
+      const val = (inp?.value || '').trim();
+      localStorage.setItem(DASH_SRC_STORAGE_KEY, val);
+      loadDashboardData(true);
+    }
+
+    function renderDashboardFromPayload(data, labelSource = 'Lokal') {
+      const identity = data.storeIdentity || (data.settings ? {
+        storeName: data.settings.storeName,
+        storePhone: data.settings.storePhone,
+        storeAddress: data.settings.storeAddress
+      } : {});
+
+      document.getElementById('dashStoreName').textContent = identity.storeName || 'Al-HAJJ_kasir.pro';
+      document.getElementById('dashStorePhone').textContent = identity.storePhone || '-';
+      document.getElementById('dashStoreAddress').textContent = identity.storeAddress || '-';
+
+      const salesObj = data.salesStatus || {};
+      const transactions = Array.isArray(salesObj.transactions) ? salesObj.transactions : (Array.isArray(data.transactions) ? data.transactions : []);
+      const totalSales = salesObj.totalSalesAmount !== undefined
+        ? Number(salesObj.totalSalesAmount)
+        : transactions.reduce((s, t) => s + Number(t.total || 0), 0);
+      const totalSalesCount = salesObj.totalTransactions !== undefined
+        ? Number(salesObj.totalTransactions)
+        : transactions.length;
+
+      const purchObj = data.purchaseStatus || {};
+      const opnameLogs = Array.isArray(purchObj.opnameLogs) ? purchObj.opnameLogs : (Array.isArray(data.opnameLogs) ? data.opnameLogs : []);
+      const purchasesIn = Array.isArray(purchObj.purchasesIn) ? purchObj.purchasesIn : opnameLogs.filter(l => l.type === 'IN');
+      const totalPurchCost = purchObj.totalPurchaseCost !== undefined
+        ? Number(purchObj.totalPurchaseCost)
+        : purchasesIn.reduce((s, l) => s + Number(l.totalCost || 0), 0);
+      const totalPurchQty = purchObj.totalPurchaseQty !== undefined
+        ? Number(purchObj.totalPurchaseQty)
+        : purchasesIn.reduce((s, l) => s + Number(l.qty || 0), 0);
+
+      const receivables = salesObj.totalReceivables !== undefined
+        ? Number(salesObj.totalReceivables)
+        : (Array.isArray(data.customers) ? data.customers.reduce((s, c) => s + Number(c.debt || 0), 0) : 0);
+
+      const supplierDebtsList = Array.isArray(purchObj.supplierDebts) ? purchObj.supplierDebts : (Array.isArray(data.supplierDebts) ? data.supplierDebts : []);
+      const supplierDebtTotal = purchObj.totalSupplierDebt !== undefined
+        ? Number(purchObj.totalSupplierDebt)
+        : supplierDebtsList.reduce((s, d) => s + Number(d.remaining || 0), 0);
+
+      document.getElementById('dashSalesTotal').textContent = formatRp(totalSales);
+      document.getElementById('dashSalesCount').textContent = `${totalSalesCount} Nota`;
+      document.getElementById('dashPurchaseTotal').textContent = formatRp(totalPurchCost);
+      document.getElementById('dashPurchaseQty').textContent = `${totalPurchQty} Unit Masuk`;
+      document.getElementById('dashReceivableTotal').textContent = formatRp(receivables);
+      document.getElementById('dashSupplierDebtTotal').textContent = formatRp(supplierDebtTotal);
+
+      const salesEl = document.getElementById('dashRecentSalesList');
+      if (transactions.length === 0) {
+        salesEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada nota penjualan.</div>`;
+      } else {
+        salesEl.innerHTML = transactions.slice(0, 8).map(tx => {
+          const dt = tx.createdAt ? new Date(tx.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">${escapeHtml(tx.invoiceNo || 'NOTA')} • ${escapeHtml(tx.customerName || 'Umum')}</div>
+                <div class="text-[11px] text-slate-500 font-mono-code">${escapeHtml(tx.paymentMethod || 'Lunas')} ${dt ? `• ${dt}` : ''}</div>
+              </div>
+              <div class="font-black text-pink-600 font-mono-code shrink-0">${formatRp(tx.total)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const purchEl = document.getElementById('dashRecentPurchasesList');
+      if (purchasesIn.length === 0) {
+        purchEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada catatan pembelian / stok IN.</div>`;
+      } else {
+        purchEl.innerHTML = purchasesIn.slice(0, 8).map(log => {
+          const dt = log.createdAt ? new Date(log.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">+${Number(log.qty || 0)} ${escapeHtml(log.unit || 'pcs')} • ${escapeHtml(log.productName)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(log.reason || 'Barang Masuk')} ${dt ? `• ${dt}` : ''}</div>
+              </div>
+              <div class="font-black text-emerald-600 font-mono-code shrink-0">${formatRp(log.totalCost || 0)}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const stockSource = Array.isArray(purchObj.productsStock) ? purchObj.productsStock : (Array.isArray(data.products) ? data.products : []);
+      const lowItems = stockSource.filter(p => (Number(p.stock) || 0) <= 10).sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
+      const lowEl = document.getElementById('dashLowStockList');
+      if (lowItems.length === 0) {
+        lowEl.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-center col-span-full">Semua stok produk dalam kondisi aman (&gt; 10).</div>`;
+      } else {
+        lowEl.innerHTML = lowItems.map(p => `
+          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-2">
+            <span class="font-extrabold truncate">${escapeHtml(p.name)}</span>
+            <span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white font-mono-code text-[11px] font-black shrink-0">Sisa ${Number(p.stock) || 0}</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('dashSyncStatus').textContent = `Terhubung (${labelSource})`;
+      document.getElementById('dashSyncStatus').className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 text-xs font-extrabold';
+      document.getElementById('dashLastUpdated').textContent = `Terakhir update: ${new Date().toLocaleTimeString('id-ID')}`;
+    }
+
+    async function loadDashboardData(showAlertOnFail = false) {
+      const srcUrl = getConfiguredSourceUrl();
+      const inp = document.getElementById('dashSourceUrlInput');
+      if (inp && srcUrl && !inp.value) inp.value = srcUrl;
+
+      if (srcUrl) {
+        document.getElementById('dashSyncStatus').textContent = 'Memuat...';
+        try {
+          const isGoogleSheets = srcUrl.includes('script.google.com');
+          const sep = srcUrl.includes('?') ? '&' : '?';
+          const fetchUrl = isGoogleSheets && !srcUrl.includes('store=')
+            ? `${srcUrl}${sep}store=alhajj-store-01&_t=${Date.now()}`
+            : `${srcUrl}${sep}_t=${Date.now()}`;
+          const res = await fetch(fetchUrl, {
+            cache: isGoogleSheets ? 'default' : 'no-store',
+            redirect: 'follow'
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rawJson = await res.json();
+          const normalizedPayload = (rawJson && rawJson.ok === true && rawJson.payload) ? rawJson.payload : rawJson;
+          renderDashboardFromPayload(normalizedPayload, isGoogleSheets ? 'Google Sheets' : 'GitHub JSON');
+          return;
+        } catch (err) {
+          document.getElementById('dashSyncStatus').textContent = 'Gagal Fetch';
+          document.getElementById('dashSyncStatus').className = 'px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 text-xs font-extrabold';
+          if (showAlertOnFail) {
+            document.getElementById('dashLastUpdated').textContent = `Error: ${err.message}`;
+          }
+        }
+      }
+
+      try {
+        const rawLocal = localStorage.getItem(MAIN_LOCAL_STORAGE_KEY);
+        if (rawLocal) {
+          renderDashboardFromPayload(JSON.parse(rawLocal), 'Browser Lokal');
+          return;
+        }
+      } catch (_) {}
+
+      renderDashboardFromPayload({}, 'Mode Awal');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadDashboardData(false);
+    });
+  </script>
+</body>
+</html>
