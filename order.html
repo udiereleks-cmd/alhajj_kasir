@@ -67,7 +67,6 @@
 </head>
 <body class="min-h-screen">
 
-  <!-- Indikator Melayang Nama Produk Saat Diklik -->
   <div id="floatingPickedToast"
     class="hidden fixed bottom-6 left-1/2 z-50 px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs sm:text-sm font-black shadow-2xl border border-white/15 backdrop-blur-md pointer-events-none flex items-center gap-2 max-w-[90vw] floating-item-toast">
     <span>🧺</span>
@@ -76,7 +75,6 @@
 
   <div class="max-w-4xl mx-auto px-3.5 pt-3.5 space-y-3.5">
 
-    <!-- Header Toko: Logo, Identitas, GPS Tertanam & Pengaturan Tampilan -->
     <header class="order-card p-4 space-y-3">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
@@ -99,7 +97,6 @@
         </button>
       </div>
 
-      <!-- Info Lokasi & GPS Toko Tertanam Permanen -->
       <div class="order-elevated p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="min-w-0 flex-1 space-y-0.5">
           <div class="font-extrabold text-slate-800 flex items-center gap-1.5">
@@ -119,7 +116,6 @@
         </a>
       </div>
 
-      <!-- Pengaturan Auto Refresh Katalog & Pelacakan Status -->
       <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
         <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer select-none">
           <input id="orderAutoRefreshToggle" type="checkbox" checked onchange="onOrderAutoRefreshChange()"
@@ -139,7 +135,6 @@
         </div>
       </div>
 
-      <!-- Kustomisasi Logo Toko & Background Katalog (Hanya Muncul di Mode Kasir ?kasir=1) -->
       <div id="kasirAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-extrabold text-slate-700">🎨 [Mode Kasir] Ganti Logo Toko & Background Katalog</span>
@@ -168,7 +163,6 @@
       </div>
     </header>
 
-    <!-- KARTU STATUS PESANAN LIVE (Notifikasi Otomatis Tanpa WA) -->
     <section id="liveOrderTrackerSection" class="hidden order-card p-4 border-2 border-pink-500/40 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -186,7 +180,6 @@
       <div id="liveTrackedOrdersList" class="space-y-2 text-xs"></div>
     </section>
 
-    <!-- Pencarian & Kategori Katalog -->
     <section class="order-card p-3.5 space-y-3">
       <input id="orderSearchInput" type="search" oninput="renderOrderCatalog()"
         placeholder="Cari nama barang atau kategori (beras, minyak, gula...)..."
@@ -195,7 +188,6 @@
       <div id="orderCatalogGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
     </section>
 
-    <!-- Keranjang & Form Pemesanan -->
     <section class="order-card p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">🧺 Keranjang Pesanan Anda</h2>
@@ -228,6 +220,7 @@
     const MAIN_STATE_STORAGE_KEY = 'alhajj_kasir_pro_gs_v1';
     const ORDER_PREFS_KEY = 'alhajj_order_catalog_prefs_v1';
     const ORDER_APPEARANCE_KEY = 'alhajj_order_appearance_v1';
+    const ORDER_LOGO_CACHE_KEY = 'alhajj_order_logo_cache_v1';
     const TRACKED_ORDERS_KEY = 'alhajj_customer_tracked_orders_v1';
     const DEFAULT_GS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzZbYvIuxEeAzOXskz9gxt2_jIoBHjbK4Mf013AfjGkmIZl8BktCEMtOY9S9Zdwzxlo/exec';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
@@ -261,6 +254,7 @@
     let orderAutoRefreshTimer = null;
     let isPullingOrderCatalog = false;
     let orderAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
+    let orderLogoProtectUntil = 0;
     let isPushingOrderAppearance = false;
 
     const ORDER_BG_PRESETS = {
@@ -279,9 +273,6 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    /**
-     * Memainkan bunyi klik ringan saat produk dipilih.
-     */
     function playClickPickSound() {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -299,9 +290,6 @@
       } catch (_) {}
     }
 
-    /**
-     * Menampilkan label melayang berisi nama produk dan jumlah item di keranjang.
-     */
     function showFloatingPickedProduct(productName, qtyInCart) {
       const toast = document.getElementById('floatingPickedToast');
       const textEl = document.getElementById('floatingPickedText');
@@ -325,6 +313,19 @@
           };
         }
       } catch (_) {}
+      try {
+        const cachedLogo = localStorage.getItem(ORDER_LOGO_CACHE_KEY);
+        if (cachedLogo && !catalogState.appLogoDataUrl) {
+          catalogState.appLogoDataUrl = cachedLogo;
+        }
+      } catch (_) {}
+    }
+
+    function persistOrderLogoCache(val) {
+      try {
+        if (val) localStorage.setItem(ORDER_LOGO_CACHE_KEY, val);
+        else localStorage.removeItem(ORDER_LOGO_CACHE_KEY);
+      } catch (_) {}
     }
 
     function applyKasirEditorAccess() {
@@ -340,11 +341,8 @@
       syncOrderAppearanceToCloud();
     }
 
-    /**
-     * Menyinkronkan logo toko dan pengaturan latar belakang katalog ke Google Sheets.
-     */
     async function syncOrderAppearanceToCloud() {
-      if (!isKasirEditorMode || !catalogState.gsUrl || isPushingOrderAppearance) return;
+      if (!isKasirEditorMode || !catalogState.gsUrl) return;
       isPushingOrderAppearance = true;
       try {
         const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
@@ -451,6 +449,8 @@
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           catalogState.appLogoDataUrl = canvas.toDataURL('image/webp', 0.8);
+          orderLogoProtectUntil = Date.now() + 8000;
+          persistOrderLogoCache(catalogState.appLogoDataUrl);
           applyStoreHeaderAndLogo();
 
           try {
@@ -652,7 +652,7 @@
           catalogState.storeTagline = parsed.settings.storeTagline || catalogState.storeTagline;
           catalogState.storePhone = parsed.settings.storePhone || '';
           catalogState.storeAddress = parsed.settings.storeAddress || catalogState.storeAddress;
-          catalogState.appLogoDataUrl = parsed.settings.appLogoDataUrl || '';
+          if (parsed.settings.appLogoDataUrl) catalogState.appLogoDataUrl = parsed.settings.appLogoDataUrl;
         }
         if (Array.isArray(parsed.products)) catalogState.products = parsed.products;
         if (Array.isArray(parsed.onlineOrders)) catalogState.onlineOrders = parsed.onlineOrders;
@@ -691,7 +691,7 @@
     }
 
     async function pullOrderCatalogFromSheets(showToastNotice = false) {
-      if (!catalogState.gsUrl || isPullingOrderCatalog) return;
+      if (!catalogState.gsUrl || isPullingOrderCatalog || isPushingOrderAppearance) return;
       isPullingOrderCatalog = true;
       try {
         const sep = catalogState.gsUrl.includes('?') ? '&' : '?';
@@ -709,8 +709,10 @@
             catalogState.storeTagline = p.settings.storeTagline || catalogState.storeTagline;
             catalogState.storePhone = p.settings.storePhone || catalogState.storePhone;
             catalogState.storeAddress = p.settings.storeAddress || catalogState.storeAddress;
-            if (p.settings.appLogoDataUrl !== undefined) {
+
+            if (Date.now() >= orderLogoProtectUntil && p.settings.appLogoDataUrl) {
               catalogState.appLogoDataUrl = p.settings.appLogoDataUrl;
+              persistOrderLogoCache(catalogState.appLogoDataUrl);
             }
             if (p.settings.orderAppearance && !isKasirEditorMode) {
               orderAppearance = {
