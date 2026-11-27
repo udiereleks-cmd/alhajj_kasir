@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Toko — Ringkasan Publik</title>
+  <title>Dashboard Toko — Ringkasan Publik (Read-Only)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,13 +26,14 @@
   </style>
 </head>
 <body class="min-h-screen p-3.5 sm:p-6">
-  <div class="max-w-4xl mx-auto space-y-4">
+  <div class="max-w-5xl mx-auto space-y-4">
 
     <!-- Header Identitas Toko (Nama & No. Telp) -->
     <header class="dash-card p-4 flex flex-wrap items-center justify-between gap-3">
       <div class="min-w-0">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/10 text-pink-700 text-[11px] font-extrabold mb-1">
           <span>📊</span><span>DASHBOARD RINGKASAN TOKO</span>
+          <span class="px-1.5 py-0.2 rounded bg-slate-800 text-white text-[10px] font-black">HANYA LIAT</span>
         </div>
         <h1 id="dashStoreName" class="text-lg sm:text-2xl font-black truncate">Al-HAJJ_kasir.pro</h1>
         <p id="dashStoreMeta" class="text-xs sm:text-sm font-semibold text-slate-600 mt-0.5">
@@ -65,7 +66,7 @@
         </button>
       </div>
       <p class="text-[11px] text-slate-500">
-        Tip: Mendukung URL Web App Google Apps Script (<code class="font-mono-code">.../exec</code>) maupun URL Raw GitHub JSON (<code class="font-mono-code">sinkron-toko.json</code>), atau lewat parameter <code class="font-mono-code">?src=URL</code>.
+        Mode pantau saja (<code class="font-mono-code">Read-Only</code>): mendukung URL Web App Google Apps Script (<code class="font-mono-code">.../exec</code>) maupun URL Raw GitHub JSON (<code class="font-mono-code">sinkron-toko.json</code>), atau lewat parameter <code class="font-mono-code">?src=URL</code>.
       </p>
     </section>
 
@@ -84,46 +85,80 @@
       </div>
 
       <div class="dash-card p-3.5">
-        <div class="text-xs font-bold text-slate-500">📒 Piutang Kasbon</div>
+        <div class="text-xs font-bold text-slate-500">📒 Hutang / Kasbon Plg</div>
         <div id="dashReceivableTotal" class="text-base sm:text-xl font-black text-amber-600 font-mono-code mt-1">Rp 0</div>
-        <div id="dashReceivableSub" class="text-[11px] font-bold text-slate-500 mt-0.5">Tagihan Pelanggan</div>
+        <div id="dashReceivableSub" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Pelanggan Berhutang</div>
       </div>
 
       <div class="dash-card p-3.5">
-        <div class="text-xs font-bold text-slate-500">🚚 Utang Supplier</div>
-        <div id="dashSupplierDebtTotal" class="text-base sm:text-xl font-black text-rose-600 font-mono-code mt-1">Rp 0</div>
-        <div id="dashSupplierDebtSub" class="text-[11px] font-bold text-slate-500 mt-0.5">Kewajiban Kulakan</div>
+        <div class="text-xs font-bold text-slate-500">⭐ Total Poin Plg</div>
+        <div id="dashTotalPoints" class="text-base sm:text-xl font-black text-indigo-600 font-mono-code mt-1">0 pt</div>
+        <div id="dashSupplierDebtSub" class="text-[11px] font-bold text-slate-500 mt-0.5">Utang Sup: Rp 0</div>
       </div>
     </section>
 
-    <!-- Dua Kolom: Status Penjualan Terbaru & Riwayat Pembelian/Stok Masuk -->
+    <!-- Dua Kolom: Status Penjualan Terbaru & Riwayat Stok Opname IN & OUT -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
       <div class="dash-card p-4 space-y-2.5">
         <div class="flex items-center justify-between">
           <h2 class="text-sm font-black">🧾 Status Penjualan Terbaru</h2>
-          <span class="text-[11px] font-bold text-slate-500">Maks. 8 Nota</span>
+          <span id="dashSalesBadge" class="text-[11px] font-bold text-slate-500">Maks. 8 Nota</span>
         </div>
-        <div id="dashRecentSalesList" class="space-y-2 text-xs">
+        <div id="dashRecentSalesList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5 text-xs">
           <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data penjualan.</div>
         </div>
       </div>
 
       <div class="dash-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black">📥 Pembelian & Mutasi Stok IN</h2>
-          <span class="text-[11px] font-bold text-slate-500">Maks. 8 Catatan</span>
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-black">📋 Riwayat Stok Opname (IN & OUT)</h2>
+          <div id="dashOpnameSummaryBadge" class="text-[11px] font-mono-code font-bold text-slate-500">IN: 0 • OUT: 0</div>
         </div>
-        <div id="dashRecentPurchasesList" class="space-y-2 text-xs">
-          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data pembelian / stok masuk.</div>
+        <div id="dashOpnameInOutList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada catatan stok opname IN / OUT.</div>
         </div>
       </div>
     </section>
 
-    <!-- Stok Menipis -->
-    <section class="dash-card p-4 space-y-2.5">
-      <h2 class="text-sm font-black">⚠️ Daftar Stok Produk Menipis (&le; 10)</h2>
-      <div id="dashLowStockList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-        <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500 col-span-full">Belum ada data stok produk.</div>
+    <!-- Hutang Pelanggan & Poin Pelanggan -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="dash-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black">📒 Daftar Hutang / Kasbon Pelanggan</h2>
+          <span id="dashCustomerDebtCount" class="text-[11px] font-bold text-amber-700 bg-amber-500/15 px-2 py-0.5 rounded-full">0 Orang</span>
+        </div>
+        <div id="dashCustomerDebtsList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data pelanggan.</div>
+        </div>
+      </div>
+
+      <div class="dash-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-black">⭐ Daftar Poin Pelanggan</h2>
+          <span id="dashCustomerPointsCount" class="text-[11px] font-bold text-indigo-700 bg-indigo-500/15 px-2 py-0.5 rounded-full">0 Pelanggan</span>
+        </div>
+        <div id="dashCustomerPointsList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data poin pelanggan.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Produk & Stok Lengkap (Read-Only) -->
+    <section class="dash-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-black">📦 Daftar Produk & Stok Toko</h2>
+          <p class="text-[11px] text-slate-500">Tampilan pantau stok, harga ecer & grosir (tidak dapat diubah dari dashboard)</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="dashProductFilterInput" type="search" oninput="renderDashboardProducts()"
+            placeholder="Cari nama produk / kategori..."
+            class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-pink-500" />
+          <span id="dashProductsCountBadge" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-mono-code font-black">0</span>
+        </div>
+      </div>
+      <div id="dashAllProductsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-96 overflow-y-auto pr-0.5 text-xs">
+        <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500 col-span-full">Belum ada data produk.</div>
       </div>
     </section>
   </div>
@@ -131,6 +166,8 @@
   <script>
     const DASH_SRC_STORAGE_KEY = 'alhajj_dashboard_src_v1';
     const MAIN_LOCAL_STORAGE_KEY = 'alhajj_kasir_pro_gs_v1';
+
+    let latestProductsList = [];
 
     function formatRp(num) {
       return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
@@ -175,6 +212,47 @@
       loadDashboardData(true);
     }
 
+    function renderDashboardProducts() {
+      const q = (document.getElementById('dashProductFilterInput')?.value || '').trim().toLowerCase();
+      const filtered = latestProductsList.filter(p =>
+        !q ||
+        String(p.name || '').toLowerCase().includes(q) ||
+        String(p.category || '').toLowerCase().includes(q) ||
+        String(p.sku || '').toLowerCase().includes(q)
+      );
+
+      document.getElementById('dashProductsCountBadge').textContent = `${filtered.length}`;
+      const listEl = document.getElementById('dashAllProductsList');
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500 col-span-full">Tidak ada produk yang cocok.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => {
+        const st = Number(p.stock) || 0;
+        const isLow = st <= 10;
+        const hasGrosir = Number(p.grosirPrice) > 0;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</div>
+                <div class="text-[10px] font-bold text-slate-500">${escapeHtml(p.category || 'Umum')} ${p.sku ? `• SKU ${escapeHtml(p.sku)}` : ''}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-lg font-mono-code text-[10px] font-black shrink-0 ${st <= 3 ? 'bg-rose-600 text-white' : (isLow ? 'bg-amber-500/20 text-amber-800' : 'bg-emerald-500/15 text-emerald-700')}">
+                Stok ${st} ${escapeHtml(p.unit || 'pcs')}
+              </span>
+            </div>
+            <div class="pt-1.5 border-t border-slate-200/70 flex items-center justify-between text-[11px] font-mono-code">
+              <span class="font-black text-pink-600">Ecer ${formatRp(p.price)}</span>
+              ${hasGrosir ? `<span class="font-bold text-emerald-700">Grs ${formatRp(p.grosirPrice)}</span>` : `<span class="text-slate-400">-</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderDashboardFromPayload(data, labelSource = 'Lokal') {
       const identity = data.storeIdentity || (data.settings ? {
         storeName: data.settings.storeName,
@@ -205,9 +283,13 @@
         ? Number(purchObj.totalPurchaseQty)
         : purchasesIn.reduce((s, l) => s + Number(l.qty || 0), 0);
 
+      const customersList = Array.isArray(data.customers) ? data.customers : [];
+      const debtors = customersList.filter(c => (Number(c.debt) || 0) > 0).sort((a, b) => (Number(b.debt) || 0) - (Number(a.debt) || 0));
       const receivables = salesObj.totalReceivables !== undefined
         ? Number(salesObj.totalReceivables)
-        : (Array.isArray(data.customers) ? data.customers.reduce((s, c) => s + Number(c.debt || 0), 0) : 0);
+        : customersList.reduce((s, c) => s + Number(c.debt || 0), 0);
+
+      const totalPoints = customersList.reduce((s, c) => s + (Number(c.points) || 0), 0);
 
       const supplierDebtsList = Array.isArray(purchObj.supplierDebts) ? purchObj.supplierDebts : (Array.isArray(data.supplierDebts) ? data.supplierDebts : []);
       const supplierDebtTotal = purchObj.totalSupplierDebt !== undefined
@@ -219,13 +301,16 @@
       document.getElementById('dashPurchaseTotal').textContent = formatRp(totalPurchCost);
       document.getElementById('dashPurchaseQty').textContent = `${totalPurchQty} Unit Masuk`;
       document.getElementById('dashReceivableTotal').textContent = formatRp(receivables);
-      document.getElementById('dashSupplierDebtTotal').textContent = formatRp(supplierDebtTotal);
+      document.getElementById('dashReceivableSub').textContent = `${debtors.length} Pelanggan Berhutang`;
+      document.getElementById('dashTotalPoints').textContent = `${totalPoints.toLocaleString('id-ID')} pt`;
+      document.getElementById('dashSupplierDebtSub').textContent = `Utang Sup: ${formatRp(supplierDebtTotal)}`;
 
+      // 1. Penjualan Terbaru (Read-Only)
       const salesEl = document.getElementById('dashRecentSalesList');
       if (transactions.length === 0) {
         salesEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada nota penjualan.</div>`;
       } else {
-        salesEl.innerHTML = transactions.slice(0, 8).map(tx => {
+        salesEl.innerHTML = transactions.slice(0, 12).map(tx => {
           const dt = tx.createdAt ? new Date(tx.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
           return `
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
@@ -239,37 +324,79 @@
         }).join('');
       }
 
-      const purchEl = document.getElementById('dashRecentPurchasesList');
-      if (purchasesIn.length === 0) {
-        purchEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada catatan pembelian / stok IN.</div>`;
+      // 2. Stok Opname IN & OUT (Read-Only)
+      const opInQty = opnameLogs.filter(l => l.type === 'IN').reduce((s, l) => s + (Number(l.qty) || 0), 0);
+      const opOutQty = opnameLogs.filter(l => l.type === 'OUT').reduce((s, l) => s + (Number(l.qty) || 0), 0);
+      document.getElementById('dashOpnameSummaryBadge').textContent = `IN: +${opInQty} • OUT: -${opOutQty}`;
+
+      const opEl = document.getElementById('dashOpnameInOutList');
+      if (opnameLogs.length === 0) {
+        opEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada catatan stok opname IN / OUT.</div>`;
       } else {
-        purchEl.innerHTML = purchasesIn.slice(0, 8).map(log => {
+        opEl.innerHTML = opnameLogs.slice(0, 15).map(log => {
+          const isIn = log.type === 'IN';
           const dt = log.createdAt ? new Date(log.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
           return `
             <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
               <div class="min-w-0">
-                <div class="font-extrabold truncate">+${Number(log.qty || 0)} ${escapeHtml(log.unit || 'pcs')} • ${escapeHtml(log.productName)}</div>
-                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(log.reason || 'Barang Masuk')} ${dt ? `• ${dt}` : ''}</div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${isIn ? 'bg-emerald-500/15 text-emerald-700' : 'bg-rose-500/15 text-rose-600'}">
+                    ${isIn ? '📥 IN' : '📤 OUT'}
+                  </span>
+                  <span class="font-extrabold truncate">${escapeHtml(log.productName)}</span>
+                </div>
+                <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(log.reason || (isIn ? 'Barang Masuk' : 'Barang Keluar'))} ${dt ? `• ${dt}` : ''}</div>
               </div>
-              <div class="font-black text-emerald-600 font-mono-code shrink-0">${formatRp(log.totalCost || 0)}</div>
+              <div class="text-right font-mono-code shrink-0">
+                <div class="font-black ${isIn ? 'text-emerald-600' : 'text-rose-600'}">${isIn ? '+' : '-'}${Number(log.qty) || 0} ${escapeHtml(log.unit || 'pcs')}</div>
+                ${Number(log.totalCost) > 0 ? `<div class="text-[10px] text-slate-500">${formatRp(log.totalCost)}</div>` : ''}
+              </div>
             </div>
           `;
         }).join('');
       }
 
-      const stockSource = Array.isArray(purchObj.productsStock) ? purchObj.productsStock : (Array.isArray(data.products) ? data.products : []);
-      const lowItems = stockSource.filter(p => (Number(p.stock) || 0) <= 10).sort((a, b) => (Number(a.stock) || 0) - (Number(b.stock) || 0));
-      const lowEl = document.getElementById('dashLowStockList');
-      if (lowItems.length === 0) {
-        lowEl.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-center col-span-full">Semua stok produk dalam kondisi aman (&gt; 10).</div>`;
+      // 3. Hutang Pelanggan (Read-Only)
+      document.getElementById('dashCustomerDebtCount').textContent = `${debtors.length} Orang`;
+      const debtEl = document.getElementById('dashCustomerDebtsList');
+      if (debtors.length === 0) {
+        debtEl.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-center">Tidak ada pelanggan yang memiliki hutang/kasbon.</div>`;
       } else {
-        lowEl.innerHTML = lowItems.map(p => `
-          <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex items-center justify-between gap-2">
-            <span class="font-extrabold truncate">${escapeHtml(p.name)}</span>
-            <span class="px-2 py-0.5 rounded-lg bg-rose-600 text-white font-mono-code text-[11px] font-black shrink-0">Sisa ${Number(p.stock) || 0}</span>
+        debtEl.innerHTML = debtors.map(c => `
+          <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] text-slate-500 font-mono-code">${escapeHtml(c.phone || 'Tanpa No. WA')} ${c.address ? `• ${escapeHtml(c.address)}` : ''}</div>
+            </div>
+            <div class="font-black text-amber-700 font-mono-code shrink-0">${formatRp(c.debt)}</div>
           </div>
         `).join('');
       }
+
+      // 4. Poin Pelanggan (Read-Only)
+      const sortedByPoints = [...customersList].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0));
+      document.getElementById('dashCustomerPointsCount').textContent = `${sortedByPoints.length} Pelanggan`;
+      const ptsEl = document.getElementById('dashCustomerPointsList');
+      if (sortedByPoints.length === 0) {
+        ptsEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data poin pelanggan.</div>`;
+      } else {
+        ptsEl.innerHTML = sortedByPoints.map(c => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</div>
+              <div class="text-[11px] text-slate-500 font-mono-code">${escapeHtml(c.phone || 'Tanpa No. WA')}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-indigo-500/15 text-indigo-700 font-mono-code text-xs font-black shrink-0">
+              ⭐ ${Number(c.points) || 0} pt
+            </span>
+          </div>
+        `).join('');
+      }
+
+      // 5. Semua Produk & Stok (Read-Only)
+      const stockSource = Array.isArray(purchObj.productsStock) ? purchObj.productsStock : (Array.isArray(data.products) ? data.products : []);
+      latestProductsList = stockSource;
+      renderDashboardProducts();
 
       document.getElementById('dashSyncStatus').textContent = `Terhubung (${labelSource})`;
       document.getElementById('dashSyncStatus').className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 text-xs font-extrabold';
