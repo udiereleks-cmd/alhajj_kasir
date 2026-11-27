@@ -19,7 +19,7 @@
                   #f6f5fc;
       color: #18181b;
       margin: 0;
-      padding: 0 0 48px 0;
+      padding: 0 0 56px 0;
       overflow-x: hidden;
     }
     .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, monospace; }
@@ -56,7 +56,6 @@
       object-fit: cover;
       display: block;
     }
-    /* Animasi toast melayang saat produk diklik */
     @keyframes floatToastIn {
       0% { opacity: 0; transform: translate(-50%, 14px) scale(0.95); }
       100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
@@ -77,7 +76,7 @@
 
   <div class="max-w-4xl mx-auto px-3.5 pt-3.5 space-y-3.5">
 
-    <!-- Header Toko: Logo Sesuai Aplikasi, Identitas & GPS Toko Tertanam -->
+    <!-- Header Toko: Logo, Identitas, GPS Tertanam & Pengaturan Tampilan -->
     <header class="order-card p-4 space-y-3">
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
@@ -140,7 +139,7 @@
         </div>
       </div>
 
-      <!-- Kustomisasi Cepat Logo Toko & Background Katalog (Khusus Mode Kasir/Admin) -->
+      <!-- Kustomisasi Logo Toko & Background Katalog (Hanya Muncul di Mode Kasir ?kasir=1) -->
       <div id="kasirAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-extrabold text-slate-700">🎨 [Mode Kasir] Ganti Logo Toko & Background Katalog</span>
@@ -169,7 +168,7 @@
       </div>
     </header>
 
-    <!-- KARTU STATUS PESANAN LIVE (Otomatis Muncul & Notifikasi Tanpa WA) -->
+    <!-- KARTU STATUS PESANAN LIVE (Notifikasi Otomatis Tanpa WA) -->
     <section id="liveOrderTrackerSection" class="hidden order-card p-4 border-2 border-pink-500/40 space-y-2.5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
@@ -281,7 +280,7 @@
     }
 
     /**
-     * Memainkan bunyi klik ringan saat produk dipilih pelanggan.
+     * Memainkan bunyi klik ringan saat produk dipilih.
      */
     function playClickPickSound() {
       try {
@@ -301,7 +300,7 @@
     }
 
     /**
-     * Menampilkan label melayang berisi nama produk dan jumlah di keranjang saat produk diklik.
+     * Menampilkan label melayang berisi nama produk dan jumlah item di keranjang.
      */
     function showFloatingPickedProduct(productName, qtyInCart) {
       const toast = document.getElementById('floatingPickedToast');
@@ -328,9 +327,6 @@
       } catch (_) {}
     }
 
-    /**
-     * Menampilkan kontrol ganti logo & background hanya jika parameter ?kasir=1 atau ?admin=1 aktif.
-     */
     function applyKasirEditorAccess() {
       const panel = document.getElementById('kasirAppearanceControls');
       if (!panel) return;
@@ -345,7 +341,7 @@
     }
 
     /**
-     * Mengirim pengaturan logo & background katalog ke Google Sheets agar terlihat di HP pelanggan lain.
+     * Menyinkronkan logo toko dan pengaturan latar belakang katalog ke Google Sheets.
      */
     async function syncOrderAppearanceToCloud() {
       if (!isKasirEditorMode || !catalogState.gsUrl || isPushingOrderAppearance) return;
@@ -439,9 +435,6 @@
       reader.readAsDataURL(file);
     }
 
-    /**
-     * Mengganti logo toko langsung dari halaman order.html dan menyimpannya ke state/Google Sheets.
-     */
     async function handleOrderLogoChange(e) {
       if (!isKasirEditorMode) return;
       const file = e.target.files?.[0];
@@ -470,7 +463,6 @@
           } catch (_) {}
 
           await syncOrderAppearanceToCloud();
-
           playClickPickSound();
           showFloatingPickedProduct('Logo Toko Berhasil Diganti', orderCart.reduce((s, i) => s + i.qty, 0));
         };
@@ -486,10 +478,6 @@
       applyOrderBackgroundStyle();
       playClickPickSound();
       showFloatingPickedProduct('Tampilan Background Direset', orderCart.reduce((s, i) => s + i.qty, 0));
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     function playNotificationChime() {
@@ -948,7 +936,7 @@
       document.getElementById('orderCustPhone').value = '';
       document.getElementById('orderCustAddress').value = '';
       playNotificationChime();
-      showOrderBanner(`✅ Pesanan terkirim! Pantau status (Diterima / Diproses / Siap Diambil) langsung di kartu atas tanpa perlu chat WA.`, true);
+      showOrderBanner('✅ Pesanan terkirim! Pantau status (Diterima / Diproses / Siap Diambil) langsung di kartu atas tanpa perlu chat WA.', true);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
