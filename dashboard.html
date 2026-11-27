@@ -18,550 +18,516 @@
     }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
     .dash-card {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid rgba(24, 24, 27, 0.08);
       border-radius: 1.15rem;
       box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.1);
+    }
+    .btn-dash-accent {
+      background: linear-gradient(135deg, #e11d74, #7c3aed);
+      color: #ffffff;
     }
   </style>
 </head>
 <body class="min-h-screen p-3.5 sm:p-6">
   <div class="max-w-5xl mx-auto space-y-4">
 
-    <!-- Header Identitas Toko (Nama & No. Telp) -->
-    <header class="dash-card p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <div id="dashStoreLogoBox"
-          class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-600 to-violet-600 text-white flex items-center justify-center font-black text-xl shrink-0 overflow-hidden shadow-sm">
-          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
-            <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-            <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <div class="min-w-0">
-          <div class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/10 text-pink-700 text-[11px] font-extrabold mb-1">
-            <span>📊</span><span>DASHBOARD RINGKASAN TOKO</span>
-            <span class="px-1.5 py-0.2 rounded bg-slate-800 text-white text-[10px] font-black">HANYA LIAT</span>
-            <span id="dashAutoRefreshBadge" class="px-1.5 py-0.2 rounded bg-emerald-600 text-white text-[10px] font-black">AUTO 5s</span>
+    <!-- Header Toko dengan Logo Sesuai Aplikasi -->
+    <header class="dash-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="dashStoreLogoBox" class="w-12 h-12 rounded-2xl btn-dash-accent flex items-center justify-center shrink-0 overflow-hidden shadow-sm"></div>
+          <div class="min-w-0">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/10 text-pink-700 text-[11px] font-extrabold mb-0.5">
+              <span>📊</span><span>DASHBOARD PANTAU TOKO (LIHAT SAJA)</span>
+            </div>
+            <h1 id="dashStoreName" class="text-lg sm:text-2xl font-black truncate">Al-HAJJ_kasir.pro</h1>
+            <p class="text-xs font-semibold text-slate-600 truncate">
+              WA: <span id="dashStorePhone" class="font-mono-code font-bold text-slate-800">-</span> • <span id="dashStoreAddress">-</span>
+            </p>
           </div>
-          <h1 id="dashStoreName" class="text-lg sm:text-2xl font-black truncate">Al-HAJJ_kasir.pro</h1>
-          <p id="dashStoreMeta" class="text-xs sm:text-sm font-semibold text-slate-600 mt-0.5">
-            No. Telp/WA: <span id="dashStorePhone" class="font-mono-code font-bold text-slate-800">-</span> • <span id="dashStoreAddress">-</span>
-          </p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="dashSyncStatus" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Memuat...</span>
+          <button type="button" onclick="loadDashboardData(true)"
+            class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold transition">
+            🔄 Refresh
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="dashSyncStatus" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Menghubungkan...</span>
-        <button type="button" onclick="loadDashboardData(true)"
-          class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold transition">
-          🔄 Muat Ulang
-        </button>
-      </div>
-    </header>
-
-    <!-- Pengaturan Sumber Data & Refresh Otomatis -->
-    <section class="dash-card p-3.5 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-extrabold text-slate-700">🔗 URL Web App Google Sheets (Terpasang Otomatis)</span>
-        <span id="dashLastUpdated" class="text-[11px] font-mono-code text-slate-500">Terakhir update: -</span>
-      </div>
-      <div class="flex flex-col sm:flex-row gap-2">
-        <input id="dashSourceUrlInput" type="url"
-          value="https://script.google.com/macros/s/AKfycbzZbYvIuxEeAzOXskz9gxt2_jIoBHjbK4Mf013AfjGkmIZl8BktCEMtOY9S9Zdwzxlo/exec"
-          placeholder="Tempel URL Web App Google Sheets (.../exec)..."
-          class="flex-1 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono-code focus:outline-none focus:border-pink-500" />
-        <button type="button" onclick="saveAndReloadSource()"
-          class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold shrink-0">
-          Simpan & Tarik Data
-        </button>
-      </div>
-
-      <!-- Kontrol Refresh Otomatis -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
-        <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer select-none">
-          <input id="dashAutoRefreshToggle" type="checkbox" checked onchange="toggleAutoRefreshFromUi()"
-            class="w-4 h-4 rounded accent-pink-600" />
-          <span>⚡ Refresh Otomatis Aktif</span>
+      <!-- Kontrol Auto Refresh -->
+      <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer">
+          <input id="dashAutoRefreshToggle" type="checkbox" checked onchange="configureDashAutoRefresh()" class="w-4 h-4 accent-pink-600" />
+          <span>⚡ Refresh Otomatis</span>
         </label>
-
         <div class="flex items-center gap-2">
-          <label for="dashRefreshIntervalSelect" class="text-[11px] font-bold text-slate-500">Interval:</label>
-          <select id="dashRefreshIntervalSelect" onchange="changeAutoRefreshInterval()"
-            class="px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-xs font-extrabold text-slate-700">
-            <option value="3000">3 Detik</option>
-            <option value="5000" selected>5 Detik</option>
-            <option value="10000">10 Detik</option>
-            <option value="30000">30 Detik</option>
-            <option value="60000">60 Detik</option>
+          <span id="dashLastUpdated" class="text-[11px] font-mono-code text-slate-500">Update: -</span>
+          <select id="dashIntervalSelect" onchange="configureDashAutoRefresh()" class="px-2.5 py-1 rounded-xl bg-slate-100 font-extrabold">
+            <option value="3000">3 dtk</option>
+            <option value="5000" selected>5 dtk</option>
+            <option value="10000">10 dtk</option>
+            <option value="30000">30 dtk</option>
           </select>
         </div>
       </div>
-    </section>
 
-    <!-- 4 Kartu Utama: Penjualan, Pembelian/Kulakan, Piutang, Utang -->
+      <!-- Kontrol Ganti Logo Toko & Background Dashboard (Hanya Muncul di Mode Admin/Kasir) -->
+      <div id="dashAdminAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-extrabold text-slate-700">🎨 [Mode Admin] Ganti Logo Toko & Background Dashboard</span>
+          <div class="flex items-center gap-1.5">
+            <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
+              🖼️ Ganti Logo
+              <input id="dashLogoFileInput" type="file" accept="image/*" onchange="handleDashLogoChange(event)" class="hidden" />
+            </label>
+            <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
+              🌄 Foto BG
+              <input id="dashBgFileInput" type="file" accept="image/*" onchange="handleDashBgPhotoChange(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="resetDashAppearanceCustom()" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 font-extrabold">
+              Reset
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
+          <button type="button" onclick="applyDashBgPreset('pastel')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌸 Pastel</button>
+          <button type="button" onclick="applyDashBgPreset('mint')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌿 Mint Segar</button>
+          <button type="button" onclick="applyDashBgPreset('sunset')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌅 Senja Hangat</button>
+          <button type="button" onclick="applyDashBgPreset('ocean')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌊 Biru Laut</button>
+          <button type="button" onclick="applyDashBgPreset('dark')" class="px-2.5 py-1 rounded-full bg-slate-900 text-white font-extrabold shrink-0">🌙 Gelap Elegan</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4 Kartu Ringkasan Utama -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       <div class="dash-card p-3.5">
         <div class="text-xs font-bold text-slate-500">💰 Total Penjualan</div>
         <div id="dashSalesTotal" class="text-base sm:text-xl font-black text-pink-600 font-mono-code mt-1">Rp 0</div>
         <div id="dashSalesCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Nota</div>
       </div>
-
       <div class="dash-card p-3.5">
         <div class="text-xs font-bold text-slate-500">📦 Pembelian / IN</div>
         <div id="dashPurchaseTotal" class="text-base sm:text-xl font-black text-emerald-600 font-mono-code mt-1">Rp 0</div>
         <div id="dashPurchaseQty" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Unit Masuk</div>
       </div>
-
       <div class="dash-card p-3.5">
-        <div class="text-xs font-bold text-slate-500">📒 Hutang / Kasbon Plg</div>
+        <div class="text-xs font-bold text-slate-500">📒 Hutang Pelanggan</div>
         <div id="dashReceivableTotal" class="text-base sm:text-xl font-black text-amber-600 font-mono-code mt-1">Rp 0</div>
-        <div id="dashReceivableSub" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Pelanggan Berhutang</div>
+        <div id="dashReceivableCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Pelanggan Kasbon</div>
       </div>
-
       <div class="dash-card p-3.5">
-        <div class="text-xs font-bold text-slate-500">⭐ Total Poin Plg</div>
+        <div class="text-xs font-bold text-slate-500">⭐ Total Poin Pelanggan</div>
         <div id="dashTotalPoints" class="text-base sm:text-xl font-black text-indigo-600 font-mono-code mt-1">0 pt</div>
-        <div id="dashSupplierDebtSub" class="text-[11px] font-bold text-slate-500 mt-0.5">Utang Sup: Rp 0</div>
+        <div id="dashCustomerCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Member</div>
       </div>
     </section>
 
-    <!-- Dua Kolom: Status Penjualan Terbaru & Riwayat Stok Opname IN & OUT -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-      <div class="dash-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black">🧾 Status Penjualan Terbaru</h2>
-          <span id="dashSalesBadge" class="text-[11px] font-bold text-slate-500">Maks. 12 Nota</span>
-        </div>
-        <div id="dashRecentSalesList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5 text-xs">
-          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Memuat data penjualan...</div>
-        </div>
-      </div>
-
-      <div class="dash-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-sm font-black">📋 Riwayat Stok Opname (IN & OUT)</h2>
-          <div id="dashOpnameSummaryBadge" class="text-[11px] font-mono-code font-bold text-slate-500">IN: 0 • OUT: 0</div>
-        </div>
-        <div id="dashOpnameInOutList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5 text-xs">
-          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Memuat riwayat stok opname...</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Hutang Pelanggan & Poin Pelanggan -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-      <div class="dash-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black">📒 Daftar Hutang / Kasbon Pelanggan</h2>
-          <span id="dashCustomerDebtCount" class="text-[11px] font-bold text-amber-700 bg-amber-500/15 px-2 py-0.5 rounded-full">0 Orang</span>
-        </div>
-        <div id="dashCustomerDebtsList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5 text-xs">
-          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Memuat data hutang pelanggan...</div>
-        </div>
-      </div>
-
-      <div class="dash-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h2 class="text-sm font-black">⭐ Daftar Poin Pelanggan</h2>
-          <span id="dashCustomerPointsCount" class="text-[11px] font-bold text-indigo-700 bg-indigo-500/15 px-2 py-0.5 rounded-full">0 Pelanggan</span>
-        </div>
-        <div id="dashCustomerPointsList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5 text-xs">
-          <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Memuat data poin pelanggan...</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Daftar Produk & Stok Lengkap (Read-Only) -->
-    <section class="dash-card p-4 space-y-3">
+    <!-- Daftar Produk & Stok (Read-Only) -->
+    <section class="dash-card p-4 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-sm font-black">📦 Daftar Produk & Stok Toko</h2>
-          <p class="text-[11px] text-slate-500">Tampilan pantau stok, harga ecer & grosir (tidak dapat diubah dari dashboard)</p>
-        </div>
-        <div class="flex items-center gap-2">
-          <input id="dashProductFilterInput" type="search" oninput="renderDashboardProducts()"
-            placeholder="Cari nama produk / kategori..."
-            class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-pink-500" />
-          <span id="dashProductsCountBadge" class="px-2.5 py-1.5 rounded-xl bg-slate-100 text-xs font-mono-code font-black">0</span>
-        </div>
+        <h2 class="text-sm font-black">📦 Daftar Produk & Sisa Stok (Read-Only)</h2>
+        <input id="dashProductSearch" type="search" oninput="renderFilteredProducts()" placeholder="Cari produk..."
+          class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs w-48" />
       </div>
-      <div id="dashAllProductsList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-96 overflow-y-auto pr-0.5 text-xs">
-        <div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500 col-span-full">Memuat daftar produk...</div>
+      <div id="dashProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs max-h-72 overflow-y-auto"></div>
+    </section>
+
+    <!-- Hutang Pelanggan & Poin Loyalitas -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="dash-card p-4 space-y-2.5">
+        <h2 class="text-sm font-black">📒 Daftar Hutang / Kasbon Pelanggan</h2>
+        <div id="dashDebtCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+      </div>
+      <div class="dash-card p-4 space-y-2.5">
+        <h2 class="text-sm font-black">⭐ Poin Loyalitas Pelanggan</h2>
+        <div id="dashPointsCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- Riwayat Stok Opname IN & OUT -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="dash-card p-4 space-y-2.5">
+        <h2 class="text-sm font-black text-emerald-700">📥 Riwayat Opname IN (Barang Masuk)</h2>
+        <div id="dashOpnameInList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+      </div>
+      <div class="dash-card p-4 space-y-2.5">
+        <h2 class="text-sm font-black text-rose-700">📤 Riwayat Opname OUT (Barang Keluar)</h2>
+        <div id="dashOpnameOutList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
       </div>
     </section>
   </div>
 
   <script>
-    const DASH_SRC_STORAGE_KEY = 'alhajj_dashboard_src_v1';
-    const DASH_AUTO_ENABLED_KEY = 'alhajj_dash_auto_enabled_v1';
-    const DASH_AUTO_INTERVAL_KEY = 'alhajj_dash_auto_interval_v1';
-    const MAIN_LOCAL_STORAGE_KEY = 'alhajj_kasir_pro_gs_v1';
     const DEFAULT_GS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzZbYvIuxEeAzOXskz9gxt2_jIoBHjbK4Mf013AfjGkmIZl8BktCEMtOY9S9Zdwzxlo/exec';
+    const MAIN_LOCAL_STORAGE_KEY = 'alhajj_kasir_pro_gs_v1';
+    const DASH_APPEARANCE_KEY = 'alhajj_dashboard_appearance_v1';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
+
+    const dashUrlParams = new URLSearchParams(window.location.search);
+    const isDashAdminMode = dashUrlParams.get('admin') === '1' || dashUrlParams.get('kasir') === '1';
+
     const DEFAULT_STORE_LOGO_SVG = `
-      <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none">
         <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
         <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
       </svg>
     `;
 
-    let latestProductsList = [];
-    let isLoadingDash = false;
-    let dashRefreshTimer = null;
+    const DASH_BG_PRESETS = {
+      pastel: "radial-gradient(circle at 10% 5%, rgba(251, 207, 232, 0.45), transparent 40%), radial-gradient(circle at 90% 10%, rgba(186, 230, 253, 0.48), transparent 42%), #f6f5fc",
+      mint: "radial-gradient(circle at 15% 10%, rgba(110, 231, 183, 0.42), transparent 45%), radial-gradient(circle at 85% 20%, rgba(165, 243, 252, 0.45), transparent 45%), #ecfdf5",
+      sunset: "radial-gradient(circle at 15% 10%, rgba(253, 186, 116, 0.45), transparent 45%), radial-gradient(circle at 85% 15%, rgba(249, 168, 212, 0.42), transparent 45%), #fff7ed",
+      ocean: "radial-gradient(circle at 15% 10%, rgba(125, 211, 252, 0.48), transparent 45%), radial-gradient(circle at 85% 20%, rgba(165, 180, 252, 0.42), transparent 45%), #eff6ff",
+      dark: "radial-gradient(circle at 20% 10%, rgba(225, 29, 116, 0.22), transparent 45%), radial-gradient(circle at 80% 15%, rgba(124, 58, 237, 0.22), transparent 45%), #11131d"
+    };
+
+    let cachedProducts = [];
+    let cachedPayload = null;
+    let dashTimer = null;
+    let dashAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
+    let customLogoDataUrl = '';
+    let isSyncingDashAppearance = false;
 
     function formatRp(num) {
       return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
     }
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function getConfiguredSourceUrl() {
+    function getSourceUrl() {
       const params = new URLSearchParams(window.location.search);
-      const qSrc = params.get('src');
-      if (qSrc) {
-        const cleanSrc = qSrc.trim();
-        localStorage.setItem(DASH_SRC_STORAGE_KEY, cleanSrc);
-        return cleanSrc;
-      }
-      const saved = localStorage.getItem(DASH_SRC_STORAGE_KEY);
-      if (saved && saved.trim()) return saved.trim();
-      return DEFAULT_GS_WEB_APP_URL;
+      return (params.get('src') || DEFAULT_GS_WEB_APP_URL).trim();
     }
 
-    function getAutoRefreshEnabled() {
-      const saved = localStorage.getItem(DASH_AUTO_ENABLED_KEY);
-      if (saved === null) return true;
-      return saved === 'true';
+    /**
+     * Memuat preferensi latar belakang dashboard dari penyimpanan lokal.
+     */
+    function loadDashAppearancePrefs() {
+      try {
+        const raw = localStorage.getItem(DASH_APPEARANCE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          dashAppearance = {
+            bgPreset: parsed.bgPreset || 'pastel',
+            bgPhotoDataUrl: parsed.bgPhotoDataUrl || ''
+          };
+        }
+      } catch (_) {}
     }
 
-    function getAutoRefreshIntervalMs() {
-      const saved = Number(localStorage.getItem(DASH_AUTO_INTERVAL_KEY));
-      if (!saved || saved < 2000) return 5000;
-      return saved;
+    /**
+     * Menerapkan background preset atau foto unggahan ke halaman dashboard.
+     */
+    function applyDashBackgroundStyle() {
+      if (dashAppearance.bgPhotoDataUrl) {
+        document.body.style.backgroundImage = `url("${dashAppearance.bgPhotoDataUrl}")`;
+        document.body.style.backgroundSize = 'cover';
+        document.body.style.backgroundPosition = 'center';
+        document.body.style.backgroundAttachment = 'fixed';
+      } else {
+        document.body.style.backgroundImage = DASH_BG_PRESETS[dashAppearance.bgPreset] || DASH_BG_PRESETS.pastel;
+        document.body.style.backgroundSize = '';
+        document.body.style.backgroundPosition = '';
+        document.body.style.backgroundAttachment = '';
+      }
     }
 
-    function syncAutoRefreshUiAndTimer() {
-      const enabled = getAutoRefreshEnabled();
-      const intervalMs = getAutoRefreshIntervalMs();
+    function applyDashAdminAccess() {
+      const panel = document.getElementById('dashAdminAppearanceControls');
+      if (!panel) return;
+      panel.classList.toggle('hidden', !isDashAdminMode);
+    }
 
-      const chk = document.getElementById('dashAutoRefreshToggle');
-      const sel = document.getElementById('dashRefreshIntervalSelect');
-      const badge = document.getElementById('dashAutoRefreshBadge');
-
-      if (chk) chk.checked = enabled;
-      if (sel) sel.value = String(intervalMs);
-      if (badge) {
-        badge.textContent = enabled ? `AUTO ${Math.round(intervalMs / 1000)}s` : 'AUTO OFF';
-        badge.className = enabled
-          ? 'px-1.5 py-0.2 rounded bg-emerald-600 text-white text-[10px] font-black'
-          : 'px-1.5 py-0.2 rounded bg-slate-400 text-white text-[10px] font-black';
+    function applyDashLogoElement(logoUrl) {
+      const logoBox = document.getElementById('dashStoreLogoBox');
+      if (!logoBox) return;
+      const activeUrl = customLogoDataUrl || logoUrl || '';
+      if (activeUrl) {
+        logoBox.innerHTML = '';
+        const img = document.createElement('img');
+        img.src = activeUrl;
+        img.alt = 'Logo Toko';
+        img.className = 'w-full h-full object-cover';
+        img.onerror = () => { logoBox.innerHTML = DEFAULT_STORE_LOGO_SVG; };
+        logoBox.appendChild(img);
+      } else {
+        logoBox.innerHTML = DEFAULT_STORE_LOGO_SVG;
       }
+    }
 
-      if (dashRefreshTimer) {
-        clearInterval(dashRefreshTimer);
-        dashRefreshTimer = null;
-      }
-
-      if (enabled) {
-        dashRefreshTimer = setInterval(() => {
-          if (!document.hidden) {
-            loadDashboardData(false);
+    /**
+     * Menyinkronkan perubahan logo dan background dashboard ke Google Sheets.
+     */
+    async function syncDashAppearanceToCloud() {
+      const srcUrl = getSourceUrl();
+      if (!isDashAdminMode || !srcUrl || isSyncingDashAppearance) return;
+      isSyncingDashAppearance = true;
+      try {
+        const basePayload = cachedPayload && typeof cachedPayload === 'object' ? { ...cachedPayload } : {};
+        const safeBgPhoto = (dashAppearance.bgPhotoDataUrl && dashAppearance.bgPhotoDataUrl.length < 180000)
+          ? dashAppearance.bgPhotoDataUrl
+          : '';
+        basePayload.settings = {
+          ...(basePayload.settings || {}),
+          appLogoDataUrl: customLogoDataUrl || (basePayload.settings?.appLogoDataUrl || ''),
+          dashboardAppearance: {
+            bgPreset: dashAppearance.bgPreset || 'pastel',
+            bgPhotoDataUrl: safeBgPhoto
           }
+        };
+        await fetch(srcUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            store_key: DEFAULT_STORE_KEY,
+            payload: basePayload
+          })
+        });
+        cachedPayload = basePayload;
+      } catch (_) {}
+      finally {
+        isSyncingDashAppearance = false;
+      }
+    }
+
+    function saveDashAppearancePrefs() {
+      try {
+        localStorage.setItem(DASH_APPEARANCE_KEY, JSON.stringify(dashAppearance));
+      } catch (_) {}
+      syncDashAppearanceToCloud();
+    }
+
+    function applyDashBgPreset(presetKey) {
+      if (!isDashAdminMode) return;
+      dashAppearance.bgPhotoDataUrl = '';
+      dashAppearance.bgPreset = DASH_BG_PRESETS[presetKey] ? presetKey : 'pastel';
+      applyDashBackgroundStyle();
+      saveDashAppearancePrefs();
+    }
+
+    function handleDashBgPhotoChange(e) {
+      if (!isDashAdminMode) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSide = 640;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          dashAppearance.bgPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.65);
+          applyDashBackgroundStyle();
+          saveDashAppearancePrefs();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleDashLogoChange(e) {
+      if (!isDashAdminMode) return;
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const img = new Image();
+        img.onload = async () => {
+          const canvas = document.createElement('canvas');
+          const maxSide = 160;
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          customLogoDataUrl = canvas.toDataURL('image/webp', 0.8);
+          applyDashLogoElement(customLogoDataUrl);
+          await syncDashAppearanceToCloud();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetDashAppearanceCustom() {
+      if (!isDashAdminMode) return;
+      customLogoDataUrl = '';
+      dashAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
+      saveDashAppearancePrefs();
+      applyDashBackgroundStyle();
+      applyDashLogoElement(cachedPayload?.settings?.appLogoDataUrl || '');
+    }
+
+    function configureDashAutoRefresh() {
+      const enabled = document.getElementById('dashAutoRefreshToggle')?.checked !== false;
+      const intervalMs = Number(document.getElementById('dashIntervalSelect')?.value) || 5000;
+      if (dashTimer) clearInterval(dashTimer);
+      if (enabled) {
+        dashTimer = setInterval(() => {
+          if (!document.hidden) loadDashboardData(false);
         }, intervalMs);
       }
     }
 
-    function toggleAutoRefreshFromUi() {
-      const enabled = Boolean(document.getElementById('dashAutoRefreshToggle')?.checked);
-      localStorage.setItem(DASH_AUTO_ENABLED_KEY, String(enabled));
-      syncAutoRefreshUiAndTimer();
-      if (enabled) loadDashboardData(false);
-    }
-
-    function changeAutoRefreshInterval() {
-      const val = Number(document.getElementById('dashRefreshIntervalSelect')?.value) || 5000;
-      localStorage.setItem(DASH_AUTO_INTERVAL_KEY, String(val));
-      syncAutoRefreshUiAndTimer();
-      loadDashboardData(false);
-    }
-
-    function saveAndReloadSource() {
-      const inp = document.getElementById('dashSourceUrlInput');
-      const val = (inp?.value || '').trim() || DEFAULT_GS_WEB_APP_URL;
-      if (inp) inp.value = val;
-      localStorage.setItem(DASH_SRC_STORAGE_KEY, val);
-      loadDashboardData(true);
-    }
-
-    function renderDashboardProducts() {
-      const q = (document.getElementById('dashProductFilterInput')?.value || '').trim().toLowerCase();
-      const filtered = latestProductsList.filter(p =>
-        !q ||
-        String(p.name || '').toLowerCase().includes(q) ||
-        String(p.category || '').toLowerCase().includes(q) ||
-        String(p.sku || '').toLowerCase().includes(q)
-      );
-
-      document.getElementById('dashProductsCountBadge').textContent = `${filtered.length}`;
-      const listEl = document.getElementById('dashAllProductsList');
-
+    function renderFilteredProducts() {
+      const q = (document.getElementById('dashProductSearch')?.value || '').trim().toLowerCase();
+      const filtered = cachedProducts.filter(p => !q || String(p.name || '').toLowerCase().includes(q));
+      const el = document.getElementById('dashProductsGrid');
       if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500 col-span-full">Tidak ada produk yang cocok.</div>`;
+        el.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-slate-100 text-center text-slate-500">Tidak ada data produk.</div>`;
         return;
       }
-
-      listEl.innerHTML = filtered.map(p => {
-        const st = Number(p.stock) || 0;
-        const isLow = st <= 10;
-        const hasGrosir = Number(p.grosirPrice) > 0;
+      el.innerHTML = filtered.map(p => {
+        const stock = Number(p.stock) || 0;
         return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-1.5">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-extrabold text-slate-900 truncate">${escapeHtml(p.name)}</div>
-                <div class="text-[10px] font-bold text-slate-500">${escapeHtml(p.category || 'Umum')} ${p.sku ? `• SKU ${escapeHtml(p.sku)}` : ''}</div>
-              </div>
-              <span class="px-2 py-0.5 rounded-lg font-mono-code text-[10px] font-black shrink-0 ${st <= 3 ? 'bg-rose-600 text-white' : (isLow ? 'bg-amber-500/20 text-amber-800' : 'bg-emerald-500/15 text-emerald-700')}">
-                Stok ${st} ${escapeHtml(p.unit || 'pcs')}
-              </span>
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] font-mono-code text-slate-500">${formatRp(p.price)}</div>
             </div>
-            <div class="pt-1.5 border-t border-slate-200/70 flex items-center justify-between text-[11px] font-mono-code">
-              <span class="font-black text-pink-600">Ecer ${formatRp(p.price)}</span>
-              ${hasGrosir ? `<span class="font-bold text-emerald-700">Grs ${formatRp(p.grosirPrice)}</span>` : `<span class="text-slate-400">-</span>`}
-            </div>
+            <span class="px-2 py-0.5 rounded-lg font-mono-code text-[11px] font-black shrink-0 ${stock <= 10 ? 'bg-rose-600 text-white' : 'bg-emerald-500/15 text-emerald-700'}">
+              Stok ${stock} ${escapeHtml(p.unit || 'pcs')}
+            </span>
           </div>
         `;
       }).join('');
     }
 
-    function renderDashboardFromPayload(data, labelSource = 'Google Sheets') {
-      let localLogoDataUrl = '';
-      try {
-        const rawLocal = localStorage.getItem(MAIN_LOCAL_STORAGE_KEY);
-        if (rawLocal) {
-          const parsedLocal = JSON.parse(rawLocal);
-          localLogoDataUrl = parsedLocal?.settings?.appLogoDataUrl || '';
-        }
-      } catch (_) {}
+    function renderDashboardPayload(data, sourceLabel) {
+      cachedPayload = data || {};
+      const settings = data.settings || data.storeIdentity || {};
+      document.getElementById('dashStoreName').textContent = settings.storeName || 'Al-HAJJ_kasir.pro';
+      document.getElementById('dashStorePhone').textContent = settings.storePhone || '-';
+      document.getElementById('dashStoreAddress').textContent = settings.storeAddress || '-';
 
-      const logoUrl =
-        (data.storeIdentity && data.storeIdentity.appLogoDataUrl) ||
-        (data.settings && data.settings.appLogoDataUrl) ||
-        localLogoDataUrl ||
-        '';
-
-      const logoBox = document.getElementById('dashStoreLogoBox');
-      if (logoBox) {
-        logoBox.innerHTML = logoUrl
-          ? `<img src="${logoUrl}" alt="Logo Toko" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML = DEFAULT_STORE_LOGO_SVG" />`
-          : DEFAULT_STORE_LOGO_SVG;
+      if (!customLogoDataUrl && settings.appLogoDataUrl) {
+        applyDashLogoElement(settings.appLogoDataUrl);
+      } else {
+        applyDashLogoElement(settings.appLogoDataUrl || '');
       }
 
-      const identity = data.storeIdentity || (data.settings ? {
-        storeName: data.settings.storeName,
-        storePhone: data.settings.storePhone,
-        storeAddress: data.settings.storeAddress
-      } : {});
+      if (settings.dashboardAppearance && !dashAppearance.bgPhotoDataUrl) {
+        dashAppearance.bgPreset = settings.dashboardAppearance.bgPreset || dashAppearance.bgPreset;
+        if (settings.dashboardAppearance.bgPhotoDataUrl) {
+          dashAppearance.bgPhotoDataUrl = settings.dashboardAppearance.bgPhotoDataUrl;
+        }
+        applyDashBackgroundStyle();
+      }
 
-      document.getElementById('dashStoreName').textContent = identity.storeName || 'Al-HAJJ_kasir.pro';
-      document.getElementById('dashStorePhone').textContent = identity.storePhone || '-';
-      document.getElementById('dashStoreAddress').textContent = identity.storeAddress || '-';
+      const transactions = Array.isArray(data.transactions) ? data.transactions : [];
+      const opnameLogs = Array.isArray(data.opnameLogs) ? data.opnameLogs : [];
+      const customers = Array.isArray(data.customers) ? data.customers : [];
+      cachedProducts = Array.isArray(data.products) ? data.products : [];
 
-      const salesObj = data.salesStatus || {};
-      const transactions = Array.isArray(salesObj.transactions) ? salesObj.transactions : (Array.isArray(data.transactions) ? data.transactions : []);
-      const totalSales = salesObj.totalSalesAmount !== undefined
-        ? Number(salesObj.totalSalesAmount)
-        : transactions.reduce((s, t) => s + Number(t.total || 0), 0);
-      const totalSalesCount = salesObj.totalTransactions !== undefined
-        ? Number(salesObj.totalTransactions)
-        : transactions.length;
+      const totalSales = transactions.reduce((s, t) => s + Number(t.total || 0), 0);
+      const opnameIn = opnameLogs.filter(l => l.type === 'IN');
+      const opnameOut = opnameLogs.filter(l => l.type === 'OUT');
+      const totalPurchCost = opnameIn.reduce((s, l) => s + Number(l.totalCost || 0), 0);
+      const totalPurchQty = opnameIn.reduce((s, l) => s + Number(l.qty || 0), 0);
 
-      const purchObj = data.purchaseStatus || {};
-      const opnameLogs = Array.isArray(purchObj.opnameLogs) ? purchObj.opnameLogs : (Array.isArray(data.opnameLogs) ? data.opnameLogs : []);
-      const purchasesIn = Array.isArray(purchObj.purchasesIn) ? purchObj.purchasesIn : opnameLogs.filter(l => l.type === 'IN');
-      const totalPurchCost = purchObj.totalPurchaseCost !== undefined
-        ? Number(purchObj.totalPurchaseCost)
-        : purchasesIn.reduce((s, l) => s + Number(l.totalCost || 0), 0);
-      const totalPurchQty = purchObj.totalPurchaseQty !== undefined
-        ? Number(purchObj.totalPurchaseQty)
-        : purchasesIn.reduce((s, l) => s + Number(l.qty || 0), 0);
-
-      const customersList = Array.isArray(data.customers) ? data.customers : [];
-      const debtors = customersList.filter(c => (Number(c.debt) || 0) > 0).sort((a, b) => (Number(b.debt) || 0) - (Number(a.debt) || 0));
-      const receivables = salesObj.totalReceivables !== undefined
-        ? Number(salesObj.totalReceivables)
-        : customersList.reduce((s, c) => s + Number(c.debt || 0), 0);
-
-      const totalPoints = customersList.reduce((s, c) => s + (Number(c.points) || 0), 0);
-
-      const supplierDebtsList = Array.isArray(purchObj.supplierDebts) ? purchObj.supplierDebts : (Array.isArray(data.supplierDebts) ? data.supplierDebts : []);
-      const supplierDebtTotal = purchObj.totalSupplierDebt !== undefined
-        ? Number(purchObj.totalSupplierDebt)
-        : supplierDebtsList.reduce((s, d) => s + Number(d.remaining || 0), 0);
+      const debtCustomers = customers.filter(c => (Number(c.debt) || 0) > 0);
+      const totalDebt = debtCustomers.reduce((s, c) => s + Number(c.debt || 0), 0);
+      const totalPoints = customers.reduce((s, c) => s + Number(c.points || 0), 0);
 
       document.getElementById('dashSalesTotal').textContent = formatRp(totalSales);
-      document.getElementById('dashSalesCount').textContent = `${totalSalesCount} Nota`;
+      document.getElementById('dashSalesCount').textContent = `${transactions.length} Nota`;
       document.getElementById('dashPurchaseTotal').textContent = formatRp(totalPurchCost);
       document.getElementById('dashPurchaseQty').textContent = `${totalPurchQty} Unit Masuk`;
-      document.getElementById('dashReceivableTotal').textContent = formatRp(receivables);
-      document.getElementById('dashReceivableSub').textContent = `${debtors.length} Pelanggan Berhutang`;
-      document.getElementById('dashTotalPoints').textContent = `${totalPoints.toLocaleString('id-ID')} pt`;
-      document.getElementById('dashSupplierDebtSub').textContent = `Utang Sup: ${formatRp(supplierDebtTotal)}`;
+      document.getElementById('dashReceivableTotal').textContent = formatRp(totalDebt);
+      document.getElementById('dashReceivableCount').textContent = `${debtCustomers.length} Pelanggan Kasbon`;
+      document.getElementById('dashTotalPoints').textContent = `${totalPoints} pt`;
+      document.getElementById('dashCustomerCount').textContent = `${customers.length} Member`;
 
-      const salesEl = document.getElementById('dashRecentSalesList');
-      if (transactions.length === 0) {
-        salesEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada nota penjualan.</div>`;
-      } else {
-        salesEl.innerHTML = transactions.slice(0, 12).map(tx => {
-          const dt = tx.createdAt ? new Date(tx.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-          return `
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+      renderFilteredProducts();
+
+      const debtEl = document.getElementById('dashDebtCustomersList');
+      debtEl.innerHTML = debtCustomers.length === 0
+        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Tidak ada hutang pelanggan.</div>`
+        : debtCustomers.map(c => `
+            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex justify-between items-center">
+              <div>
+                <div class="font-extrabold">${escapeHtml(c.name)}</div>
+                <div class="text-[11px] font-mono-code text-slate-500">${escapeHtml(c.phone || '-')}</div>
+              </div>
+              <span class="font-black text-amber-700 font-mono-code">${formatRp(c.debt)}</span>
+            </div>
+          `).join('');
+
+      const ptsEl = document.getElementById('dashPointsCustomersList');
+      ptsEl.innerHTML = customers.length === 0
+        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data poin pelanggan.</div>`
+        : [...customers].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0)).map(c => `
+            <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-200 flex justify-between items-center">
+              <span class="font-extrabold">${escapeHtml(c.name)}</span>
+              <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-mono-code text-[11px] font-black">⭐ ${Number(c.points) || 0} pt</span>
+            </div>
+          `).join('');
+
+      const inEl = document.getElementById('dashOpnameInList');
+      inEl.innerHTML = opnameIn.length === 0
+        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada riwayat opname IN.</div>`
+        : opnameIn.slice(0, 15).map(l => `
+            <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between items-center gap-2">
               <div class="min-w-0">
-                <div class="font-extrabold truncate">${escapeHtml(tx.invoiceNo || 'NOTA')} • ${escapeHtml(tx.customerName || 'Umum')}</div>
-                <div class="text-[11px] text-slate-500 font-mono-code">${escapeHtml(tx.paymentMethod || 'Lunas')} ${dt ? `• ${dt}` : ''}</div>
+                <div class="font-extrabold truncate">+${l.qty} ${escapeHtml(l.unit || 'pcs')} • ${escapeHtml(l.productName)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(l.reason || '')}</div>
               </div>
-              <div class="font-black text-pink-600 font-mono-code shrink-0">${formatRp(tx.total)}</div>
+              <span class="font-mono-code font-bold text-emerald-700 shrink-0">${formatRp(l.totalCost || 0)}</span>
             </div>
-          `;
-        }).join('');
-      }
+          `).join('');
 
-      const opInQty = opnameLogs.filter(l => l.type === 'IN').reduce((s, l) => s + (Number(l.qty) || 0), 0);
-      const opOutQty = opnameLogs.filter(l => l.type === 'OUT').reduce((s, l) => s + (Number(l.qty) || 0), 0);
-      document.getElementById('dashOpnameSummaryBadge').textContent = `IN: +${opInQty} • OUT: -${opOutQty}`;
-
-      const opEl = document.getElementById('dashOpnameInOutList');
-      if (opnameLogs.length === 0) {
-        opEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada catatan stok opname IN / OUT.</div>`;
-      } else {
-        opEl.innerHTML = opnameLogs.slice(0, 15).map(log => {
-          const isIn = log.type === 'IN';
-          const dt = log.createdAt ? new Date(log.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
-          return `
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+      const outEl = document.getElementById('dashOpnameOutList');
+      outEl.innerHTML = opnameOut.length === 0
+        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada riwayat opname OUT.</div>`
+        : opnameOut.slice(0, 15).map(l => `
+            <div class="p-2.5 rounded-xl bg-rose-50/60 border border-rose-200 flex justify-between items-center gap-2">
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded text-[10px] font-black ${isIn ? 'bg-emerald-500/15 text-emerald-700' : 'bg-rose-500/15 text-rose-600'}">
-                    ${isIn ? '📥 IN' : '📤 OUT'}
-                  </span>
-                  <span class="font-extrabold truncate">${escapeHtml(log.productName)}</span>
-                </div>
-                <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(log.reason || (isIn ? 'Barang Masuk' : 'Barang Keluar'))} ${dt ? `• ${dt}` : ''}</div>
+                <div class="font-extrabold truncate">-${l.qty} ${escapeHtml(l.unit || 'pcs')} • ${escapeHtml(l.productName)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${escapeHtml(l.reason || '')}</div>
               </div>
-              <div class="text-right font-mono-code shrink-0">
-                <div class="font-black ${isIn ? 'text-emerald-600' : 'text-rose-600'}">${isIn ? '+' : '-'}${Number(log.qty) || 0} ${escapeHtml(log.unit || 'pcs')}</div>
-                ${Number(log.totalCost) > 0 ? `<div class="text-[10px] text-slate-500">${formatRp(log.totalCost)}</div>` : ''}
-              </div>
+              <span class="text-[11px] font-mono-code text-slate-500 shrink-0">${l.createdAt ? new Date(l.createdAt).toLocaleDateString('id-ID') : ''}</span>
             </div>
-          `;
-        }).join('');
-      }
+          `).join('');
 
-      document.getElementById('dashCustomerDebtCount').textContent = `${debtors.length} Orang`;
-      const debtEl = document.getElementById('dashCustomerDebtsList');
-      if (debtors.length === 0) {
-        debtEl.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-center">Tidak ada pelanggan yang memiliki hutang/kasbon.</div>`;
-      } else {
-        debtEl.innerHTML = debtors.map(c => `
-          <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200/80 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</div>
-              <div class="text-[11px] text-slate-500 font-mono-code">${escapeHtml(c.phone || 'Tanpa No. WA')} ${c.address ? `• ${escapeHtml(c.address)}` : ''}</div>
-            </div>
-            <div class="font-black text-amber-700 font-mono-code shrink-0">${formatRp(c.debt)}</div>
-          </div>
-        `).join('');
-      }
-
-      const sortedByPoints = [...customersList].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0));
-      document.getElementById('dashCustomerPointsCount').textContent = `${sortedByPoints.length} Pelanggan`;
-      const ptsEl = document.getElementById('dashCustomerPointsList');
-      if (sortedByPoints.length === 0) {
-        ptsEl.innerHTML = `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data poin pelanggan.</div>`;
-      } else {
-        ptsEl.innerHTML = sortedByPoints.map(c => `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-extrabold text-slate-900 truncate">${escapeHtml(c.name)}</div>
-              <div class="text-[11px] text-slate-500 font-mono-code">${escapeHtml(c.phone || 'Tanpa No. WA')}</div>
-            </div>
-            <span class="px-2.5 py-1 rounded-xl bg-indigo-500/15 text-indigo-700 font-mono-code text-xs font-black shrink-0">
-              ⭐ ${Number(c.points) || 0} pt
-            </span>
-          </div>
-        `).join('');
-      }
-
-      const stockSource = Array.isArray(purchObj.productsStock) ? purchObj.productsStock : (Array.isArray(data.products) ? data.products : []);
-      latestProductsList = stockSource;
-      renderDashboardProducts();
-
-      document.getElementById('dashSyncStatus').textContent = `Terhubung (${labelSource})`;
+      document.getElementById('dashSyncStatus').textContent = `Terhubung (${sourceLabel})`;
       document.getElementById('dashSyncStatus').className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 text-xs font-extrabold';
-      document.getElementById('dashLastUpdated').textContent = `Terakhir update: ${new Date().toLocaleTimeString('id-ID')}`;
+      document.getElementById('dashLastUpdated').textContent = `Update: ${new Date().toLocaleTimeString('id-ID')}`;
     }
 
-    async function loadDashboardData(showAlertOnFail = false) {
-      if (isLoadingDash) return;
-      isLoadingDash = true;
-
-      const srcUrl = getConfiguredSourceUrl();
-      const inp = document.getElementById('dashSourceUrlInput');
-      if (inp && srcUrl) inp.value = srcUrl;
-
-      if (srcUrl) {
-        try {
-          const isGoogleSheets = srcUrl.includes('script.google.com');
-          const sep = srcUrl.includes('?') ? '&' : '?';
-          const fetchUrl = isGoogleSheets && !srcUrl.includes('store=')
-            ? `${srcUrl}${sep}store=${encodeURIComponent(DEFAULT_STORE_KEY)}&_t=${Date.now()}`
-            : `${srcUrl}${sep}_t=${Date.now()}`;
-          const res = await fetch(fetchUrl, {
-            cache: 'no-store',
-            redirect: 'follow'
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const rawJson = await res.json();
-          const normalizedPayload = (rawJson && rawJson.ok === true && rawJson.payload) ? rawJson.payload : rawJson;
-          if (normalizedPayload) {
-            renderDashboardFromPayload(normalizedPayload, isGoogleSheets ? 'Google Sheets' : 'JSON');
-            isLoadingDash = false;
-            return;
-          }
-        } catch (err) {
-          if (showAlertOnFail) {
-            document.getElementById('dashSyncStatus').textContent = 'Gagal Fetch';
-            document.getElementById('dashSyncStatus').className = 'px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 text-xs font-extrabold';
-            document.getElementById('dashLastUpdated').textContent = `Error: ${err.message}`;
-          }
-        }
-      }
-
+    async function loadDashboardData() {
+      const srcUrl = getSourceUrl();
       try {
-        const rawLocal = localStorage.getItem(MAIN_LOCAL_STORAGE_KEY);
-        if (rawLocal) {
-          renderDashboardFromPayload(JSON.parse(rawLocal), 'Browser Lokal');
-          isLoadingDash = false;
-          return;
-        }
-      } catch (_) {}
-
-      renderDashboardFromPayload({}, 'Menunggu Data');
-      isLoadingDash = false;
+        const sep = srcUrl.includes('?') ? '&' : '?';
+        const endpoint = srcUrl.includes('store=') ? `${srcUrl}${sep}_t=${Date.now()}` : `${srcUrl}${sep}store=alhajj-store-01&_t=${Date.now()}`;
+        const res = await fetch(endpoint, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+        const json = await res.json();
+        const payload = (json && json.ok && json.payload) ? json.payload : json;
+        renderDashboardPayload(payload || {}, 'Google Sheets');
+      } catch (_) {
+        try {
+          const rawLocal = localStorage.getItem(MAIN_LOCAL_STORAGE_KEY);
+          if (rawLocal) renderDashboardPayload(JSON.parse(rawLocal), 'Lokal');
+        } catch (__) {}
+      }
     }
 
     document.addEventListener('DOMContentLoaded', () => {
-      const inp = document.getElementById('dashSourceUrlInput');
-      if (inp) inp.value = getConfiguredSourceUrl();
-      syncAutoRefreshUiAndTimer();
-      loadDashboardData(true);
+      loadDashAppearancePrefs();
+      applyDashAdminAccess();
+      applyDashBackgroundStyle();
+      loadDashboardData();
+      configureDashAutoRefresh();
     });
   </script>
 </body>
