@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Katalog Online Order — Al-HAJJ_kasir.pro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --accent: #e11d74;
+      --accent-secondary: #7c3aed;
+    }
+    body {
+      font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 8% 4%, rgba(251, 207, 232, 0.48), transparent 40%),
+                  radial-gradient(circle at 92% 10%, rgba(186, 230, 253, 0.48), transparent 42%),
+                  radial-gradient(circle at 50% 94%, rgba(167, 243, 208, 0.36), transparent 45%),
+                  #f6f5fc;
+      color: #18181b;
+      padding-bottom: 96px;
+    }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+    .store-card {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(24, 24, 27, 0.08);
+      border-radius: 1.2rem;
+      box-shadow: 0 10px 24px -6px rgba(99, 102, 241, 0.1), 0 2px 6px rgba(24, 24, 27, 0.04);
+    }
+    .btn-gradient {
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      color: #ffffff;
+    }
+    .prod-img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 0.85rem;
+    }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 120, 140, 0.25); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Sticky Store Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80 px-3.5 py-2.5">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="storeLogoWrap" class="w-10 h-10 rounded-2xl btn-gradient flex items-center justify-center font-black text-lg shrink-0 overflow-hidden shadow-sm">
+          🛍️
+        </div>
+        <div class="min-w-0">
+          <h1 id="storeNameTitle" class="text-sm sm:text-base font-black truncate leading-tight">Al-HAJJ_kasir.pro</h1>
+          <p id="storeSubTitle" class="text-[11px] font-semibold text-slate-500 truncate">Pesan kebutuhan harian langsung ke kasir</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="connStatusPill" class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 text-[11px] font-extrabold">
+          Buka
+        </span>
+        <button type="button" onclick="toggleConfigPanel()"
+          class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm font-bold"
+          title="Pengaturan Koneksi Toko">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-3xl mx-auto px-3.5 pt-3.5 space-y-3.5">
+
+    <!-- Collapsible Google Sheets Connection Config (Auto-filled via ?gs_url=...) -->
+    <section id="configPanel" class="hidden store-card p-3.5 space-y-2.5 border-pink-500/30">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-black text-pink-600">🔗 Koneksi Katalog Google Sheets</span>
+        <button type="button" onclick="toggleConfigPanel()" class="text-xs font-extrabold text-slate-400 px-1.5">✕</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <input id="cfgGsUrlInput" type="url" placeholder="URL Web App Google Sheets (.../exec)"
+          class="sm:col-span-2 px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-mono-code" />
+        <input id="cfgStoreKeyInput" type="text" value="alhajj-store-01" placeholder="Store Key"
+          class="px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-mono-code font-bold" />
+      </div>
+      <div class="flex gap-2 text-xs font-extrabold">
+        <button type="button" onclick="saveStoreConnection()" class="flex-1 py-2 rounded-xl btn-gradient">💾 Simpan & Muat Katalog</button>
+        <button type="button" onclick="fetchCatalogFromSheets(true)" class="px-3.5 py-2 rounded-xl bg-slate-100">🔄 Refresh</button>
+      </div>
+    </section>
+
+    <!-- Search & Category Filter Bar -->
+    <section class="store-card p-3 space-y-2.5">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <input id="catalogSearchInput" type="search" oninput="renderCatalogGrid()"
+            placeholder="Cari beras, minyak, gula, bumbu..."
+            class="w-full pl-3.5 pr-9 py-2.5 rounded-xl bg-slate-100 border border-slate-200/80 text-sm font-semibold focus:outline-none focus:border-pink-500" />
+          <span class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
+        </div>
+        <button type="button" onclick="fetchCatalogFromSheets(true)"
+          class="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold shrink-0"
+          title="Perbarui stok & harga terbaru">
+          🔄
+        </button>
+      </div>
+
+      <!-- Category Pills -->
+      <div id="categoryPillsWrap" class="flex items-center gap-1.5 overflow-x-auto pb-0.5"></div>
+    </section>
+
+    <!-- Product Catalog Grid -->
+    <section>
+      <div id="catalogProductsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <!-- Order Success Receipt Card (Shown after checkout) -->
+    <section id="orderSuccessCard" class="hidden store-card p-4 space-y-3 border-2 border-emerald-500/40 bg-emerald-50/40">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">✅ PESANAN TERKIRIM</span>
+          <h2 id="successOrderCode" class="text-base font-black mt-1">Order #ORD-000000</h2>
+        </div>
+        <button type="button" onclick="document.getElementById('orderSuccessCard').classList.add('hidden')" class="text-xs font-extrabold text-slate-400">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Pesanan Anda sudah masuk ke sistem kasir toko. Anda juga dapat mengirim konfirmasi cepat ke WhatsApp toko agar segera disiapkan:
+      </p>
+      <a id="successWaConfirmLink" href="#" target="_blank"
+        class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-black flex items-center justify-center gap-2">
+        <span>📲</span><span>Konfirmasi Pesanan via WhatsApp Toko</span>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Cart Bar -->
+  <div id="floatingCartBar"
+    style="position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; padding-bottom: env(safe-area-inset-bottom, 0px);"
+    class="bg-white/95 backdrop-blur border-t border-slate-200 px-3.5 py-2.5 shadow-[0_-8px_24px_rgba(15,23,42,0.08)]">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+      <button type="button" onclick="openCartDrawer()" class="flex items-center gap-2.5 text-left min-w-0">
+        <div class="relative w-11 h-11 rounded-2xl bg-pink-500/10 text-pink-600 flex items-center justify-center text-xl shrink-0">
+          🧺
+          <span id="bottomCartQtyBadge"
+            class="absolute -top-1 -right-1 min-w-[20px] h-5 px-1 rounded-full bg-pink-600 text-white font-mono-code text-[11px] font-black flex items-center justify-center">
+            0
+          </span>
+        </div>
+        <div class="min-w-0">
+          <div class="text-[11px] font-bold text-slate-500">Total Keranjang</div>
+          <div id="bottomCartTotalText" class="text-base sm:text-lg font-black text-pink-600 font-mono-code truncate">Rp 0</div>
+        </div>
+      </button>
+
+      <button type="button" onclick="openCartDrawer()"
+        class="px-5 py-3 rounded-2xl btn-gradient text-xs sm:text-sm font-black tracking-wide shrink-0 shadow-md active:scale-95 transition">
+        Lanjut Pesan →
+      </button>
+    </div>
+  </div>
+
+  <!-- Slide-Up Checkout & Cart Modal -->
+  <div id="cartCheckoutModal"
+    style="position: fixed; inset: 0; z-index: 80; background: rgba(15, 23, 42, 0.55);"
+    class="hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-4 sm:p-5 space-y-3.5 max-h-[92dvh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <div>
+          <h2 class="text-base font-black">🧺 Keranjang & Data Pemesan</h2>
+          <p class="text-[11px] text-slate-500">Harga grosir otomatis aktif jika memenuhi minimal pembelian</p>
+        </div>
+        <button type="button" onclick="closeCartDrawer()" class="w-8 h-8 rounded-xl bg-slate-100 text-xs font-black">✕</button>
+      </div>
+
+      <!-- Cart Item List -->
+      <div id="modalCartItemsList" class="space-y-2 max-h-56 overflow-y-auto pr-0.5"></div>
+
+      <!-- Summary Box -->
+      <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1 text-xs">
+        <div class="flex justify-between text-slate-600 font-bold">
+          <span>Total Item</span>
+          <span id="modalTotalItemCount" class="font-mono-code">0 barang</span>
+        </div>
+        <div id="modalWholesaleSavedRow" class="hidden flex justify-between text-emerald-600 font-extrabold">
+          <span>Hemat Harga Grosir</span>
+          <span id="modalWholesaleSavedVal" class="font-mono-code">- Rp 0</span>
+        </div>
+        <div class="flex justify-between items-center pt-1.5 border-t border-slate-200">
+          <span class="text-sm font-black">Total Pembayaran</span>
+          <span id="modalGrandTotalText" class="text-lg font-black text-pink-600 font-mono-code">Rp 0</span>
+        </div>
+      </div>
+
+      <!-- Customer Form -->
+      <div class="space-y-2 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">Nama Pemesan *</label>
+            <input id="custNameInput" type="text" placeholder="Contoh: Bu Siti"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-bold focus:outline-none focus:border-pink-500" />
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">No. WhatsApp Aktif *</label>
+            <input id="custPhoneInput" type="tel" inputmode="tel" placeholder="0812xxxxxxxx"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-mono-code font-bold focus:outline-none focus:border-pink-500" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">Pengambilan / Antar</label>
+            <select id="deliveryTypeSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-extrabold">
+              <option value="Ambil di Toko">🏪 Ambil Sendiri di Toko</option>
+              <option value="Antar ke Alamat">🛵 Antar ke Alamat (Kurir Toko)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-extrabold text-slate-700 mb-1">Metode Bayar</label>
+            <select id="paymentMethodSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-extrabold">
+              <option value="Bayar di Tempat (COD / Toko)">💵 Bayar di Tempat / Toko</option>
+              <option value="Transfer / QRIS">📱 Transfer / QRIS</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-extrabold text-slate-700 mb-1">Alamat Lengkap / Catatan Pesanan</label>
+          <input id="custAddressInput" type="text" placeholder="Jl. Melati No. 12 / catatan tambahan..."
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 focus:outline-none focus:border-pink-500" />
+        </div>
+      </div>
+
+      <div id="checkoutErrorMsg" class="hidden p-2.5 rounded-xl bg-rose-50 text-rose-600 text-xs font-extrabold text-center"></div>
+
+      <button id="btnSubmitOrder" type="button" onclick="submitCustomerOrder()"
+        class="w-full py-3.5 rounded-2xl btn-gradient text-sm font-black tracking-wide shadow-lg flex items-center justify-center gap-2">
+        <span>🚀</span><span>KIRIM PESANAN KE KASIR</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Top-Right Mini Notification Toast -->
+  <div id="miniToast"
+    style="position: fixed; top: 14px; right: 14px; z-index: 95;"
+    class="hidden px-3.5 py-2.5 rounded-2xl bg-slate-900 text-white text-xs font-extrabold shadow-xl">
+  </div>
+
+  <script>
+    const ORDER_CFG_KEY = 'alhajj_online_order_cfg_v1';
+    const MAIN_POS_KEY = 'alhajj_kasir_pro_gs_v1';
+    const DEFAULT_STORE_KEY = 'alhajj-store-01';
+
+    const FALLBACK_PRODUCTS = [
+      { id: 'prd-1', name: 'Beras Pandan Wangi 5kg', category: 'Sembako', price: 72000, grosirPrice: 69500, grosirMinQty: 3, stock: 24, unit: 'sak', photo: 'https://placehold.co/400x300/fce7f3/9d174d?text=Beras+5kg' },
+      { id: 'prd-2', name: 'Minyak Goreng Kita 2L', category: 'Sembako', price: 35000, grosirPrice: 33500, grosirMinQty: 4, stock: 36, unit: 'pouch', photo: 'https://placehold.co/400x300/fef3c7/92400e?text=Minyak+2L' },
+      { id: 'prd-3', name: 'Gula Pasir Putih 1kg', category: 'Sembako', price: 17500, grosirPrice: 16800, grosirMinQty: 5, stock: 42, unit: 'kg', photo: 'https://placehold.co/400x300/e0f2fe/075985?text=Gula+1kg' },
+      { id: 'prd-4', name: 'Telur Ayam Negeri 1kg', category: 'Sembako', price: 28500, grosirPrice: 27500, grosirMinQty: 3, stock: 18, unit: 'kg', photo: 'https://placehold.co/400x300/ffedd5/9a3412?text=Telur+1kg' },
+      { id: 'prd-5', name: 'Bawang Putih Cut 500g', category: 'Bumbu', price: 20000, grosirPrice: 18800, grosirMinQty: 4, stock: 25, unit: 'bks', photo: 'https://placehold.co/400x300/f3e8ff/6b21a8?text=Bawang+500g' },
+      { id: 'prd-6', name: 'Kecap Manis Refill 550ml', category: 'Bumbu', price: 19500, grosirPrice: 18500, grosirMinQty: 4, stock: 30, unit: 'pouch', photo: 'https://placehold.co/400x300/dcfce7/166534?text=Kecap+550ml' }
+    ];
+
+    let storeInfo = {
+      storeName: 'Al-HAJJ_kasir.pro',
+      storeTagline: 'POS Toko Sembako & Kebutuhan Harian',
+      storePhone: '081234567890',
+      storeAddress: '',
+      appLogoDataUrl: ''
+    };
+    let catalogProducts = [...FALLBACK_PRODUCTS];
+    let remotePayloadCache = null;
+    let selectedCategory = 'Semua';
+    let cart = [];
+    let toastTimeout = null;
+
+    function formatRp(num) {
+      return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function normalizeWaPhone(raw) {
+      let d = String(raw || '').replace(/\D/g, '');
+      if (!d) return '';
+      if (d.startsWith('0')) d = '62' + d.slice(1);
+      else if (d.startsWith('8')) d = '62' + d;
+      return d;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('miniToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function getConnectionConfig() {
+      const params = new URLSearchParams(window.location.search);
+      const qUrl = params.get('gs_url');
+      const qStore = params.get('store');
+
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem(ORDER_CFG_KEY) || '{}');
+      } catch (_) {}
+
+      if (qUrl) {
+        saved.webAppUrl = qUrl.trim();
+        if (qStore) saved.storeKey = qStore.trim();
+        localStorage.setItem(ORDER_CFG_KEY, JSON.stringify(saved));
+      }
+
+      if (!saved.webAppUrl) {
+        try {
+          const mainRaw = localStorage.getItem(MAIN_POS_KEY);
+          if (mainRaw) {
+            const mainParsed = JSON.parse(mainRaw);
+            if (mainParsed.googleSheets && mainParsed.googleSheets.webAppUrl) {
+              saved.webAppUrl = mainParsed.googleSheets.webAppUrl;
+              saved.storeKey = mainParsed.googleSheets.storeKey || DEFAULT_STORE_KEY;
+            }
+          }
+        } catch (_) {}
+      }
+
+      return {
+        webAppUrl: saved.webAppUrl || '',
+        storeKey: saved.storeKey || DEFAULT_STORE_KEY
+      };
+    }
+
+    function toggleConfigPanel() {
+      const panel = document.getElementById('configPanel');
+      const cfg = getConnectionConfig();
+      document.getElementById('cfgGsUrlInput').value = cfg.webAppUrl;
+      document.getElementById('cfgStoreKeyInput').value = cfg.storeKey;
+      panel.classList.toggle('hidden');
+    }
+
+    function saveStoreConnection() {
+      const webAppUrl = document.getElementById('cfgGsUrlInput').value.trim();
+      const storeKey = document.getElementById('cfgStoreKeyInput').value.trim() || DEFAULT_STORE_KEY;
+      localStorage.setItem(ORDER_CFG_KEY, JSON.stringify({ webAppUrl, storeKey }));
+      document.getElementById('configPanel').classList.add('hidden');
+      fetchCatalogFromSheets(true);
+    }
+
+    function applyStoreHeader() {
+      document.getElementById('storeNameTitle').textContent = storeInfo.storeName || 'Al-HAJJ_kasir.pro';
+      document.getElementById('storeSubTitle').textContent = storeInfo.storeTagline || 'Pesan kebutuhan harian langsung ke kasir';
+      const logoWrap = document.getElementById('storeLogoWrap');
+      if (storeInfo.appLogoDataUrl) {
+        logoWrap.innerHTML = `<img src="${storeInfo.appLogoDataUrl}" alt="Logo" class="w-full h-full object-cover" />`;
+      } else {
+        logoWrap.textContent = '🛍️';
+      }
+    }
+
+    async function fetchCatalogFromSheets(notify = false) {
+      const cfg = getConnectionConfig();
+      const pill = document.getElementById('connStatusPill');
+
+      try {
+        const localMain = localStorage.getItem(MAIN_POS_KEY);
+        if (localMain) {
+          const parsedLocal = JSON.parse(localMain);
+          if (Array.isArray(parsedLocal.products) && parsedLocal.products.length > 0) {
+            catalogProducts = parsedLocal.products;
+          }
+          if (parsedLocal.settings) {
+            storeInfo = { ...storeInfo, ...parsedLocal.settings };
+          }
+          applyStoreHeader();
+          renderCatalogGrid();
+        }
+      } catch (_) {}
+
+      if (!cfg.webAppUrl) {
+        pill.textContent = 'Katalog Demo';
+        pill.className = 'px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-700 text-[11px] font-extrabold';
+        renderCatalogGrid();
+        return;
+      }
+
+      pill.textContent = 'Memuat...';
+      try {
+        const sep = cfg.webAppUrl.includes('?') ? '&' : '?';
+        const res = await fetch(`${cfg.webAppUrl}${sep}store=${encodeURIComponent(cfg.storeKey)}&_t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const text = await res.text();
+        const data = JSON.parse(text);
+        if (!data || data.ok !== true) throw new Error('Respons tidak valid');
+
+        if (data.payload) {
+          remotePayloadCache = data.payload;
+          if (Array.isArray(data.payload.products) && data.payload.products.length > 0) {
+            catalogProducts = data.payload.products;
+          }
+          if (data.payload.settings) {
+            storeInfo = { ...storeInfo, ...data.payload.settings };
+          }
+        }
+
+        applyStoreHeader();
+        renderCatalogGrid();
+        pill.textContent = 'Online';
+        pill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 text-[11px] font-extrabold';
+        if (notify) showToast('✅ Katalog terbaru berhasil dimuat');
+      } catch (err) {
+        pill.textContent = 'Offline';
+        pill.className = 'px-2.5 py-1 rounded-full bg-rose-500/15 text-rose-600 text-[11px] font-extrabold';
+        if (notify) showToast('⚠️ Gagal terhubung ke Google Sheets');
+      }
+    }
+
+    function getItemUnitPrice(product, qty) {
+      const hasGrosir = Number(product.grosirPrice) > 0 && Number(product.grosirPrice) < Number(product.price);
+      const minQty = Number(product.grosirMinQty) || 5;
+      if (hasGrosir && qty >= minQty) return Number(product.grosirPrice);
+      return Number(product.price) || 0;
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCatalogGrid();
+    }
+
+    function renderCatalogGrid() {
+      const cats = ['Semua', ...new Set(catalogProducts.map(p => p.category || 'Umum'))];
+      document.getElementById('categoryPillsWrap').innerHTML = cats.map(c => `
+        <button type="button" onclick="selectCategory('${escapeHtml(c)}')"
+          class="px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition ${c === selectedCategory ? 'btn-gradient shadow-sm' : 'bg-slate-100 text-slate-600'}">
+          ${escapeHtml(c)}
+        </button>
+      `).join('');
+
+      const q = (document.getElementById('catalogSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = catalogProducts.filter(p => {
+        const matchCat = selectedCategory === 'Semua' || (p.category || 'Umum') === selectedCategory;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      const grid = document.getElementById('catalogProductsGrid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full store-card p-8 text-center text-xs font-bold text-slate-500">Barang yang dicari tidak ditemukan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const stock = Number(p.stock) || 0;
+        const outOfStock = stock <= 0;
+        const inCart = cart.find(c => c.productId === p.id);
+        const qtyInCart = inCart ? inCart.qty : 0;
+        const hasGrosir = Number(p.grosirPrice) > 0 && Number(p.grosirPrice) < Number(p.price);
+        const photoUrl = p.photo || 'https://placehold.co/400x300/f1f5f9/64748b?text=Produk';
+
+        return `
+          <div class="store-card p-2.5 flex flex-col justify-between gap-2 ${outOfStock ? 'opacity-65' : ''}">
+            <div class="space-y-1.5">
+              <div class="relative">
+                <img src="${photoUrl}" alt="${escapeHtml(p.name)}"
+                  onerror="this.src='https://placehold.co/400x300/f1f5f9/64748b?text=Produk'"
+                  class="prod-img border border-slate-200/70" />
+                <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-lg text-[10px] font-extrabold font-mono-code ${outOfStock ? 'bg-rose-600 text-white' : 'bg-slate-900/80 text-white'}">
+                  ${outOfStock ? 'Habis' : `Stok ${stock}`}
+                </span>
+              </div>
+
+              <div class="text-xs sm:text-sm font-extrabold leading-snug line-clamp-2">${escapeHtml(p.name)}</div>
+
+              <div>
+                <div class="text-xs sm:text-sm font-black text-pink-600 font-mono-code">
+                  ${formatRp(p.price)} <span class="text-[10px] font-semibold text-slate-500">/${escapeHtml(p.unit || 'pcs')}</span>
+                </div>
+                ${hasGrosir ? `<div class="text-[10px] font-extrabold text-emerald-600 font-mono-code">Grosir ${formatRp(p.grosirPrice)} (${p.grosirMinQty}+)</div>` : ''}
+              </div>
+            </div>
+
+            <div class="pt-1.5 border-t border-slate-100">
+              ${outOfStock ? `
+                <button type="button" disabled class="w-full py-2 rounded-xl bg-slate-200 text-slate-500 text-xs font-extrabold cursor-not-allowed">
+                  Stok Habis
+                </button>
+              ` : (qtyInCart > 0 ? `
+                <div class="flex items-center justify-between gap-1.5 bg-pink-500/10 p-1 rounded-xl">
+                  <button type="button" onclick="updateCartItemQty('${p.id}', -1)"
+                    class="w-8 h-8 rounded-lg bg-white text-pink-600 font-black text-base shadow-sm">−</button>
+                  <span class="text-xs font-black font-mono-code text-pink-700">${qtyInCart} ${escapeHtml(p.unit || 'pcs')}</span>
+                  <button type="button" onclick="updateCartItemQty('${p.id}', 1)"
+                    class="w-8 h-8 rounded-lg btn-gradient font-black text-base shadow-sm">+</button>
+                </div>
+              ` : `
+                <button type="button" onclick="updateCartItemQty('${p.id}', 1)"
+                  class="w-full py-2 rounded-xl btn-gradient text-xs font-extrabold active:scale-95 transition">
+                  + Tambah
+                </button>
+              `)}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCartItemQty(productId, delta) {
+      const prod = catalogProducts.find(p => p.id === productId);
+      if (!prod) return;
+      const maxStock = Number(prod.stock) || 0;
+      const idx = cart.findIndex(c => c.productId === productId);
+
+      if (idx === -1 && delta > 0) {
+        if (maxStock <= 0) return;
+        cart.push({
+          productId: prod.id,
+          name: prod.name,
+          unit: prod.unit || 'pcs',
+          buyPrice: Number(prod.buyPrice) || 0,
+          retailPrice: Number(prod.price) || 0,
+          unitPrice: getItemUnitPrice(prod, 1),
+          qty: 1
+        });
+        showToast(`+1 ${prod.name}`);
+      } else if (idx !== -1) {
+        const nextQty = cart[idx].qty + delta;
+        if (nextQty <= 0) {
+          cart.splice(idx, 1);
+        } else if (nextQty > maxStock) {
+          showToast(`Maksimal stok tersedia: ${maxStock}`);
+          return;
+        } else {
+          cart[idx].qty = nextQty;
+          cart[idx].unitPrice = getItemUnitPrice(prod, nextQty);
+        }
+      }
+
+      renderCatalogGrid();
+      updateCartSummaryUi();
+    }
+
+    function updateCartSummaryUi() {
+      const totalQty = cart.reduce((s, i) => s + i.qty, 0);
+      const grandTotal = cart.reduce((s, i) => s + (i.unitPrice * i.qty), 0);
+      const wholesaleSaved = cart.reduce((s, i) => s + Math.max(0, (i.retailPrice - i.unitPrice) * i.qty), 0);
+
+      document.getElementById('bottomCartQtyBadge').textContent = totalQty;
+      document.getElementById('bottomCartTotalText').textContent = formatRp(grandTotal);
+      document.getElementById('modalTotalItemCount').textContent = `${totalQty} barang`;
+      document.getElementById('modalGrandTotalText').textContent = formatRp(grandTotal);
+
+      const savedRow = document.getElementById('modalWholesaleSavedRow');
+      if (wholesaleSaved > 0) {
+        savedRow.classList.remove('hidden');
+        document.getElementById('modalWholesaleSavedVal').textContent = `- ${formatRp(wholesaleSaved)}`;
+      } else {
+        savedRow.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('modalCartItemsList');
+      if (cart.length === 0) {
+        listEl.innerHTML = `<div class="p-4 rounded-2xl bg-slate-100 text-center text-xs font-bold text-slate-500">Keranjang masih kosong. Silakan pilih barang terlebih dahulu.</div>`;
+      } else {
+        listEl.innerHTML = cart.map(item => `
+          <div class="p-2.5 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-extrabold truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] font-bold text-slate-500 font-mono-code">
+                ${formatRp(item.unitPrice)} × ${item.qty} = <span class="text-pink-600 font-black">${formatRp(item.unitPrice * item.qty)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateCartItemQty('${item.productId}', -1)" class="w-7 h-7 rounded-lg bg-white border border-slate-200 font-black text-sm">−</button>
+              <span class="w-6 text-center text-xs font-black font-mono-code">${item.qty}</span>
+              <button type="button" onclick="updateCartItemQty('${item.productId}', 1)" class="w-7 h-7 rounded-lg btn-gradient font-black text-sm">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openCartDrawer() {
+      updateCartSummaryUi();
+      document.getElementById('checkoutErrorMsg').classList.add('hidden');
+      document.getElementById('cartCheckoutModal').classList.remove('hidden');
+    }
+
+    function closeCartDrawer() {
+      document.getElementById('cartCheckoutModal').classList.add('hidden');
+    }
+
+    async function submitCustomerOrder() {
+      const errEl = document.getElementById('checkoutErrorMsg');
+      errEl.classList.add('hidden');
+
+      if (cart.length === 0) {
+        errEl.textContent = 'Keranjang Anda masih kosong.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const name = document.getElementById('custNameInput').value.trim();
+      const phone = document.getElementById('custPhoneInput').value.trim();
+      const deliveryType = document.getElementById('deliveryTypeSelect').value;
+      const payMethod = document.getElementById('paymentMethodSelect').value;
+      const addrNote = document.getElementById('custAddressInput').value.trim();
+
+      if (!name || !phone) {
+        errEl.textContent = 'Mohon isi Nama Pemesan dan No. WhatsApp aktif.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const total = cart.reduce((s, i) => s + (i.unitPrice * i.qty), 0);
+      const orderCode = 'ORD-' + String(Date.now()).slice(-6);
+      const fullAddress = `${deliveryType} (${payMethod})${addrNote ? ' • ' + addrNote : ''}`;
+
+      const newOrder = {
+        id: 'ord-' + Date.now(),
+        orderCode,
+        customerName: name,
+        customerPhone: phone,
+        address: fullAddress,
+        items: cart.map(i => ({
+          productId: i.productId,
+          name: i.name,
+          unitPrice: i.unitPrice,
+          buyPrice: i.buyPrice || 0,
+          qty: i.qty
+        })),
+        total,
+        status: 'Baru',
+        createdAt: new Date().toISOString()
+      };
+
+      const btn = document.getElementById('btnSubmitOrder');
+      btn.disabled = true;
+      btn.innerHTML = '<span>⏳</span><span>MENGIRIM PESANAN...</span>';
+
+      try {
+        const localRaw = localStorage.getItem(MAIN_POS_KEY);
+        if (localRaw) {
+          const parsed = JSON.parse(localRaw);
+          parsed.onlineOrders = [newOrder, ...(parsed.onlineOrders || [])];
+          localStorage.setItem(MAIN_POS_KEY, JSON.stringify(parsed));
+        }
+      } catch (_) {}
+
+      const cfg = getConnectionConfig();
+      if (cfg.webAppUrl) {
+        try {
+          const sep = cfg.webAppUrl.includes('?') ? '&' : '?';
+          const latestRes = await fetch(`${cfg.webAppUrl}${sep}store=${encodeURIComponent(cfg.storeKey)}&_t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          const latestJson = await latestRes.json();
+          const basePayload = (latestJson && latestJson.ok && latestJson.payload)
+            ? latestJson.payload
+            : (remotePayloadCache || { products: catalogProducts });
+
+          basePayload.onlineOrders = [newOrder, ...(basePayload.onlineOrders || [])];
+
+          await fetch(cfg.webAppUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              store_key: cfg.storeKey,
+              payload: basePayload
+            })
+          });
+        } catch (err) {
+          console.warn('Gagal kirim otomatis ke Google Sheets:', err);
+        }
+      }
+
+      const itemsLines = newOrder.items.map(i => `• ${i.name} (${i.qty}x) = ${formatRp(i.unitPrice * i.qty)}`).join('\n');
+      const waMsg = `Halo *${storeInfo.storeName || 'Admin Toko'}*, saya ingin konfirmasi pesanan online:\n\n*Kode:* ${orderCode}\n*Nama:* ${name}\n*No. WA:* ${phone}\n*Info:* ${fullAddress}\n\n*Daftar Pesanan:*\n${itemsLines}\n\n*Total Estimasi:* ${formatRp(total)}`;
+      const storeWaDigits = normalizeWaPhone(storeInfo.storePhone);
+      const waHref = storeWaDigits
+        ? `https://wa.me/${storeWaDigits}?text=${encodeURIComponent(waMsg)}`
+        : `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+
+      document.getElementById('successOrderCode').textContent = `Kode Pesanan: ${orderCode}`;
+      document.getElementById('successWaConfirmLink').href = waHref;
+      document.getElementById('orderSuccessCard').classList.remove('hidden');
+
+      cart = [];
+      renderCatalogGrid();
+      updateCartSummaryUi();
+      closeCartDrawer();
+
+      btn.disabled = false;
+      btn.innerHTML = '<span>🚀</span><span>KIRIM PESANAN KE KASIR</span>';
+      showToast('🎉 Pesanan berhasil dikirim!');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyStoreHeader();
+      updateCartSummaryUi();
+      fetchCatalogFromSheets(false);
+    });
+  </script>
+</body>
+</html>
