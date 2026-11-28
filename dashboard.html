@@ -231,6 +231,11 @@
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
 
     const dashUrlParams = new URLSearchParams(window.location.search);
+    const activeStoreKey = (
+      dashUrlParams.get('store_key') ||
+      dashUrlParams.get('store') ||
+      DEFAULT_STORE_KEY
+    ).trim();
     const isDashAdminMode = dashUrlParams.get('admin') === '1' || dashUrlParams.get('kasir') === '1';
 
     const DEFAULT_STORE_LOGO_SVG = `
@@ -282,6 +287,95 @@
     function getSourceUrl() {
       const params = new URLSearchParams(window.location.search);
       return (params.get('src') || DEFAULT_GS_WEB_APP_URL).trim();
+    }
+
+    function unwrapKasirPayload(rawObj) {
+      if (!rawObj || typeof rawObj !== 'object') return null;
+
+      let current = rawObj;
+      for (let depth = 0; depth < 3; depth++) {
+        if (typeof current === 'string') {
+          try {
+            current = JSON.parse(current);
+          } catch (_) {
+            break;
+          }
+        }
+        if (!current || typeof current !== 'object') break;
+
+        const hasDirectData =
+          Array.isArray(current.products) ||
+          Array.isArray(current.transactions) ||
+          Array.isArray(current.opnameLogs) ||
+          Array.isArray(current.customers) ||
+          Boolean(current.settings && typeof current.settings === 'object') ||
+          Boolean(current.storeIdentity && typeof current.storeIdentity === 'object');
+
+        if (hasDirectData) return current;
+
+        if (current.payload && typeof current.payload === 'object') {
+          current = current.payload;
+        } else if (current.data && typeof current.data === 'object') {
+          current = current.data;
+        } else if (current.result && typeof current.result === 'object') {
+          current = current.result;
+        } else {
+          break;
+        }
+      }
+
+      return current && typeof current === 'object' ? current : null;
+    }
+
+    function pickNonEmptyString(...candidates) {
+      for (const val of candidates) {
+        if (typeof val === 'string') {
+          const trimmed = val.trim();
+          if (trimmed && trimmed !== '-' && trimmed.toLowerCase() !== 'undefined' && trimmed.toLowerCase() !== 'null') {
+            return trimmed;
+          }
+        }
+      }
+      return '';
+    }
+
+    function readLocalKasirData() {
+      const keysToCheck = [
+        MAIN_LOCAL_STORAGE_KEY,
+        `${MAIN_LOCAL_STORAGE_KEY}_${activeStoreKey}`,
+        `alhajj_kasir_pro_${activeStoreKey}`,
+        'alhajj_kasir_pro_v1',
+        'kasir_pro_payload_v1'
+      ];
+
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || keysToCheck.includes(k)) continue;
+          if (/kasir|alhajj|store|pos|payload/i.test(k) && !/appearance|logo_cache/i.test(k)) {
+            keysToCheck.push(k);
+          }
+        }
+      } catch (_) {}
+
+      for (const key of keysToCheck) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          const unwrapped = unwrapKasirPayload(parsed);
+          if (unwrapped && (
+            Array.isArray(unwrapped.products) ||
+            Array.isArray(unwrapped.transactions) ||
+            Array.isArray(unwrapped.customers) ||
+            unwrapped.settings ||
+            unwrapped.storeIdentity
+          )) {
+            return unwrapped;
+          }
+        } catch (_) {}
+      }
+      return null;
     }
 
     function loadDashAppearancePrefs() {
@@ -372,7 +466,7 @@
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            store_key: DEFAULT_STORE_KEY,
+            store_key: activeStoreKey,
             payload: basePayload
           })
         });
@@ -498,30 +592,81 @@
     }
 
     function renderDashboardPayload(data, sourceLabel) {
-      cachedPayload = data || {};
-      const settings = data.settings || data.storeIdentity || {};
-      document.getElementById('dashStoreName').textContent = settings.storeName || 'Al-HAJJ_kasir.pro';
-      document.getElementById('dashStorePhone').textContent = settings.storePhone || '-';
-      document.getElementById('dashStoreAddress').textContent = settings.storeAddress || '-';
+      const normalized = unwrapKasirPayload(data) || {};
+      cachedPayload = normalized;
 
-      if (Date.now() >= logoProtectUntil && settings.appLogoDataUrl) {
-        customLogoDataUrl = settings.appLogoDataUrl;
+      const settings = normalized.settings || {};
+      const identity = normalized.storeIdentity || {};
+      const storeMeta = normalized.store || normalized.config || {};
+
+      const resolvedName = pickNonEmptyString(
+        settings.storeName,
+        settings.appName,
+        settings.name,
+        identity.storeName,
+        identity.appName,
+        identity.name,
+        storeMeta.storeName,
+        storeMeta.name,
+        normalized.storeName,
+        normalized.appName
+      ) || 'Al-HAJJ_kasir.pro';
+
+      const resolvedPhone = pickNonEmptyString(
+        settings.storePhone,
+        settings.phone,
+        settings.whatsapp,
+        identity.storePhone,
+        identity.phone,
+        identity.whatsapp,
+        storeMeta.storePhone,
+        storeMeta.phone,
+        normalized.storePhone
+      ) || '-';
+
+      const resolvedAddress = pickNonEmptyString(
+        settings.storeAddress,
+        settings.address,
+        identity.storeAddress,
+        identity.address,
+        storeMeta.storeAddress,
+        storeMeta.address,
+        normalized.storeAddress
+      ) || '-';
+
+      const resolvedLogo = pickNonEmptyString(
+        settings.appLogoDataUrl,
+        settings.logoUrl,
+        settings.logo,
+        identity.appLogoDataUrl,
+        identity.logoUrl,
+        identity.logo,
+        normalized.appLogoDataUrl
+      );
+
+      document.getElementById('dashStoreName').textContent = resolvedName;
+      document.getElementById('dashStorePhone').textContent = resolvedPhone;
+      document.getElementById('dashStoreAddress').textContent = resolvedAddress;
+
+      if (Date.now() >= logoProtectUntil && resolvedLogo) {
+        customLogoDataUrl = resolvedLogo;
         persistDashLogoCache(customLogoDataUrl);
       }
-      applyDashLogoElement(settings.appLogoDataUrl || '');
+      applyDashLogoElement(resolvedLogo || '');
 
-      if (settings.dashboardAppearance && !dashAppearance.bgPhotoDataUrl) {
-        dashAppearance.bgPreset = settings.dashboardAppearance.bgPreset || dashAppearance.bgPreset;
-        if (settings.dashboardAppearance.bgPhotoDataUrl) {
-          dashAppearance.bgPhotoDataUrl = settings.dashboardAppearance.bgPhotoDataUrl;
+      const dashAppConfig = settings.dashboardAppearance || normalized.dashboardAppearance;
+      if (dashAppConfig && !dashAppearance.bgPhotoDataUrl) {
+        dashAppearance.bgPreset = dashAppConfig.bgPreset || dashAppearance.bgPreset;
+        if (dashAppConfig.bgPhotoDataUrl) {
+          dashAppearance.bgPhotoDataUrl = dashAppConfig.bgPhotoDataUrl;
         }
         applyDashBackgroundStyle();
       }
 
-      const transactions = Array.isArray(data.transactions) ? data.transactions : [];
-      const opnameLogs = Array.isArray(data.opnameLogs) ? data.opnameLogs : [];
-      const customers = Array.isArray(data.customers) ? data.customers : [];
-      cachedProducts = Array.isArray(data.products) ? data.products : [];
+      const transactions = Array.isArray(normalized.transactions) ? normalized.transactions : [];
+      const opnameLogs = Array.isArray(normalized.opnameLogs) ? normalized.opnameLogs : [];
+      const customers = Array.isArray(normalized.customers) ? normalized.customers : [];
+      cachedProducts = Array.isArray(normalized.products) ? normalized.products : [];
 
       // Pisahkan Transaksi Biasa (Toko/Offline) vs Transaksi Online
       const isOnlineTx = (t) => {
@@ -672,18 +817,27 @@
 
     async function loadDashboardData(showManualToast = false) {
       const srcUrl = getSourceUrl();
+      const localSnapshot = readLocalKasirData();
       let fetchedFromCloud = false;
 
       if (srcUrl) {
         try {
-          const fetchUrl = `${srcUrl}?store_key=${encodeURIComponent(DEFAULT_STORE_KEY)}&action=get_payload&t=${Date.now()}`;
-          const res = await fetch(fetchUrl, { method: 'GET', redirect: 'follow' });
+          const fetchUrl = `${srcUrl}?store_key=${encodeURIComponent(activeStoreKey)}&store=${encodeURIComponent(activeStoreKey)}&action=get_payload&t=${Date.now()}`;
+          const res = await fetch(fetchUrl, { method: 'GET', redirect: 'follow', cache: 'no-store' });
           if (res.ok) {
-            const data = await res.json();
-            if (data && (data.products || data.transactions || data.storeIdentity || data.settings)) {
-              renderDashboardPayload(data, '☁️ Cloud Sync');
+            const rawJson = await res.json();
+            const cloudPayload = unwrapKasirPayload(rawJson);
+            if (cloudPayload && (
+              Array.isArray(cloudPayload.products) ||
+              Array.isArray(cloudPayload.transactions) ||
+              Array.isArray(cloudPayload.opnameLogs) ||
+              Array.isArray(cloudPayload.customers) ||
+              cloudPayload.storeIdentity ||
+              cloudPayload.settings
+            )) {
+              renderDashboardPayload(cloudPayload, '☁️ Cloud Sync');
               try {
-                localStorage.setItem(MAIN_LOCAL_STORAGE_KEY, JSON.stringify(data));
+                localStorage.setItem(MAIN_LOCAL_STORAGE_KEY, JSON.stringify(cloudPayload));
               } catch (_) {}
               fetchedFromCloud = true;
               if (showManualToast) showToast('Data diperbarui dari Cloud!', '☁️');
@@ -694,10 +848,8 @@
 
       if (!fetchedFromCloud) {
         try {
-          const raw = localStorage.getItem(MAIN_LOCAL_STORAGE_KEY);
-          if (raw) {
-            const localData = JSON.parse(raw);
-            renderDashboardPayload(localData, '💾 Lokal');
+          if (localSnapshot) {
+            renderDashboardPayload(localSnapshot, '💾 Lokal');
             if (showManualToast) showToast('Data dimuat dari penyimpanan lokal', '💾');
           } else {
             document.getElementById('dashSyncStatus').textContent = '⚠️ Belum Ada Data';
@@ -708,6 +860,27 @@
         }
       }
     }
+
+    window.addEventListener('storage', (event) => {
+      if (!event || !event.key) return;
+      if (
+        event.key === MAIN_LOCAL_STORAGE_KEY ||
+        event.key.includes('kasir') ||
+        event.key.includes('alhajj') ||
+        event.key.includes('store')
+      ) {
+        loadDashboardData(false);
+      }
+    });
+
+    try {
+      if ('BroadcastChannel' in window) {
+        const syncChannel = new BroadcastChannel('alhajj_kasir_sync_channel');
+        syncChannel.onmessage = () => {
+          loadDashboardData(false);
+        };
+      }
+    } catch (_) {}
 
     // Inisialisasi Tampilan & Data
     loadDashAppearancePrefs();
