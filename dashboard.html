@@ -15,29 +15,63 @@
                   radial-gradient(circle at 90% 10%, rgba(186, 230, 253, 0.48), transparent 42%),
                   #f6f5fc;
       color: #18181b;
+      transition: background 0.35s ease, color 0.35s ease;
     }
     .font-mono-code { font-family: 'JetBrains Mono', monospace; }
     .dash-card {
       background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
       border: 1px solid rgba(24, 24, 27, 0.08);
       border-radius: 1.15rem;
       box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.1);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+    /* Dukungan kontras otomatis saat preset dark aktif */
+    body.theme-dark {
+      color: #f4f4f5;
+    }
+    body.theme-dark .dash-card {
+      background: rgba(24, 26, 38, 0.88);
+      border-color: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+    }
+    body.theme-dark .text-slate-500,
+    body.theme-dark .text-slate-600,
+    body.theme-dark .text-slate-700,
+    body.theme-dark .text-slate-800 {
+      color: #cbd5e1;
+    }
+    body.theme-dark .bg-slate-50,
+    body.theme-dark .bg-slate-100 {
+      background-color: rgba(39, 42, 61, 0.85);
+      border-color: rgba(255, 255, 255, 0.1);
+      color: #f8fafc;
     }
     .btn-dash-accent {
       background: linear-gradient(135deg, #e11d74, #7c3aed);
       color: #ffffff;
     }
+    /* Custom scrollbar halus */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
   </style>
 </head>
-<body class="min-h-screen p-3.5 sm:p-6">
-  <div class="max-w-5xl mx-auto space-y-4">
+<body class="min-h-screen p-3 sm:p-6 overflow-x-hidden">
+  <!-- Notifikasi Toast Non-Blocking -->
+  <div id="dashToast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-extrabold shadow-xl border border-white/10 transition-all duration-300">
+    <span id="dashToastIcon">✅</span>
+    <span id="dashToastMsg">Tersimpan</span>
+  </div>
 
+  <div class="max-w-5xl mx-auto space-y-4">
+    <!-- Header Utama Toko -->
     <header class="dash-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
+        <div class="flex items-center gap-3 min-w-0 flex-1">
           <div id="dashStoreLogoBox" class="w-12 h-12 rounded-2xl btn-dash-accent flex items-center justify-center shrink-0 overflow-hidden shadow-sm"></div>
-          <div class="min-w-0">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/10 text-pink-700 text-[11px] font-extrabold mb-0.5">
+          <div class="min-w-0 flex-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/15 text-pink-600 text-[11px] font-extrabold mb-0.5">
               <span>📊</span><span>DASHBOARD PANTAU TOKO (LIHAT SAJA)</span>
             </div>
             <h1 id="dashStoreName" class="text-lg sm:text-2xl font-black truncate">Al-HAJJ_kasir.pro</h1>
@@ -50,20 +84,21 @@
         <div class="flex items-center gap-2 shrink-0">
           <span id="dashSyncStatus" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Memuat...</span>
           <button type="button" onclick="loadDashboardData(true)"
-            class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs font-extrabold transition">
+            class="px-3.5 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 active:scale-95 text-white text-xs font-extrabold transition shadow-sm">
             🔄 Refresh
           </button>
         </div>
       </div>
 
-      <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer">
-          <input id="dashAutoRefreshToggle" type="checkbox" checked onchange="configureDashAutoRefresh()" class="w-4 h-4 accent-pink-600" />
+      <!-- Kontrol Auto-Refresh -->
+      <div class="pt-2.5 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer py-1">
+          <input id="dashAutoRefreshToggle" type="checkbox" checked onchange="configureDashAutoRefresh()" class="w-4 h-4 accent-pink-600 rounded" />
           <span>⚡ Refresh Otomatis</span>
         </label>
         <div class="flex items-center gap-2">
           <span id="dashLastUpdated" class="text-[11px] font-mono-code text-slate-500">Update: -</span>
-          <select id="dashIntervalSelect" onchange="configureDashAutoRefresh()" class="px-2.5 py-1 rounded-xl bg-slate-100 font-extrabold">
+          <select id="dashIntervalSelect" onchange="configureDashAutoRefresh()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 font-extrabold cursor-pointer outline-none">
             <option value="3000">3 dtk</option>
             <option value="5000" selected>5 dtk</option>
             <option value="10000">10 dtk</option>
@@ -72,84 +107,118 @@
         </div>
       </div>
 
-      <div id="dashAdminAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2 text-xs">
+      <!-- Panel Kustomisasi Tampilan (Khusus Mode Admin ?admin=1 atau ?kasir=1) -->
+      <div id="dashAdminAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/60 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-extrabold text-slate-700">🎨 [Mode Admin] Ganti Logo Toko & Background Dashboard</span>
-          <div class="flex items-center gap-1.5">
-            <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <label class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
               🖼️ Ganti Logo
               <input id="dashLogoFileInput" type="file" accept="image/*" onchange="handleDashLogoChange(event)" class="hidden" />
             </label>
-            <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
+            <label class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
               🌄 Foto BG
               <input id="dashBgFileInput" type="file" accept="image/*" onchange="handleDashBgPhotoChange(event)" class="hidden" />
             </label>
-            <button type="button" onclick="resetDashAppearanceCustom()" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-700 font-extrabold">
+            <button type="button" onclick="resetDashAppearanceCustom()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 hover:bg-rose-500/25 font-extrabold transition">
               Reset
             </button>
           </div>
         </div>
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <button type="button" onclick="applyDashBgPreset('pastel')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌸 Pastel</button>
-          <button type="button" onclick="applyDashBgPreset('mint')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌿 Mint Segar</button>
-          <button type="button" onclick="applyDashBgPreset('sunset')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌅 Senja Hangat</button>
-          <button type="button" onclick="applyDashBgPreset('ocean')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 font-extrabold shrink-0">🌊 Biru Laut</button>
-          <button type="button" onclick="applyDashBgPreset('dark')" class="px-2.5 py-1 rounded-full bg-slate-900 text-white font-extrabold shrink-0">🌙 Gelap Elegan</button>
+        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button type="button" onclick="applyDashBgPreset('pastel')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 font-extrabold shrink-0 hover:scale-105 transition">🌸 Pastel</button>
+          <button type="button" onclick="applyDashBgPreset('mint')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 font-extrabold shrink-0 hover:scale-105 transition">🌿 Mint Segar</button>
+          <button type="button" onclick="applyDashBgPreset('sunset')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 font-extrabold shrink-0 hover:scale-105 transition">🌅 Senja Hangat</button>
+          <button type="button" onclick="applyDashBgPreset('ocean')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 font-extrabold shrink-0 hover:scale-105 transition">🌊 Biru Laut</button>
+          <button type="button" onclick="applyDashBgPreset('dark')" class="px-3 py-1.5 rounded-full bg-slate-900 text-white border border-slate-700 font-extrabold shrink-0 hover:scale-105 transition">🌙 Gelap Elegan</button>
         </div>
       </div>
     </header>
 
-    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="dash-card p-3.5">
+    <!-- Ringkasan Metrik Utama -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="dash-card p-3.5 sm:p-4">
         <div class="text-xs font-bold text-slate-500">💰 Total Penjualan</div>
-        <div id="dashSalesTotal" class="text-base sm:text-xl font-black text-pink-600 font-mono-code mt-1">Rp 0</div>
+        <div id="dashSalesTotal" class="text-base sm:text-xl font-black text-pink-600 font-mono-code mt-1 truncate">Rp 0</div>
         <div id="dashSalesCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Nota</div>
+        <div class="mt-2 pt-2 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold">
+          <span class="text-sky-600">🏪 Biasa: <span id="dashRegularSalesMini" class="font-mono-code">Rp 0</span></span>
+          <span class="text-purple-600">🌐 Online: <span id="dashOnlineSalesMini" class="font-mono-code">Rp 0</span></span>
+        </div>
       </div>
-      <div class="dash-card p-3.5">
+      <div class="dash-card p-3.5 sm:p-4">
         <div class="text-xs font-bold text-slate-500">📦 Pembelian / IN</div>
-        <div id="dashPurchaseTotal" class="text-base sm:text-xl font-black text-emerald-600 font-mono-code mt-1">Rp 0</div>
+        <div id="dashPurchaseTotal" class="text-base sm:text-xl font-black text-emerald-600 font-mono-code mt-1 truncate">Rp 0</div>
         <div id="dashPurchaseQty" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Unit Masuk</div>
       </div>
-      <div class="dash-card p-3.5">
+      <div class="dash-card p-3.5 sm:p-4">
         <div class="text-xs font-bold text-slate-500">📒 Hutang Pelanggan</div>
-        <div id="dashReceivableTotal" class="text-base sm:text-xl font-black text-amber-600 font-mono-code mt-1">Rp 0</div>
+        <div id="dashReceivableTotal" class="text-base sm:text-xl font-black text-amber-600 font-mono-code mt-1 truncate">Rp 0</div>
         <div id="dashReceivableCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Pelanggan Kasbon</div>
       </div>
-      <div class="dash-card p-3.5">
+      <div class="dash-card p-3.5 sm:p-4">
         <div class="text-xs font-bold text-slate-500">⭐ Total Poin Pelanggan</div>
-        <div id="dashTotalPoints" class="text-base sm:text-xl font-black text-indigo-600 font-mono-code mt-1">0 pt</div>
+        <div id="dashTotalPoints" class="text-base sm:text-xl font-black text-indigo-500 font-mono-code mt-1 truncate">0 pt</div>
         <div id="dashCustomerCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Member</div>
       </div>
     </section>
 
-    <section class="dash-card p-4 space-y-2.5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-black">📦 Daftar Produk & Sisa Stok (Read-Only)</h2>
-        <input id="dashProductSearch" type="search" oninput="renderFilteredProducts()" placeholder="Cari produk..."
-          class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 text-xs w-48" />
+    <!-- Rincian Transaksi Biasa vs Transaksi Online -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+      <div class="dash-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-black text-sky-600">🏪 Transaksi Biasa (Toko / Kasir)</h2>
+            <p id="dashRegularTxSub" class="text-[11px] font-bold text-slate-500">0 Nota • Total Rp 0</p>
+          </div>
+          <span id="dashRegularTxTotalBadge" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-700 font-mono-code text-xs font-black shrink-0">Rp 0</span>
+        </div>
+        <div id="dashRegularTxList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
       </div>
-      <div id="dashProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs max-h-72 overflow-y-auto"></div>
+
+      <div class="dash-card p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-black text-purple-600">🌐 Transaksi Online</h2>
+            <p id="dashOnlineTxSub" class="text-[11px] font-bold text-slate-500">0 Nota • Total Rp 0</p>
+          </div>
+          <span id="dashOnlineTxTotalBadge" class="px-2.5 py-1 rounded-xl bg-purple-500/15 text-purple-700 font-mono-code text-xs font-black shrink-0">Rp 0</span>
+        </div>
+        <div id="dashOnlineTxList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
+      </div>
     </section>
 
+    <!-- Daftar Produk & Stok -->
+    <section class="dash-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-sm font-black">📦 Daftar Produk & Sisa Stok (Read-Only)</h2>
+        <input id="dashProductSearch" type="search" oninput="renderFilteredProducts()" placeholder="Cari nama produk..."
+          class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80 text-xs w-full sm:w-56 outline-none focus:ring-2 focus:ring-pink-500/40" />
+      </div>
+      <div id="dashProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs max-h-72 overflow-y-auto pr-1"></div>
+    </section>
+
+    <!-- Kasbon & Poin Loyalitas -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
       <div class="dash-card p-4 space-y-2.5">
         <h2 class="text-sm font-black">📒 Daftar Hutang / Kasbon Pelanggan</h2>
-        <div id="dashDebtCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+        <div id="dashDebtCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
       </div>
       <div class="dash-card p-4 space-y-2.5">
         <h2 class="text-sm font-black">⭐ Poin Loyalitas Pelanggan</h2>
-        <div id="dashPointsCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+        <div id="dashPointsCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
       </div>
     </section>
 
+    <!-- Riwayat Opname IN & OUT -->
     <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
       <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black text-emerald-700">📥 Riwayat Opname IN (Barang Masuk)</h2>
-        <div id="dashOpnameInList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+        <h2 class="text-sm font-black text-emerald-600">📥 Riwayat Opname IN (Barang Masuk)</h2>
+        <div id="dashOpnameInList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
       </div>
       <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black text-rose-700">📤 Riwayat Opname OUT (Barang Keluar)</h2>
-        <div id="dashOpnameOutList" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+        <h2 class="text-sm font-black text-rose-600">📤 Riwayat Opname OUT (Barang Keluar)</h2>
+        <div id="dashOpnameOutList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
       </div>
     </section>
   </div>
@@ -182,10 +251,25 @@
     let cachedProducts = [];
     let cachedPayload = null;
     let dashTimer = null;
+    let toastTimeout = null;
     let dashAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
     let customLogoDataUrl = '';
     let logoProtectUntil = 0;
     let isSyncingDashAppearance = false;
+
+    function showToast(msg, icon = '✅') {
+      const el = document.getElementById('dashToast');
+      if (!el) return;
+      document.getElementById('dashToastMsg').textContent = msg;
+      document.getElementById('dashToastIcon').textContent = icon;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2600);
+    }
 
     function formatRp(num) {
       return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
@@ -224,6 +308,9 @@
     }
 
     function applyDashBackgroundStyle() {
+      const isDark = !dashAppearance.bgPhotoDataUrl && dashAppearance.bgPreset === 'dark';
+      document.body.classList.toggle('theme-dark', isDark);
+
       if (dashAppearance.bgPhotoDataUrl) {
         document.body.style.backgroundImage = `url("${dashAppearance.bgPhotoDataUrl}")`;
         document.body.style.backgroundSize = 'cover';
@@ -290,8 +377,10 @@
           })
         });
         cachedPayload = basePayload;
-      } catch (_) {}
-      finally {
+        showToast('Tampilan dashboard disinkronkan ke cloud', '☁️');
+      } catch (_) {
+        showToast('Tersimpan lokal (gagal sinkron cloud)', '⚠️');
+      } finally {
         isSyncingDashAppearance = false;
       }
     }
@@ -370,6 +459,7 @@
       saveDashAppearancePrefs();
       applyDashBackgroundStyle();
       applyDashLogoElement('');
+      showToast('Tampilan dikembalikan ke default', '🔄');
     }
 
     function configureDashAutoRefresh() {
@@ -433,7 +523,27 @@
       const customers = Array.isArray(data.customers) ? data.customers : [];
       cachedProducts = Array.isArray(data.products) ? data.products : [];
 
+      // Pisahkan Transaksi Biasa (Toko/Offline) vs Transaksi Online
+      const isOnlineTx = (t) => {
+        const channelText = [
+          t.channel,
+          t.orderType,
+          t.source,
+          t.type,
+          t.paymentMethod,
+          t.platform,
+          t.note
+        ].map(v => String(v || '').toLowerCase()).join(' ');
+        return Boolean(t.isOnline) || /\b(online|shopee|tokopedia|lazada|tiktok|grab|gojek|gofood|grabfood|wa|whatsapp|web|delivery|kurir|ekspedisi|transfer)\b/.test(channelText);
+      };
+
+      const onlineTransactions = transactions.filter(isOnlineTx);
+      const regularTransactions = transactions.filter(t => !isOnlineTx(t));
+
       const totalSales = transactions.reduce((s, t) => s + Number(t.total || 0), 0);
+      const regularSalesTotal = regularTransactions.reduce((s, t) => s + Number(t.total || 0), 0);
+      const onlineSalesTotal = onlineTransactions.reduce((s, t) => s + Number(t.total || 0), 0);
+
       const opnameIn = opnameLogs.filter(l => l.type === 'IN');
       const opnameOut = opnameLogs.filter(l => l.type === 'OUT');
       const totalPurchCost = opnameIn.reduce((s, l) => s + Number(l.totalCost || 0), 0);
@@ -445,6 +555,14 @@
 
       document.getElementById('dashSalesTotal').textContent = formatRp(totalSales);
       document.getElementById('dashSalesCount').textContent = `${transactions.length} Nota`;
+      document.getElementById('dashRegularSalesMini').textContent = formatRp(regularSalesTotal);
+      document.getElementById('dashOnlineSalesMini').textContent = formatRp(onlineSalesTotal);
+
+      document.getElementById('dashRegularTxSub').textContent = `${regularTransactions.length} Nota • Penjualan langsung di toko`;
+      document.getElementById('dashRegularTxTotalBadge').textContent = formatRp(regularSalesTotal);
+      document.getElementById('dashOnlineTxSub').textContent = `${onlineTransactions.length} Nota • Order via Online / Kurir`;
+      document.getElementById('dashOnlineTxTotalBadge').textContent = formatRp(onlineSalesTotal);
+
       document.getElementById('dashPurchaseTotal').textContent = formatRp(totalPurchCost);
       document.getElementById('dashPurchaseQty').textContent = `${totalPurchQty} Unit Masuk`;
       document.getElementById('dashReceivableTotal').textContent = formatRp(totalDebt);
@@ -452,18 +570,54 @@
       document.getElementById('dashTotalPoints').textContent = `${totalPoints} pt`;
       document.getElementById('dashCustomerCount').textContent = `${customers.length} Member`;
 
+      const renderTxCard = (t, badgeClass, defaultLabel) => {
+        const itemsList = Array.isArray(t.items) ? t.items : [];
+        const itemsSummary = itemsList.length > 0
+          ? itemsList.map(i => `${i.qty || 1}x ${i.name || i.productName || 'Item'}`).join(', ')
+          : (t.note || 'Transaksi kasir');
+        const label = t.platform || t.channel || t.orderType || t.paymentMethod || defaultLabel;
+        const timeStr = t.createdAt || t.date
+          ? new Date(t.createdAt || t.date).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
+          : '';
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold truncate">${escapeHtml(t.customerName || t.invoiceNo || t.id || 'Pelanggan Umum')}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${badgeClass}">${escapeHtml(label)}</span>
+              </div>
+              <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(itemsSummary)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono-code font-black text-xs">${formatRp(t.total || 0)}</div>
+              <div class="text-[10px] font-mono-code text-slate-500">${escapeHtml(timeStr)}</div>
+            </div>
+          </div>
+        `;
+      };
+
+      const regTxEl = document.getElementById('dashRegularTxList');
+      regTxEl.innerHTML = regularTransactions.length === 0
+        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada transaksi biasa (toko).</div>`
+        : [...regularTransactions].reverse().slice(0, 20).map(t => renderTxCard(t, 'bg-sky-500/15 text-sky-700', 'Toko')).join('');
+
+      const onlTxEl = document.getElementById('dashOnlineTxList');
+      onlTxEl.innerHTML = onlineTransactions.length === 0
+        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada transaksi online.</div>`
+        : [...onlineTransactions].reverse().slice(0, 20).map(t => renderTxCard(t, 'bg-purple-500/15 text-purple-700', 'Online')).join('');
+
       renderFilteredProducts();
 
       const debtEl = document.getElementById('dashDebtCustomersList');
       debtEl.innerHTML = debtCustomers.length === 0
         ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Tidak ada hutang pelanggan.</div>`
         : debtCustomers.map(c => `
-            <div class="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex justify-between items-center">
+            <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex justify-between items-center">
               <div>
                 <div class="font-extrabold">${escapeHtml(c.name)}</div>
                 <div class="text-[11px] font-mono-code text-slate-500">${escapeHtml(c.phone || '-')}</div>
               </div>
-              <span class="font-black text-amber-700 font-mono-code">${formatRp(c.debt)}</span>
+              <span class="font-black text-amber-600 font-mono-code">${formatRp(c.debt)}</span>
             </div>
           `).join('');
 
@@ -471,7 +625,7 @@
       ptsEl.innerHTML = customers.length === 0
         ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data poin pelanggan.</div>`
         : [...customers].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0)).map(c => `
-            <div class="p-2.5 rounded-xl bg-indigo-50/60 border border-indigo-200 flex justify-between items-center">
+            <div class="p-2.5 rounded-xl bg-indigo-500/10 border border-indigo-500/25 flex justify-between items-center">
               <span class="font-extrabold">${escapeHtml(c.name)}</span>
               <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-mono-code text-[11px] font-black">⭐ ${Number(c.points) || 0} pt</span>
             </div>
@@ -481,12 +635,12 @@
       inEl.innerHTML = opnameIn.length === 0
         ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada riwayat opname IN.</div>`
         : opnameIn.slice(0, 15).map(l => `
-            <div class="p-2.5 rounded-xl bg-emerald-50/60 border border-emerald-200 flex justify-between items-center gap-2">
+            <div class="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex justify-between items-center gap-2">
               <div class="min-w-0">
                 <div class="font-extrabold truncate">+${l.qty} ${escapeHtml(l.unit || 'pcs')} • ${escapeHtml(l.productName)}</div>
                 <div class="text-[11px] text-slate-500 truncate">${escapeHtml(l.reason || '')}</div>
               </div>
-              <span class="font-mono-code font-bold text-emerald-700 shrink-0">${formatRp(l.totalCost || 0)}</span>
+              <span class="font-mono-code font-bold text-emerald-600 shrink-0">${formatRp(l.totalCost || 0)}</span>
             </div>
           `).join('');
 
@@ -494,7 +648,7 @@
       outEl.innerHTML = opnameOut.length === 0
         ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada riwayat opname OUT.</div>`
         : opnameOut.slice(0, 15).map(l => `
-            <div class="p-2.5 rounded-xl bg-rose-50/60 border border-rose-200 flex justify-between items-center gap-2">
+            <div class="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/25 flex justify-between items-center gap-2">
               <div class="min-w-0">
                 <div class="font-extrabold truncate">-${l.qty} ${escapeHtml(l.unit || 'pcs')} • ${escapeHtml(l.productName)}</div>
                 <div class="text-[11px] text-slate-500 truncate">${escapeHtml(l.reason || '')}</div>
@@ -504,24 +658,33 @@
           `).join('');
 
       document.getElementById('dashSyncStatus').textContent = `Terhubung (${sourceLabel})`;
-      document.getElementById('dashSyncStatus').className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-700 text-xs font-extrabold';
+      document.getElementById('dashSyncStatus').className = 'px-3 py-1.5 rounded-xl bg-emerald-500/15 text-emerald-600 text-xs font-extrabold';
       document.getElementById('dashLastUpdated').textContent = `Update: ${new Date().toLocaleTimeString('id-ID')}`;
     }
 
-    async function loadDashboardData() {
+    async function loadDashboardData(isManual = false) {
       if (isSyncingDashAppearance) return;
       const srcUrl = getSourceUrl();
+      if (isManual) {
+        document.getElementById('dashSyncStatus').textContent = 'Menyegarkan...';
+      }
       try {
         const sep = srcUrl.includes('?') ? '&' : '?';
-        const endpoint = srcUrl.includes('store=') ? `${srcUrl}${sep}_t=${Date.now()}` : `${srcUrl}${sep}store=alhajj-store-01&_t=${Date.now()}`;
+        const endpoint = srcUrl.includes('store=') ? `${srcUrl}${sep}_t=${Date.now()}` : `${srcUrl}${sep}store=${DEFAULT_STORE_KEY}&_t=${Date.now()}`;
         const res = await fetch(endpoint, { method: 'GET', redirect: 'follow', cache: 'no-store' });
         const json = await res.json();
         const payload = (json && json.ok && json.payload) ? json.payload : json;
         renderDashboardPayload(payload || {}, 'Google Sheets');
+        if (isManual) showToast('Data berhasil diperbarui', '🔄');
       } catch (_) {
         try {
           const rawLocal = localStorage.getItem(MAIN_LOCAL_STORAGE_KEY);
-          if (rawLocal) renderDashboardPayload(JSON.parse(rawLocal), 'Lokal');
+          if (rawLocal) {
+            renderDashboardPayload(JSON.parse(rawLocal), 'Lokal');
+          } else {
+            document.getElementById('dashSyncStatus').textContent = 'Offline / Menunggu Data';
+            document.getElementById('dashSyncStatus').className = 'px-3 py-1.5 rounded-xl bg-amber-500/15 text-amber-600 text-xs font-extrabold';
+          }
         } catch (__) {}
       }
     }
@@ -531,7 +694,7 @@
       applyDashAdminAccess();
       applyDashBackgroundStyle();
       applyDashLogoElement(customLogoDataUrl);
-      loadDashboardData();
+      loadDashboardData(false);
       configureDashAutoRefresh();
     });
   </script>
