@@ -94,7 +94,7 @@
       <div class="pt-2.5 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
         <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer py-1">
           <input id="dashAutoRefreshToggle" type="checkbox" checked onchange="configureDashAutoRefresh()" class="w-4 h-4 accent-pink-600 rounded" />
-          <span>⚡ Refresh Otomatis</span>
+          <span>⚡ Refresh Otomatis & Real-time Sync</span>
         </label>
         <div class="flex items-center gap-2">
           <span id="dashLastUpdated" class="text-[11px] font-mono-code text-slate-500">Update: -</span>
@@ -232,12 +232,34 @@
   <script>
     const DEFAULT_GS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzZbYvIuxEeAzOXskz9gxt2_jIoBHjbK4Mf013AfjGkmIZl8BktCEMtOY9S9Zdwzxlo/exec';
     const MAIN_LOCAL_STORAGE_KEY = 'alhajj_kasir_pro_gs_v1';
+    const ALTERNATE_LOCAL_STORAGE_KEYS = ['alhajj_kasir_pro_gs_v1', 'alhajj_kasir_store_data', 'alhajj_kasir_v1', 'pos_store_data'];
     const DASH_APPEARANCE_KEY = 'alhajj_dashboard_appearance_v1';
     const DASH_LOGO_CACHE_KEY = 'alhajj_dashboard_logo_cache_v1';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
 
     const dashUrlParams = new URLSearchParams(window.location.search);
     const isDashAdminMode = dashUrlParams.get('admin') === '1' || dashUrlParams.get('kasir') === '1';
+
+    // Mendengarkan BroadcastChannel dari aplikasi Kasir jika berada dalam tab/browser yang sama
+    try {
+      const dashBc = new BroadcastChannel('alhajj_kasir_sync_channel');
+      dashBc.onmessage = (event) => {
+        if (event.data && (event.data.type === 'DATA_UPDATED' || event.data.payload)) {
+          if (event.data.payload) {
+            renderDashboardPayload(event.data.payload, '⚡ Real-time Sync');
+          } else {
+            loadDashboardData(false);
+          }
+        }
+      };
+    } catch (_) {}
+
+    // Mendengarkan event LocalStorage untuk sinkronisasi antar tab secara instant
+    window.addEventListener('storage', (e) => {
+      if (ALTERNATE_LOCAL_STORAGE_KEYS.includes(e.key) || e.key === DASH_APPEARANCE_KEY) {
+        loadDashboardData(false);
+      }
+    });
 
     const DEFAULT_STORE_LOGO_SVG = `
       <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none">
@@ -288,6 +310,11 @@
     function getSourceUrl() {
       const params = new URLSearchParams(window.location.search);
       return (params.get('src') || DEFAULT_GS_WEB_APP_URL).trim();
+    }
+
+    function getStoreKey() {
+      const params = new URLSearchParams(window.location.search);
+      return (params.get('store_key') || params.get('key') || DEFAULT_STORE_KEY).trim();
     }
 
     function loadDashAppearancePrefs() {
@@ -378,7 +405,7 @@
           redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
-            store_key: DEFAULT_STORE_KEY,
+            store_key: getStoreKey(),
             payload: basePayload
           })
         });
@@ -491,8 +518,8 @@
         const stock = Number(p.stock) || 0;
         return `
           <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="font-extrabold break-words">${escapeHtml(p.name)}</div>
               <div class="text-[11px] font-mono-code text-slate-500">${formatRp(p.price)}</div>
             </div>
             <span class="px-2 py-0.5 rounded-lg font-mono-code text-[11px] font-black shrink-0 ${stock <= 10 ? 'bg-rose-600 text-white' : 'bg-emerald-500/15 text-emerald-700'}">
@@ -504,11 +531,16 @@
     }
 
     function renderDashboardPayload(data, sourceLabel) {
-      cachedPayload = data || {};
-      const settings = data.settings || data.storeIdentity || {};
-      document.getElementById('dashStoreName').textContent = settings.storeName || 'Al-HAJJ_kasir.pro';
-      document.getElementById('dashStorePhone').textContent = settings.storePhone || '-';
-      document.getElementById('dashStoreAddress').textContent = settings.storeAddress || '-';
+      if (!data || typeof data !== 'object') return;
+      
+      // Normalisasi format payload jika dibungkus dalam properti 'payload'
+      const actualData = data.payload && typeof data.payload === 'object' ? data.payload : data;
+      cachedPayload = actualData;
+
+      const settings = actualData.settings || actualData.storeIdentity || actualData.config || {};
+      document.getElementById('dashStoreName').textContent = settings.storeName || settings.name || 'Al-HAJJ_kasir.pro';
+      document.getElementById('dashStorePhone').textContent = settings.storePhone || settings.phone || '-';
+      document.getElementById('dashStoreAddress').textContent = settings.storeAddress || settings.address || '-';
 
       if (Date.now() >= logoProtectUntil && settings.appLogoDataUrl) {
         customLogoDataUrl = settings.appLogoDataUrl;
@@ -524,10 +556,10 @@
         applyDashBackgroundStyle();
       }
 
-      const transactions = Array.isArray(data.transactions) ? data.transactions : [];
-      const opnameLogs = Array.isArray(data.opnameLogs) ? data.opnameLogs : [];
-      const customers = Array.isArray(data.customers) ? data.customers : [];
-      cachedProducts = Array.isArray(data.products) ? data.products : [];
+      const transactions = Array.isArray(actualData.transactions) ? actualData.transactions : (Array.isArray(actualData.sales) ? actualData.sales : []);
+      const opnameLogs = Array.isArray(actualData.opnameLogs) ? actualData.opnameLogs : (Array.isArray(actualData.opnames) ? actualData.opnames : []);
+      const customers = Array.isArray(actualData.customers) ? actualData.customers : (Array.isArray(actualData.members) ? actualData.members : []);
+      cachedProducts = Array.isArray(actualData.products) ? actualData.products : (Array.isArray(actualData.items) ? actualData.items : []);
 
       // Pisahkan Transaksi Biasa (Toko/Offline) vs Transaksi Online
       const isOnlineTx = (t) => {
@@ -546,18 +578,18 @@
       const onlineTransactions = transactions.filter(isOnlineTx);
       const regularTransactions = transactions.filter(t => !isOnlineTx(t));
 
-      const totalSales = transactions.reduce((s, t) => s + Number(t.total || 0), 0);
-      const regularSalesTotal = regularTransactions.reduce((s, t) => s + Number(t.total || 0), 0);
-      const onlineSalesTotal = onlineTransactions.reduce((s, t) => s + Number(t.total || 0), 0);
+      const totalSales = transactions.reduce((s, t) => s + Number(t.total || t.grandTotal || 0), 0);
+      const regularSalesTotal = regularTransactions.reduce((s, t) => s + Number(t.total || t.grandTotal || 0), 0);
+      const onlineSalesTotal = onlineTransactions.reduce((s, t) => s + Number(t.total || t.grandTotal || 0), 0);
 
-      const opnameIn = opnameLogs.filter(l => l.type === 'IN');
-      const opnameOut = opnameLogs.filter(l => l.type === 'OUT');
-      const totalPurchCost = opnameIn.reduce((s, l) => s + Number(l.totalCost || 0), 0);
-      const totalPurchQty = opnameIn.reduce((s, l) => s + Number(l.qty || 0), 0);
+      const opnameIn = opnameLogs.filter(l => l.type === 'IN' || (Number(l.qty) || 0) > 0);
+      const opnameOut = opnameLogs.filter(l => l.type === 'OUT' || (Number(l.qty) || 0) < 0);
+      const totalPurchCost = opnameIn.reduce((s, l) => s + Number(l.totalCost || l.cost || 0), 0);
+      const totalPurchQty = opnameIn.reduce((s, l) => s + Math.abs(Number(l.qty || 0)), 0);
 
-      const debtCustomers = customers.filter(c => (Number(c.debt) || 0) > 0);
-      const totalDebt = debtCustomers.reduce((s, c) => s + Number(c.debt || 0), 0);
-      const totalPoints = customers.reduce((s, c) => s + Number(c.points || 0), 0);
+      const debtCustomers = customers.filter(c => (Number(c.debt || c.kasbon) || 0) > 0);
+      const totalDebt = debtCustomers.reduce((s, c) => s + Number(c.debt || c.kasbon || 0), 0);
+      const totalPoints = customers.reduce((s, c) => s + Number(c.points || c.poin || 0), 0);
 
       document.getElementById('dashSalesTotal').textContent = formatRp(totalSales);
       document.getElementById('dashSalesCount').textContent = `${transactions.length} Nota`;
@@ -595,7 +627,7 @@
               <div class="text-[11px] text-slate-500 break-words mt-1">${escapeHtml(itemsSummary)}</div>
             </div>
             <div class="text-left sm:text-right shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/50 flex sm:flex-col justify-between sm:justify-center items-center sm:items-end">
-              <div class="font-mono-code font-black text-xs">${formatRp(t.total || 0)}</div>
+              <div class="font-mono-code font-black text-xs">${formatRp(t.total || t.grandTotal || 0)}</div>
               <div class="text-[10px] font-mono-code text-slate-500">${escapeHtml(timeStr)}</div>
             </div>
           </div>
@@ -623,20 +655,20 @@
                 <div class="font-extrabold break-words">${escapeHtml(c.name)}</div>
                 <div class="text-[11px] font-mono-code text-slate-500">${escapeHtml(c.phone || '-')}</div>
               </div>
-              <span class="font-black text-amber-600 font-mono-code shrink-0">${formatRp(c.debt)}</span>
+              <span class="font-black text-amber-600 font-mono-code shrink-0">${formatRp(c.debt || c.kasbon)}</span>
             </div>
           `).join('');
 
       const pointsEl = document.getElementById('dashPointsCustomersList');
       pointsEl.innerHTML = customers.length === 0
         ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data pelanggan.</div>`
-        : [...customers].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0)).slice(0, 15).map(c => `
+        : [...customers].sort((a, b) => (Number(b.points || b.poin) || 0) - (Number(a.points || a.poin) || 0)).slice(0, 15).map(c => `
             <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center gap-2">
               <div class="min-w-0 flex-1">
                 <div class="font-extrabold break-words">${escapeHtml(c.name)}</div>
                 <div class="text-[11px] font-mono-code text-slate-500">${escapeHtml(c.phone || '-')}</div>
               </div>
-              <span class="font-black text-indigo-500 font-mono-code shrink-0">${Number(c.points) || 0} pt</span>
+              <span class="font-black text-indigo-500 font-mono-code shrink-0">${Number(c.points || c.poin) || 0} pt</span>
             </div>
           `).join('');
 
@@ -647,11 +679,11 @@
         return `
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center gap-2">
             <div class="min-w-0 flex-1">
-              <div class="font-extrabold break-words">${escapeHtml(log.productName || log.product_id || 'Barang')}</div>
+              <div class="font-extrabold break-words">${escapeHtml(log.productName || log.product_id || log.name || 'Barang')}</div>
               <div class="text-[11px] text-slate-500 break-words">${escapeHtml(log.note || 'Opname')}</div>
             </div>
             <div class="text-right font-mono-code shrink-0">
-              <div class="font-black ${colorClass}">${log.type === 'IN' ? '+' : '-'}${Number(log.qty) || 0} ${escapeHtml(log.unit || 'pcs')}</div>
+              <div class="font-black ${colorClass}">${(log.type === 'IN' || (Number(log.qty) || 0) > 0) ? '+' : '-'}${Math.abs(Number(log.qty) || 0)} ${escapeHtml(log.unit || 'pcs')}</div>
               <div class="text-[10px] text-slate-400">${escapeHtml(timeStr)}</div>
             </div>
           </div>
@@ -671,22 +703,24 @@
       const syncStatusEl = document.getElementById('dashSyncStatus');
       syncStatusEl.textContent = sourceLabel;
       syncStatusEl.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold ' + 
-        (sourceLabel.includes('Cloud') ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700');
+        (sourceLabel.includes('Cloud') || sourceLabel.includes('Real-time') ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700');
 
       document.getElementById('dashLastUpdated').textContent = 'Update: ' + new Date().toLocaleTimeString('id-ID');
     }
 
     async function loadDashboardData(showManualToast = false) {
       const srcUrl = getSourceUrl();
+      const storeKey = getStoreKey();
       let fetchedFromCloud = false;
 
+      // 1. Coba ambil dari Cloud Apps Script
       if (srcUrl) {
         try {
-          const fetchUrl = `${srcUrl}?store_key=${encodeURIComponent(DEFAULT_STORE_KEY)}&action=get_payload&t=${Date.now()}`;
+          const fetchUrl = `${srcUrl}?store_key=${encodeURIComponent(storeKey)}&action=get_payload&t=${Date.now()}`;
           const res = await fetch(fetchUrl, { method: 'GET', redirect: 'follow' });
           if (res.ok) {
             const data = await res.json();
-            if (data && (data.products || data.transactions || data.storeIdentity || data.settings)) {
+            if (data && (data.products || data.transactions || data.storeIdentity || data.settings || data.payload)) {
               renderDashboardPayload(data, '☁️ Cloud Sync');
               try {
                 localStorage.setItem(MAIN_LOCAL_STORAGE_KEY, JSON.stringify(data));
@@ -698,19 +732,27 @@
         } catch (_) {}
       }
 
+      // 2. Jika offline/gagal dari Cloud, periksa semua kemungkinan Local Storage key aplikasi kasir
       if (!fetchedFromCloud) {
-        try {
-          const raw = localStorage.getItem(MAIN_LOCAL_STORAGE_KEY);
-          if (raw) {
-            const localData = JSON.parse(raw);
-            renderDashboardPayload(localData, '💾 Lokal');
-            if (showManualToast) showToast('Data dimuat dari penyimpanan lokal', '💾');
-          } else {
-            document.getElementById('dashSyncStatus').textContent = '⚠️ Belum Ada Data';
-            if (showManualToast) showToast('Data belum tersedia', '⚠️');
-          }
-        } catch (e) {
-          document.getElementById('dashSyncStatus').textContent = '❌ Gagal';
+        let foundLocal = false;
+        for (const key of ALTERNATE_LOCAL_STORAGE_KEYS) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (raw) {
+              const localData = JSON.parse(raw);
+              if (localData && (localData.products || localData.transactions || localData.settings || localData.payload)) {
+                renderDashboardPayload(localData, '💾 Lokal Sync');
+                foundLocal = true;
+                if (showManualToast) showToast('Data dimuat dari penyimpanan lokal kasir', '💾');
+                break;
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (!foundLocal) {
+          document.getElementById('dashSyncStatus').textContent = '⚠️ Belum Ada Data';
+          if (showManualToast) showToast('Data belum tersedia', '⚠️');
         }
       }
     }
