@@ -6,7 +6,6 @@
   <title>Katalog Order Online — Al-HAJJ_kasir.pro</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -85,7 +84,7 @@
           <div class="min-w-0">
             <div class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/10 text-pink-700 text-[11px] font-extrabold mb-1">
               <span>🛍️</span><span>KATALOG ORDER ONLINE</span>
-              <span id="orderAutoRefreshBadge" class="px-1.5 py-0.2 rounded bg-emerald-600 text-white text-[10px] font-black">AUTO 3s</span>
+              <span id="orderAutoRefreshBadge" class="px-1.5 py-0.2 rounded bg-emerald-600 text-white text-[10px] font-black">REALTIME</span>
             </div>
             <h1 id="orderStoreName" class="text-lg sm:text-xl font-black truncate leading-tight">Al-HAJJ_kasir.pro</h1>
             <p id="orderStoreTagline" class="text-xs text-slate-600 font-semibold truncate">Pesan kebutuhan harian langsung ke kasir</p>
@@ -217,17 +216,19 @@
     </section>
   </div>
 
-  <script>
-    const MAIN_STATE_STORAGE_KEY = 'alhajj_kasir_pro_gs_v1';
+  <script type="module">
+    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+    const MAIN_STATE_STORAGE_KEY = 'alhajj_kasir_pro_sb_v1';
     const ORDER_PREFS_KEY = 'alhajj_order_catalog_prefs_v1';
     const ORDER_APPEARANCE_KEY = 'alhajj_order_appearance_v1';
     const ORDER_LOGO_CACHE_KEY = 'alhajj_order_logo_cache_v1';
     const TRACKED_ORDERS_KEY = 'alhajj_customer_tracked_orders_v1';
 
-    // Konfigurasi Supabase Cloud (bisa juga dioverride via query ?sb_url=...&sb_key=...&store=...)
-    const DEFAULT_SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
+    // Ganti dengan URL & Anon Key project Supabase milikmu
+    const DEFAULT_SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
     const DEFAULT_SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
-    const SUPABASE_TABLE = 'store_payloads';
+    const SUPABASE_TABLE = 'store_catalogs';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
     const STORE_LOCATION_COORDS = '-3.3246843005516995, 114.69972757135368';
 
@@ -240,6 +241,10 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const isKasirEditorMode = urlParams.get('kasir') === '1' || urlParams.get('admin') === '1';
+    const supabaseUrl = urlParams.get('sb_url') || DEFAULT_SUPABASE_URL;
+    const supabaseAnonKey = urlParams.get('sb_key') || DEFAULT_SUPABASE_ANON_KEY;
+
+    const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
     let catalogState = {
       storeName: 'Al-HAJJ_kasir.pro',
@@ -247,19 +252,16 @@
       storePhone: '',
       storeAddress: 'Jl. Raya Pasar Sembako No. 88',
       appLogoDataUrl: '',
-      supabaseUrl: (urlParams.get('sb_url') || DEFAULT_SUPABASE_URL).trim(),
-      supabaseAnonKey: (urlParams.get('sb_key') || DEFAULT_SUPABASE_ANON_KEY).trim(),
-      storeKey: (urlParams.get('store') || DEFAULT_STORE_KEY).trim(),
+      storeKey: urlParams.get('store') || DEFAULT_STORE_KEY,
       products: [],
       onlineOrders: [],
       rawRemotePayload: null
     };
 
-    let sbClient = null;
-    let sbRealtimeChannel = null;
     let selectedOrderCategory = 'Semua';
     let orderCart = [];
     let orderAutoRefreshTimer = null;
+    let realtimeChannel = null;
     let isPullingOrderCatalog = false;
     let orderAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
     let orderLogoProtectUntil = 0;
@@ -273,19 +275,13 @@
       dark: "radial-gradient(circle at 20% 10%, rgba(225, 29, 116, 0.22), transparent 45%), radial-gradient(circle at 80% 15%, rgba(124, 58, 237, 0.22), transparent 45%), #11131d"
     };
 
-    function initSupabaseClient() {
-      const validUrl = catalogState.supabaseUrl && !catalogState.supabaseUrl.includes('YOUR-PROJECT-REF');
-      const validKey = catalogState.supabaseAnonKey && !catalogState.supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY');
-      if (!validUrl || !validKey || !window.supabase?.createClient) {
-        sbClient = null;
-        return null;
-      }
-      if (!sbClient) {
-        sbClient = window.supabase.createClient(catalogState.supabaseUrl, catalogState.supabaseAnonKey, {
-          auth: { persistSession: false, autoRefreshToken: false }
-        });
-      }
-      return sbClient;
+    function isSupabaseConfigured() {
+      return Boolean(
+        supabaseUrl &&
+        supabaseAnonKey &&
+        !supabaseUrl.includes('YOUR_PROJECT_REF') &&
+        !supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY')
+      );
     }
 
     function formatRp(num) {
@@ -361,29 +357,26 @@
       try {
         localStorage.setItem(ORDER_APPEARANCE_KEY, JSON.stringify(orderAppearance));
       } catch (_) {}
-      syncOrderAppearanceToCloud();
+      syncOrderAppearanceToSupabase();
     }
 
-    async function upsertStorePayloadToSupabase(payloadObj) {
-      const client = initSupabaseClient();
-      if (!client) throw new Error('Konfigurasi Supabase URL & Anon Key belum diatur.');
-
-      const { error } = await client
+    async function upsertCatalogPayload(basePayload) {
+      if (!isSupabaseConfigured()) return;
+      const { error } = await supabase
         .from(SUPABASE_TABLE)
         .upsert(
           {
             store_key: catalogState.storeKey,
-            payload: payloadObj,
+            payload: basePayload,
             updated_at: new Date().toISOString()
           },
           { onConflict: 'store_key' }
         );
-
       if (error) throw error;
     }
 
-    async function syncOrderAppearanceToCloud() {
-      if (!isKasirEditorMode) return;
+    async function syncOrderAppearanceToSupabase() {
+      if (!isKasirEditorMode || !isSupabaseConfigured()) return;
       isPushingOrderAppearance = true;
       try {
         const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
@@ -408,7 +401,7 @@
           }
         };
 
-        await upsertStorePayloadToSupabase(basePayload);
+        await upsertCatalogPayload(basePayload);
         catalogState.rawRemotePayload = basePayload;
       } catch (_) {}
       finally {
@@ -495,7 +488,7 @@
             }
           } catch (_) {}
 
-          await syncOrderAppearanceToCloud();
+          await syncOrderAppearanceToSupabase();
           playClickPickSound();
           showFloatingPickedProduct('Logo Toko Berhasil Diganti', orderCart.reduce((s, i) => s + i.qty, 0));
         };
@@ -571,7 +564,7 @@
       } catch (_) {}
     }
 
-    function syncTrackedOrdersWithCloud() {
+    function syncTrackedOrdersWithRemote() {
       const tracked = getTrackedOrders();
       if (tracked.length === 0) {
         document.getElementById('liveOrderTrackerSection').classList.add('hidden');
@@ -641,6 +634,33 @@
       } catch (_) {
         return { enabled: true, intervalMs: 3000 };
       }
+    }
+
+    function subscribeSupabaseRealtime() {
+      if (!isSupabaseConfigured()) return;
+      if (realtimeChannel) {
+        supabase.removeChannel(realtimeChannel);
+        realtimeChannel = null;
+      }
+
+      realtimeChannel = supabase
+        .channel(`store-catalog-${catalogState.storeKey}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: SUPABASE_TABLE,
+            filter: `store_key=eq.${catalogState.storeKey}`,
+          },
+          (eventPayload) => {
+            const nextPayload = eventPayload.new?.payload;
+            if (nextPayload && !isPushingOrderAppearance) {
+              applyRemotePayload(nextPayload, false);
+            }
+          }
+        )
+        .subscribe();
     }
 
     function configureOrderAutoRefresh() {
@@ -723,8 +743,7 @@
       }
     }
 
-    function applyPayloadToState(p, showToastNotice = false) {
-      if (!p || typeof p !== 'object') return;
+    function applyRemotePayload(p, showToastNotice = false) {
       catalogState.rawRemotePayload = p;
       if (Array.isArray(p.products)) catalogState.products = p.products;
       if (Array.isArray(p.onlineOrders)) catalogState.onlineOrders = p.onlineOrders;
@@ -747,72 +766,61 @@
           try { localStorage.setItem(ORDER_APPEARANCE_KEY, JSON.stringify(orderAppearance)); } catch (_) {}
         }
       }
+
+      try {
+        localStorage.setItem(
+          MAIN_STATE_STORAGE_KEY,
+          JSON.stringify({
+            settings: {
+              storeName: catalogState.storeName,
+              storeTagline: catalogState.storeTagline,
+              storePhone: catalogState.storePhone,
+              storeAddress: catalogState.storeAddress,
+              appLogoDataUrl: catalogState.appLogoDataUrl
+            },
+            products: catalogState.products,
+            onlineOrders: catalogState.onlineOrders
+          })
+        );
+      } catch (_) {}
+
       applyStoreHeaderAndLogo();
       renderOrderCategoryPills();
       renderOrderCatalog();
-      syncTrackedOrdersWithCloud();
+      syncTrackedOrdersWithRemote();
 
       const syncEl = document.getElementById('orderLastSyncText');
       if (syncEl) syncEl.textContent = `Sync: ${new Date().toLocaleTimeString('id-ID')}`;
-      if (showToastNotice) showOrderBanner('Katalog, logo & status pesanan berhasil diperbarui dari Supabase.', true);
+      if (showToastNotice) showOrderBanner('Katalog, logo & status pesanan berhasil diperbarui.', true);
     }
 
     async function pullOrderCatalogFromSupabase(showToastNotice = false) {
-      if (isPullingOrderCatalog || isPushingOrderAppearance) return;
-      const client = initSupabaseClient();
-      if (!client) {
-        if (showToastNotice) {
-          showOrderBanner('Isi SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu (atau lewat parameter ?sb_url=...&sb_key=...).', false);
+      if (!isSupabaseConfigured() || isPullingOrderCatalog || isPushingOrderAppearance) {
+        if (showToastNotice && !isSupabaseConfigured()) {
+          showOrderBanner('Isi DEFAULT_SUPABASE_URL dan DEFAULT_SUPABASE_ANON_KEY terlebih dahulu.', false);
         }
         return;
       }
 
       isPullingOrderCatalog = true;
       try {
-        const { data, error } = await client
+        const { data, error } = await supabase
           .from(SUPABASE_TABLE)
           .select('payload')
           .eq('store_key', catalogState.storeKey)
           .maybeSingle();
 
         if (error) throw error;
-
-        if (data && data.payload) {
-          applyPayloadToState(data.payload, showToastNotice);
+        if (data?.payload) {
+          applyRemotePayload(data.payload, showToastNotice);
         } else if (showToastNotice) {
-          showOrderBanner(`Data untuk store "${catalogState.storeKey}" belum ditemukan di Supabase.`, false);
+          showOrderBanner(`Data untuk store_key "${catalogState.storeKey}" belum ditemukan di Supabase.`, false);
         }
       } catch (err) {
-        if (showToastNotice) showOrderBanner('Gagal sinkronisasi Supabase: ' + (err.message || err), false);
+        if (showToastNotice) showOrderBanner('Gagal sinkronisasi Supabase: ' + err.message, false);
       } finally {
         isPullingOrderCatalog = false;
       }
-    }
-
-    function subscribeSupabaseRealtime() {
-      const client = initSupabaseClient();
-      if (!client) return;
-      if (sbRealtimeChannel) {
-        client.removeChannel(sbRealtimeChannel);
-        sbRealtimeChannel = null;
-      }
-      sbRealtimeChannel = client
-        .channel(`store-payload-${catalogState.storeKey}`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: SUPABASE_TABLE,
-            filter: `store_key=eq.${catalogState.storeKey}`
-          },
-          (change) => {
-            if (isPushingOrderAppearance) return;
-            const nextPayload = change.new?.payload;
-            if (nextPayload) applyPayloadToState(nextPayload, false);
-          }
-        )
-        .subscribe();
     }
 
     function renderOrderCategoryPills() {
@@ -988,18 +996,20 @@
       saveTrackedOrders(tracked);
       renderLiveTrackedOrders(tracked);
 
-      try {
-        const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
-          ? { ...catalogState.rawRemotePayload }
-          : {};
-        basePayload.onlineOrders = catalogState.onlineOrders;
-        basePayload.products = catalogState.products;
+      if (isSupabaseConfigured()) {
+        try {
+          const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
+            ? { ...catalogState.rawRemotePayload }
+            : {};
+          basePayload.onlineOrders = catalogState.onlineOrders;
+          basePayload.products = catalogState.products;
 
-        await upsertStorePayloadToSupabase(basePayload);
-        catalogState.rawRemotePayload = basePayload;
-      } catch (err) {
-        showOrderBanner('Pesanan tercatat lokal, namun gagal kirim ke Supabase: ' + (err.message || err), false);
-        return;
+          await upsertCatalogPayload(basePayload);
+          catalogState.rawRemotePayload = basePayload;
+        } catch (err) {
+          showOrderBanner('Pesanan tersimpan lokal, tetapi gagal kirim ke Supabase: ' + err.message, false);
+          return;
+        }
       }
 
       orderCart = [];
@@ -1008,8 +1018,26 @@
       document.getElementById('orderCustPhone').value = '';
       document.getElementById('orderCustAddress').value = '';
       playNotificationChime();
-      showOrderBanner('✅ Pesanan terkirim ke Supabase! Pantau status (Diterima / Diproses / Siap Diambil) langsung di kartu atas tanpa perlu chat WA.', true);
+      showOrderBanner('✅ Pesanan terkirim! Pantau status (Diterima / Diproses / Siap Diambil) langsung di kartu atas tanpa perlu chat WA.', true);
     }
+
+    // Ekspos fungsi ke window karena script menggunakan type="module"
+    Object.assign(window, {
+      pullOrderCatalogFromSupabase,
+      onOrderAutoRefreshChange,
+      handleOrderLogoChange,
+      handleOrderBgPhotoChange,
+      resetOrderAppearanceCustom,
+      applyOrderBgPreset,
+      requestBrowserNotificationPermission,
+      renderOrderCatalog,
+      addItemToOrderCart,
+      changeOrderCartQty,
+      submitCustomerOrder,
+      get selectedOrderCategory() { return selectedOrderCategory; },
+      set selectedOrderCategory(val) { selectedOrderCategory = val; },
+      renderOrderCategoryPills
+    });
 
     document.addEventListener('DOMContentLoaded', () => {
       loadOrderAppearancePrefs();
@@ -1021,8 +1049,8 @@
       renderOrderCatalog();
       renderOrderCart();
       renderLiveTrackedOrders(getTrackedOrders());
-      configureOrderAutoRefresh();
       subscribeSupabaseRealtime();
+      configureOrderAutoRefresh();
       pullOrderCatalogFromSupabase(false);
     });
   </script>
