@@ -958,4 +958,73 @@
       const custPhone = (document.getElementById('orderCustPhone')?.value || '').trim();
       const custAddress = (document.getElementById('orderCustAddress')?.value || '').trim();
 
-      if (!cust
+      if (!custName || !custPhone) {
+        showOrderBanner('Mohon isi Nama Lengkap dan No. HP/WA terlebih dahulu.', false);
+        return;
+      }
+      if (orderCart.length === 0) {
+        showOrderBanner('Keranjang pesanan masih kosong. Pilih minimal 1 barang.', false);
+        return;
+      }
+
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { Notification.requestPermission(); } catch (_) {}
+      }
+
+      const total = orderCart.reduce((s, i) => s + (i.qty * i.unitPrice), 0);
+      const newOrder = {
+        id: 'ord-' + Date.now(),
+        customerName: custName,
+        customerPhone: custPhone,
+        address: custAddress || 'Ambil di Toko',
+        items: orderCart.map(i => ({ ...i })),
+        total,
+        status: 'Baru',
+        createdAt: new Date().toISOString()
+      };
+
+      catalogState.onlineOrders.unshift(newOrder);
+      const tracked = [newOrder, ...getTrackedOrders()];
+      saveTrackedOrders(tracked);
+      renderLiveTrackedOrders(tracked);
+
+      try {
+        const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
+          ? { ...catalogState.rawRemotePayload }
+          : {};
+        basePayload.onlineOrders = catalogState.onlineOrders;
+        basePayload.products = catalogState.products;
+
+        await upsertStorePayloadToSupabase(basePayload);
+        catalogState.rawRemotePayload = basePayload;
+      } catch (err) {
+        showOrderBanner('Pesanan tercatat lokal, namun gagal kirim ke Supabase: ' + (err.message || err), false);
+        return;
+      }
+
+      orderCart = [];
+      renderOrderCart();
+      document.getElementById('orderCustName').value = '';
+      document.getElementById('orderCustPhone').value = '';
+      document.getElementById('orderCustAddress').value = '';
+      playNotificationChime();
+      showOrderBanner('✅ Pesanan terkirim ke Supabase! Pantau status (Diterima / Diproses / Siap Diambil) langsung di kartu atas tanpa perlu chat WA.', true);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadOrderAppearancePrefs();
+      applyKasirEditorAccess();
+      applyOrderBackgroundStyle();
+      hydrateInitialLocalData();
+      applyStoreHeaderAndLogo();
+      renderOrderCategoryPills();
+      renderOrderCatalog();
+      renderOrderCart();
+      renderLiveTrackedOrders(getTrackedOrders());
+      configureOrderAutoRefresh();
+      subscribeSupabaseRealtime();
+      pullOrderCatalogFromSupabase(false);
+    });
+  </script>
+</body>
+</html>
