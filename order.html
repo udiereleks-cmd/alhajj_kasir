@@ -6,6 +6,7 @@
   <title>Katalog Order Online — Al-HAJJ_kasir.pro</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -91,7 +92,7 @@
           </div>
         </div>
 
-        <button type="button" onclick="pullOrderCatalogFromSheets(true)"
+        <button type="button" onclick="pullOrderCatalogFromSupabase(true)"
           class="px-3 py-2 rounded-xl order-elevated text-xs font-extrabold text-slate-800 shrink-0 hover:border-pink-400 transition">
           🔄 Sync
         </button>
@@ -222,7 +223,11 @@
     const ORDER_APPEARANCE_KEY = 'alhajj_order_appearance_v1';
     const ORDER_LOGO_CACHE_KEY = 'alhajj_order_logo_cache_v1';
     const TRACKED_ORDERS_KEY = 'alhajj_customer_tracked_orders_v1';
-    const DEFAULT_GS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzZbYvIuxEeAzOXskz9gxt2_jIoBHjbK4Mf013AfjGkmIZl8BktCEMtOY9S9Zdwzxlo/exec';
+
+    // Konfigurasi Supabase Cloud (bisa juga dioverride via query ?sb_url=...&sb_key=...&store=...)
+    const DEFAULT_SUPABASE_URL = 'https://YOUR-PROJECT-REF.supabase.co';
+    const DEFAULT_SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const SUPABASE_TABLE = 'store_payloads';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
     const STORE_LOCATION_COORDS = '-3.3246843005516995, 114.69972757135368';
 
@@ -242,13 +247,16 @@
       storePhone: '',
       storeAddress: 'Jl. Raya Pasar Sembako No. 88',
       appLogoDataUrl: '',
-      gsUrl: urlParams.get('gs_url') || DEFAULT_GS_WEB_APP_URL,
-      storeKey: urlParams.get('store') || DEFAULT_STORE_KEY,
+      supabaseUrl: (urlParams.get('sb_url') || DEFAULT_SUPABASE_URL).trim(),
+      supabaseAnonKey: (urlParams.get('sb_key') || DEFAULT_SUPABASE_ANON_KEY).trim(),
+      storeKey: (urlParams.get('store') || DEFAULT_STORE_KEY).trim(),
       products: [],
       onlineOrders: [],
       rawRemotePayload: null
     };
 
+    let sbClient = null;
+    let sbRealtimeChannel = null;
     let selectedOrderCategory = 'Semua';
     let orderCart = [];
     let orderAutoRefreshTimer = null;
@@ -264,6 +272,21 @@
       ocean: "radial-gradient(circle at 15% 10%, rgba(125, 211, 252, 0.48), transparent 45%), radial-gradient(circle at 85% 20%, rgba(165, 180, 252, 0.42), transparent 45%), #eff6ff",
       dark: "radial-gradient(circle at 20% 10%, rgba(225, 29, 116, 0.22), transparent 45%), radial-gradient(circle at 80% 15%, rgba(124, 58, 237, 0.22), transparent 45%), #11131d"
     };
+
+    function initSupabaseClient() {
+      const validUrl = catalogState.supabaseUrl && !catalogState.supabaseUrl.includes('YOUR-PROJECT-REF');
+      const validKey = catalogState.supabaseAnonKey && !catalogState.supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY');
+      if (!validUrl || !validKey || !window.supabase?.createClient) {
+        sbClient = null;
+        return null;
+      }
+      if (!sbClient) {
+        sbClient = window.supabase.createClient(catalogState.supabaseUrl, catalogState.supabaseAnonKey, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
+      }
+      return sbClient;
+    }
 
     function formatRp(num) {
       return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
@@ -341,8 +364,26 @@
       syncOrderAppearanceToCloud();
     }
 
+    async function upsertStorePayloadToSupabase(payloadObj) {
+      const client = initSupabaseClient();
+      if (!client) throw new Error('Konfigurasi Supabase URL & Anon Key belum diatur.');
+
+      const { error } = await client
+        .from(SUPABASE_TABLE)
+        .upsert(
+          {
+            store_key: catalogState.storeKey,
+            payload: payloadObj,
+            updated_at: new Date().toISOString()
+          },
+          { onConflict: 'store_key' }
+        );
+
+      if (error) throw error;
+    }
+
     async function syncOrderAppearanceToCloud() {
-      if (!isKasirEditorMode || !catalogState.gsUrl) return;
+      if (!isKasirEditorMode) return;
       isPushingOrderAppearance = true;
       try {
         const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
@@ -367,15 +408,7 @@
           }
         };
 
-        await fetch(catalogState.gsUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            store_key: catalogState.storeKey,
-            payload: basePayload
-          })
-        });
+        await upsertStorePayloadToSupabase(basePayload);
         catalogState.rawRemotePayload = basePayload;
       } catch (_) {}
       finally {
@@ -629,7 +662,7 @@
       if (orderAutoRefreshTimer) clearInterval(orderAutoRefreshTimer);
       if (prefs.enabled) {
         orderAutoRefreshTimer = setInterval(() => {
-          if (!document.hidden) pullOrderCatalogFromSheets(false);
+          if (!document.hidden) pullOrderCatalogFromSupabase(false);
         }, prefs.intervalMs);
       }
     }
@@ -639,7 +672,7 @@
       const intervalMs = Number(document.getElementById('orderRefreshIntervalSelect')?.value) || 3000;
       localStorage.setItem(ORDER_PREFS_KEY, JSON.stringify({ enabled, intervalMs }));
       configureOrderAutoRefresh();
-      if (enabled) pullOrderCatalogFromSheets(false);
+      if (enabled) pullOrderCatalogFromSupabase(false);
     }
 
     function hydrateInitialLocalData() {
@@ -690,53 +723,96 @@
       }
     }
 
-    async function pullOrderCatalogFromSheets(showToastNotice = false) {
-      if (!catalogState.gsUrl || isPullingOrderCatalog || isPushingOrderAppearance) return;
+    function applyPayloadToState(p, showToastNotice = false) {
+      if (!p || typeof p !== 'object') return;
+      catalogState.rawRemotePayload = p;
+      if (Array.isArray(p.products)) catalogState.products = p.products;
+      if (Array.isArray(p.onlineOrders)) catalogState.onlineOrders = p.onlineOrders;
+      if (p.settings) {
+        catalogState.storeName = p.settings.storeName || catalogState.storeName;
+        catalogState.storeTagline = p.settings.storeTagline || catalogState.storeTagline;
+        catalogState.storePhone = p.settings.storePhone || catalogState.storePhone;
+        catalogState.storeAddress = p.settings.storeAddress || catalogState.storeAddress;
+
+        if (Date.now() >= orderLogoProtectUntil && p.settings.appLogoDataUrl) {
+          catalogState.appLogoDataUrl = p.settings.appLogoDataUrl;
+          persistOrderLogoCache(catalogState.appLogoDataUrl);
+        }
+        if (p.settings.orderAppearance && !isKasirEditorMode) {
+          orderAppearance = {
+            bgPreset: p.settings.orderAppearance.bgPreset || orderAppearance.bgPreset,
+            bgPhotoDataUrl: p.settings.orderAppearance.bgPhotoDataUrl || ''
+          };
+          applyOrderBackgroundStyle();
+          try { localStorage.setItem(ORDER_APPEARANCE_KEY, JSON.stringify(orderAppearance)); } catch (_) {}
+        }
+      }
+      applyStoreHeaderAndLogo();
+      renderOrderCategoryPills();
+      renderOrderCatalog();
+      syncTrackedOrdersWithCloud();
+
+      const syncEl = document.getElementById('orderLastSyncText');
+      if (syncEl) syncEl.textContent = `Sync: ${new Date().toLocaleTimeString('id-ID')}`;
+      if (showToastNotice) showOrderBanner('Katalog, logo & status pesanan berhasil diperbarui dari Supabase.', true);
+    }
+
+    async function pullOrderCatalogFromSupabase(showToastNotice = false) {
+      if (isPullingOrderCatalog || isPushingOrderAppearance) return;
+      const client = initSupabaseClient();
+      if (!client) {
+        if (showToastNotice) {
+          showOrderBanner('Isi SUPABASE_URL dan SUPABASE_ANON_KEY terlebih dahulu (atau lewat parameter ?sb_url=...&sb_key=...).', false);
+        }
+        return;
+      }
+
       isPullingOrderCatalog = true;
       try {
-        const sep = catalogState.gsUrl.includes('?') ? '&' : '?';
-        const endpoint = `${catalogState.gsUrl}${sep}store=${encodeURIComponent(catalogState.storeKey)}&_t=${Date.now()}`;
-        const res = await fetch(endpoint, { method: 'GET', redirect: 'follow', cache: 'no-store' });
-        const json = await res.json();
+        const { data, error } = await client
+          .from(SUPABASE_TABLE)
+          .select('payload')
+          .eq('store_key', catalogState.storeKey)
+          .maybeSingle();
 
-        if (json && json.ok && json.payload) {
-          const p = json.payload;
-          catalogState.rawRemotePayload = p;
-          if (Array.isArray(p.products)) catalogState.products = p.products;
-          if (Array.isArray(p.onlineOrders)) catalogState.onlineOrders = p.onlineOrders;
-          if (p.settings) {
-            catalogState.storeName = p.settings.storeName || catalogState.storeName;
-            catalogState.storeTagline = p.settings.storeTagline || catalogState.storeTagline;
-            catalogState.storePhone = p.settings.storePhone || catalogState.storePhone;
-            catalogState.storeAddress = p.settings.storeAddress || catalogState.storeAddress;
+        if (error) throw error;
 
-            if (Date.now() >= orderLogoProtectUntil && p.settings.appLogoDataUrl) {
-              catalogState.appLogoDataUrl = p.settings.appLogoDataUrl;
-              persistOrderLogoCache(catalogState.appLogoDataUrl);
-            }
-            if (p.settings.orderAppearance && !isKasirEditorMode) {
-              orderAppearance = {
-                bgPreset: p.settings.orderAppearance.bgPreset || orderAppearance.bgPreset,
-                bgPhotoDataUrl: p.settings.orderAppearance.bgPhotoDataUrl || ''
-              };
-              applyOrderBackgroundStyle();
-              try { localStorage.setItem(ORDER_APPEARANCE_KEY, JSON.stringify(orderAppearance)); } catch (_) {}
-            }
-          }
-          applyStoreHeaderAndLogo();
-          renderOrderCategoryPills();
-          renderOrderCatalog();
-          syncTrackedOrdersWithCloud();
-
-          const syncEl = document.getElementById('orderLastSyncText');
-          if (syncEl) syncEl.textContent = `Sync: ${new Date().toLocaleTimeString('id-ID')}`;
-          if (showToastNotice) showOrderBanner('Katalog, logo & status pesanan berhasil diperbarui.', true);
+        if (data && data.payload) {
+          applyPayloadToState(data.payload, showToastNotice);
+        } else if (showToastNotice) {
+          showOrderBanner(`Data untuk store "${catalogState.storeKey}" belum ditemukan di Supabase.`, false);
         }
       } catch (err) {
-        if (showToastNotice) showOrderBanner('Gagal sinkronisasi: ' + err.message, false);
+        if (showToastNotice) showOrderBanner('Gagal sinkronisasi Supabase: ' + (err.message || err), false);
       } finally {
         isPullingOrderCatalog = false;
       }
+    }
+
+    function subscribeSupabaseRealtime() {
+      const client = initSupabaseClient();
+      if (!client) return;
+      if (sbRealtimeChannel) {
+        client.removeChannel(sbRealtimeChannel);
+        sbRealtimeChannel = null;
+      }
+      sbRealtimeChannel = client
+        .channel(`store-payload-${catalogState.storeKey}`)
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: SUPABASE_TABLE,
+            filter: `store_key=eq.${catalogState.storeKey}`
+          },
+          (change) => {
+            if (isPushingOrderAppearance) return;
+            const nextPayload = change.new?.payload;
+            if (nextPayload) applyPayloadToState(nextPayload, false);
+          }
+        )
+        .subscribe();
     }
 
     function renderOrderCategoryPills() {
@@ -882,78 +958,4 @@
       const custPhone = (document.getElementById('orderCustPhone')?.value || '').trim();
       const custAddress = (document.getElementById('orderCustAddress')?.value || '').trim();
 
-      if (!custName || !custPhone) {
-        showOrderBanner('Mohon isi Nama Lengkap dan No. HP/WA terlebih dahulu.', false);
-        return;
-      }
-      if (orderCart.length === 0) {
-        showOrderBanner('Keranjang pesanan masih kosong. Pilih minimal 1 barang.', false);
-        return;
-      }
-
-      if ('Notification' in window && Notification.permission === 'default') {
-        try { Notification.requestPermission(); } catch (_) {}
-      }
-
-      const total = orderCart.reduce((s, i) => s + (i.qty * i.unitPrice), 0);
-      const newOrder = {
-        id: 'ord-' + Date.now(),
-        customerName: custName,
-        customerPhone: custPhone,
-        address: custAddress || 'Ambil di Toko',
-        items: orderCart.map(i => ({ ...i })),
-        total,
-        status: 'Baru',
-        createdAt: new Date().toISOString()
-      };
-
-      catalogState.onlineOrders.unshift(newOrder);
-      const tracked = [newOrder, ...getTrackedOrders()];
-      saveTrackedOrders(tracked);
-      renderLiveTrackedOrders(tracked);
-
-      if (catalogState.gsUrl) {
-        try {
-          const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
-            ? { ...catalogState.rawRemotePayload }
-            : {};
-          basePayload.onlineOrders = catalogState.onlineOrders;
-          basePayload.products = catalogState.products;
-
-          await fetch(catalogState.gsUrl, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              store_key: catalogState.storeKey,
-              payload: basePayload
-            })
-          });
-        } catch (_) {}
-      }
-
-      orderCart = [];
-      renderOrderCart();
-      document.getElementById('orderCustName').value = '';
-      document.getElementById('orderCustPhone').value = '';
-      document.getElementById('orderCustAddress').value = '';
-      playNotificationChime();
-      showOrderBanner('✅ Pesanan terkirim! Pantau status (Diterima / Diproses / Siap Diambil) langsung di kartu atas tanpa perlu chat WA.', true);
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
-      loadOrderAppearancePrefs();
-      applyKasirEditorAccess();
-      applyOrderBackgroundStyle();
-      hydrateInitialLocalData();
-      applyStoreHeaderAndLogo();
-      renderOrderCategoryPills();
-      renderOrderCatalog();
-      renderOrderCart();
-      renderLiveTrackedOrders(getTrackedOrders());
-      configureOrderAutoRefresh();
-      pullOrderCatalogFromSheets(false);
-    });
-  </script>
-</body>
-</html>
+      if (!cust
