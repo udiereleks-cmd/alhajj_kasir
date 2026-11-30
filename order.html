@@ -605,6 +605,77 @@
     let audioCtx = null;
 
     // =========================================================================
+    // HELPER EKSTRAKSI & KOMPRESI FOTO PRODUK / GAMBAR
+    // =========================================================================
+    function extractProductPhotoSrc(product) {
+      if (!product || typeof product !== 'object') return '';
+      const candidates = [
+        product.imageDataUrl,
+        product.photoDataUrl,
+        product.photoUrl,
+        product.imageUrl,
+        product.thumbnailUrl,
+        product.photo,
+        product.image,
+        product.img,
+        product.thumbnail,
+        product.thumb,
+        product.pic,
+        product.picture,
+        product.avatar,
+        product.url,
+        Array.isArray(product.photos) ? product.photos[0] : '',
+        Array.isArray(product.images) ? product.images[0] : '',
+        product.photo && typeof product.photo === 'object' ? (product.photo.url || product.photo.dataUrl || product.photo.src) : '',
+        product.image && typeof product.image === 'object' ? (product.image.url || product.image.dataUrl || product.image.src) : ''
+      ];
+
+      for (const raw of candidates) {
+        if (!raw || typeof raw !== 'string') continue;
+        const val = raw.trim();
+        if (!val) continue;
+        if (val.startsWith('data:image/') || val.startsWith('http://') || val.startsWith('https://') || val.startsWith('blob:') || val.startsWith('/')) {
+          return val;
+        }
+        // Jika string base64 mentah tanpa prefix data:image
+        if (/^[A-Za-z0-9+/=]{120,}$/.test(val.replace(/\s+/g, ''))) {
+          return 'data:image/jpeg;base64,' + val.replace(/\s+/g, '');
+        }
+      }
+      return '';
+    }
+
+    function compressImageFileToDataUrl(file, maxWidth = 480, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          reject(new Error('File bukan gambar'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const scale = img.width > maxWidth ? (maxWidth / img.width) : 1;
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.max(1, Math.round(img.width * scale));
+              canvas.height = Math.max(1, Math.round(img.height * scale));
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            } catch (_) {
+              resolve(String(reader.result || ''));
+            }
+          };
+          img.onerror = () => resolve(String(reader.result || ''));
+          img.src = String(reader.result || '');
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
     // EFEK SUARA (KLIK PRODUK & NOTIFIKASI PERUBAHAN STATUS PESANAN)
     // =========================================================================
     function ensureAudioContext() {
@@ -903,12 +974,10 @@
     function handleLogoUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        tempUploadedLogoDataUrl = String(reader.result || '');
+      compressImageFileToDataUrl(file, 220, 0.78).then((compressedUrl) => {
+        tempUploadedLogoDataUrl = compressedUrl;
         renderAdminLogoPreview(tempUploadedLogoDataUrl);
-      };
-      reader.readAsDataURL(file);
+      });
     }
 
     function resetAdminLogo() {
@@ -921,13 +990,11 @@
     function handleBgUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        tempUploadedBgDataUrl = String(reader.result || '');
+      compressImageFileToDataUrl(file, 960, 0.68).then((compressedUrl) => {
+        tempUploadedBgDataUrl = compressedUrl;
         renderAdminBgPreview(tempUploadedBgDataUrl);
         applyThemeAppearance(tempBgPreset, tempUploadedBgDataUrl);
-      };
-      reader.readAsDataURL(file);
+      });
     }
 
     function clearCustomBgImage() {
@@ -979,13 +1046,11 @@
     function handleQrisUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        tempUploadedQrisDataUrl = String(reader.result || '');
+      compressImageFileToDataUrl(file, 600, 0.8).then((compressedUrl) => {
+        tempUploadedQrisDataUrl = compressedUrl;
         document.getElementById('cfgQrisPreviewImg').src = tempUploadedQrisDataUrl;
         document.getElementById('cfgQrisPreviewWrap').classList.remove('hidden');
-      };
-      reader.readAsDataURL(file);
+      });
     }
 
     function captureStoreGpsLocation() {
@@ -1265,13 +1330,15 @@
         const stock = Number(p.stock ?? p.qty ?? 0);
         const price = Number(p.price ?? p.sellPrice ?? 0);
         const isOut = stock <= 0;
-        const imgSrc = p.imageDataUrl || p.image || `https://placehold.co/400x300/f3f1fa/4b5563?text=${encodeURIComponent((p.name || 'Produk').slice(0, 14))}`;
+        const resolvedPhoto = extractProductPhotoSrc(p);
+        const fallbackImg = `https://placehold.co/400x300/f3f1fa/4b5563?text=${encodeURIComponent((p.name || 'Produk').slice(0, 14))}`;
+        const imgSrc = resolvedPhoto || fallbackImg;
         const safeId = escapeHtml(String(p.id || p.name));
 
         return `
           <div class="app-elevated overflow-hidden flex flex-col justify-between text-xs">
             <div onclick="handlePhotoClick('${safeId}')" class="product-photo-clickable cursor-pointer relative bg-white">
-              <img src="${imgSrc}" alt="${escapeHtml(p.name)}" onerror="this.src='https://placehold.co/400x300/f3f1fa/4b5563?text=Produk'" class="product-photo" />
+              <img src="${imgSrc}" alt="${escapeHtml(p.name)}" onerror="this.onerror=null;this.src='${fallbackImg}'" class="product-photo" />
               <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-black font-mono-code ${isOut ? 'bg-rose-600 text-white' : 'bg-black/65 text-white'}">
                 ${isOut ? 'Habis' : `Stok ${stock}`}
               </span>
