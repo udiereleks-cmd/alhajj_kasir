@@ -1278,17 +1278,14 @@
       }
 
       function getStatusBadgeInfo(status) {
-        const s = String(status || 'pending').toLowerCase();
-        if (s === 'processing' || s === 'diproses' || s === 'siap') {
-          return { label: '⏳ Sedang Disiapkan Kasir', cls: 'bg-amber-500/15 text-amber-800 border-amber-500/30' };
-        }
+        const s = String(status || 'processing').toLowerCase();
         if (s === 'completed' || s === 'selesai' || s === 'paid') {
           return { label: '✅ Selesai / Siap Diambil', cls: 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30' };
         }
         if (s === 'cancelled' || s === 'batal') {
           return { label: '❌ Dibatalkan', cls: 'bg-rose-500/15 text-rose-700 border-rose-500/30' };
         }
-        return { label: '📨 Menunggu Konfirmasi Kasir', cls: 'bg-indigo-500/15 text-indigo-800 border-indigo-500/30' };
+        return { label: '🔥 Pesanan Masuk & Diproses Kasir', cls: 'bg-amber-500/15 text-amber-800 border-amber-500/30' };
       }
 
       function notifyStatusChange(orderCode, statusLabel) {
@@ -1322,7 +1319,7 @@
 
         listEl.innerHTML = tracked.map(localOrd => {
           const remoteOrd = catalogState.onlineOrders.find(r => r && (r.id === localOrd.id || r.orderCode === localOrd.orderCode));
-          const currentStatus = remoteOrd ? (remoteOrd.status || 'pending') : (localOrd.status || 'pending');
+          const currentStatus = remoteOrd ? (remoteOrd.status || 'processing') : (localOrd.status || 'processing');
 
           if (remoteOrd && localOrd.lastKnownStatus && localOrd.lastKnownStatus !== currentStatus) {
             const info = getStatusBadgeInfo(currentStatus);
@@ -1523,7 +1520,9 @@
             customerAddress: combinedAddress,
             items: orderCart.map(i => ({ ...i })),
             total,
-            status: 'pending',
+            status: 'processing',
+            isNewOrder: true,
+            notifyKasir: true,
             createdAt: new Date().toISOString()
           };
 
@@ -1552,8 +1551,8 @@
             customerAddress: combinedAddress,
             items: newOrder.items,
             total,
-            status: 'pending',
-            lastKnownStatus: 'pending',
+            status: 'processing',
+            lastKnownStatus: 'processing',
             timeStr: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
           });
           saveTrackedOrders(tracked);
