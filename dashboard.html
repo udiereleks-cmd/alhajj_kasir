@@ -1,402 +1,349 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="pastel-rose">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Toko — Ringkasan Publik & Pantau Order</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#e11d74" />
+  <title>Live Monitor Pesanan — Al-HAJJ_kasir.pro</title>
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Nunito & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Supabase JS v2 SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
   <style>
+    :root {
+      --font-sans: 'Nunito', system-ui, -apple-system, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+      --bg-app: #f6f5fc;
+      --bg-app-gradient: radial-gradient(circle at 8% 4%, rgba(251, 207, 232, 0.48), transparent 40%),
+                         radial-gradient(circle at 92% 10%, rgba(186, 230, 253, 0.48), transparent 42%),
+                         #f6f5fc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f3f1fa;
+      --text-primary: #18181b;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #e11d74;
+      --accent-secondary: #7c3aed;
+      --accent-soft: rgba(225, 29, 116, 0.12);
+      --border-subtle: rgba(24, 24, 27, 0.08);
+      --border-strong: rgba(225, 29, 116, 0.34);
+    }
+
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Nunito', system-ui, sans-serif;
-      background: radial-gradient(circle at 10% 5%, rgba(251, 207, 232, 0.45), transparent 40%),
-                  radial-gradient(circle at 90% 10%, rgba(186, 230, 253, 0.48), transparent 42%),
-                  #f6f5fc;
-      color: #18181b;
-      transition: background 0.35s ease, color 0.35s ease;
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      background-image: var(--bg-app-gradient);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      padding-bottom: 32px;
+      overflow-x: hidden;
     }
-    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
-    .dash-card {
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(24, 24, 27, 0.08);
-      border-radius: 1.15rem;
-      box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.1);
-      transition: background-color 0.3s ease, border-color 0.3s ease;
+
+    .font-mono-code { font-family: var(--font-mono); }
+    .app-card {
+      background-color: var(--bg-surface);
+      border-radius: 1.2rem;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 24px -6px rgba(99, 102, 241, 0.11), 0 2px 6px rgba(24, 24, 27, 0.04);
     }
-    body.theme-dark {
-      color: #f4f4f5;
+    .app-elevated {
+      background-color: var(--bg-elevated);
+      border-radius: 0.95rem;
+      border: 1px solid var(--border-subtle);
     }
-    body.theme-dark .dash-card {
-      background: rgba(24, 26, 38, 0.88);
-      border-color: rgba(255, 255, 255, 0.12);
-      box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+    .app-input {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+      border-radius: 0.85rem;
+      border: 1px solid var(--border-subtle);
+      outline: none;
     }
-    body.theme-dark .text-slate-500,
-    body.theme-dark .text-slate-600,
-    body.theme-dark .text-slate-700,
-    body.theme-dark .text-slate-800 {
-      color: #cbd5e1;
-    }
-    body.theme-dark .bg-slate-50,
-    body.theme-dark .bg-slate-100,
-    body.theme-dark .bg-white {
-      background-color: rgba(39, 42, 61, 0.85);
-      border-color: rgba(255, 255, 255, 0.1);
-      color: #f8fafc;
-    }
-    .btn-dash-accent {
-      background: linear-gradient(135deg, #e11d74, #7c3aed);
+    .btn-accent {
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
       color: #ffffff;
+      border-radius: 0.85rem;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .text-accent { color: var(--accent); }
+    .bg-accent-soft { background-color: var(--accent-soft); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen p-3 sm:p-6 overflow-x-hidden">
-  <!-- TOAST NOTIFIKASI -->
-  <div id="dashToast" class="fixed bottom-4 right-4 z-50 hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-900/95 text-white text-xs font-extrabold shadow-xl border border-white/10 transition-all duration-300">
-    <span id="dashToastIcon">✅</span>
-    <span id="dashToastMsg">Tersimpan</span>
+<body>
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-40 bg-[var(--bg-surface)]/95 backdrop-blur border-b border-[var(--border-subtle)] px-3.5 py-2.5">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2.5">
+          📺
+        </div>
+        <div class="min-w-0">
+          <h1 id="dashStoreTitle" class="text-sm sm:text-base font-black truncate leading-tight">Al-HAJJ_kasir.pro — Live Monitor</h1>
+          <p id="dashStoreSub" class="text-[11px] font-semibold text-[var(--text-secondary)] truncate">Pembaruan status pesanan real-time via Supabase Cloud</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="dashSyncBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700">Auto-Sync 10d</span>
+        <button type="button" onclick="fetchDashboardData(true)" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-extrabold cursor-pointer">🔄 Refresh</button>
+        <button type="button" onclick="openAdminGate(event)" title="Pengaturan Supabase (Khusus Admin)" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center text-sm font-extrabold cursor-pointer">🔒</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MODAL PIN ADMIN SUPABASE -->
+  <div id="adminPinModal" style="position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3">
+    <div class="app-card w-full max-w-xs p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-black">🔐 Verifikasi Admin Kasir</h2>
+        <button type="button" onclick="closeAdminPinModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
+      </div>
+      <p class="text-[11px] text-[var(--text-secondary)] m-0 leading-relaxed">
+        Pengaturan koneksi Supabase hanya dapat diubah oleh Admin Kasir.
+      </p>
+      <form onsubmit="verifyAdminPin(event)" class="space-y-2.5">
+        <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="PIN Admin (Default: 1234)" class="w-full app-input px-3 py-2.5 text-center text-sm font-mono-code font-black tracking-widest" />
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeAdminPinModal()" class="px-3 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">Buka</button>
+        </div>
+      </form>
+    </div>
   </div>
 
-  <!-- MODAL PENGATURAN KONEKSI SUPABASE -->
-  <div id="dashConfigModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
-    <div class="dash-card w-full max-w-md p-4 sm:p-5 space-y-3 text-xs">
+  <!-- MODAL KONFIGURASI SUPABASE (KHUSUS ADMIN) -->
+  <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.55);" class="hidden flex items-center justify-center p-3">
+    <div class="app-card w-full max-w-md p-4 space-y-3 text-xs">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black">⚡ Koneksi Supabase Cloud</h3>
-        <button type="button" onclick="closeDashConfigModal()" class="px-2 py-1 rounded-lg bg-slate-100 font-extrabold">✕</button>
+        <h2 class="text-sm font-black">⚡ Koneksi Supabase Live Monitor (Admin)</h2>
+        <button type="button" onclick="toggleConfigModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
-      <p class="text-[11px] text-slate-600 leading-relaxed">
-        Pastikan <b>Project URL</b>, <b>Anon Public Key</b>, dan <b>Store Key</b> sama dengan aplikasi kasir dan <code>order.html</code>. Anda juga bisa mengisinya di <code>DEFAULT_SUPABASE_URL</code> pada kode HTML ini sebelum upload ke GitHub.
-      </p>
-      <div class="space-y-2.5">
+      <div class="space-y-2">
         <div>
           <label class="block font-bold mb-1">Supabase Project URL *</label>
-          <input id="cfgSbUrlInput" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-mono-code outline-none" />
+          <input id="cfgSbUrl" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full app-input px-3 py-2 font-mono-code" />
         </div>
         <div>
           <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
-          <input id="cfgSbKeyInput" type="text" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-mono-code outline-none" />
+          <input id="cfgSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full app-input px-3 py-2 font-mono-code" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold mb-1">Store Key / ID Toko *</label>
-            <input id="cfgStoreKeyInput" type="text" placeholder="alhajj-store-01" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-mono-code font-bold outline-none" />
+            <label class="block font-bold mb-1">Store Key / ID Toko</label>
+            <input id="cfgStoreKey" type="text" value="alhajj-store-01" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
           </div>
           <div>
-            <label class="block font-bold mb-1">Nama Tabel Utama</label>
-            <select id="cfgTableInput" class="w-full px-3 py-2 rounded-xl bg-slate-100 border border-slate-200 font-mono-code font-bold outline-none">
-              <option value="store_catalogs">store_catalogs</option>
-              <option value="kasir_cloud_state">kasir_cloud_state</option>
-            </select>
+            <label class="block font-bold mb-1">PIN Admin Monitor</label>
+            <input id="cfgAdminPin" type="text" inputmode="numeric" placeholder="1234" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
           </div>
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" onclick="closeDashConfigModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 font-extrabold">Batal</button>
-        <button type="button" onclick="saveDashSupabaseConfig()" class="px-4 py-2 rounded-xl btn-dash-accent font-extrabold">💾 Simpan & Hubungkan</button>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="toggleConfigModal()" class="px-3.5 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Tutup</button>
+        <button type="button" onclick="saveConfigAndReload()" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">💾 Simpan & Hubungkan</button>
       </div>
     </div>
   </div>
 
-  <div class="max-w-5xl mx-auto space-y-4">
-    <!-- HEADER -->
-    <header class="dash-card p-4 sm:p-5 space-y-3">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
-        <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-          <div id="dashStoreLogoBox" class="w-12 h-12 rounded-2xl btn-dash-accent flex items-center justify-center shrink-0 overflow-hidden shadow-sm"></div>
-          <div class="min-w-0 flex-1">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/15 text-pink-600 text-[11px] font-extrabold mb-1">
-              <span>📊</span><span>DASHBOARD PANTAU TOKO & STATUS ORDER</span>
-            </div>
-            <h1 id="dashStoreName" class="text-lg sm:text-2xl font-black break-words leading-snug">Al-HAJJ_kasir.pro</h1>
-            <p class="text-xs font-semibold text-slate-600 break-words mt-0.5 leading-relaxed">
-              WA: <span id="dashStorePhone" class="font-mono-code font-bold text-slate-800">-</span> • <span id="dashStoreAddress">-</span>
-            </p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between sm:justify-end gap-2 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/60">
-          <span id="dashSyncStatus" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold whitespace-nowrap">Memuat...</span>
-          <button type="button" onclick="playOrderAlertSound()" title="Tes Bunyi Notifikasi"
-            class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold transition">
-            🔔
-          </button>
-          <button type="button" onclick="openDashConfigModal()" title="Pengaturan Koneksi Supabase"
-            class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-extrabold transition">
-            ⚙️
-          </button>
-          <button type="button" onclick="loadDashboardData(true)"
-            class="px-3.5 py-2 rounded-xl bg-pink-600 hover:bg-pink-700 active:scale-95 text-white text-xs font-extrabold transition shadow-sm whitespace-nowrap">
-            🔄 Refresh
-          </button>
-        </div>
-      </div>
-
-      <div class="pt-2.5 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-2 text-xs">
-        <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer py-1">
-          <input id="dashAutoRefreshToggle" type="checkbox" checked onchange="configureDashAutoRefresh()" class="w-4 h-4 accent-pink-600 rounded" />
-          <span>⚡ Refresh Otomatis</span>
-        </label>
-        <div class="flex items-center gap-2">
-          <span id="dashLastUpdated" class="text-[11px] font-mono-code text-slate-500">Update: -</span>
-          <select id="dashIntervalSelect" onchange="configureDashAutoRefresh()" class="px-2.5 py-1.5 rounded-xl bg-slate-100 font-extrabold cursor-pointer outline-none">
-            <option value="3000">3 dtk</option>
-            <option value="5000" selected>5 dtk</option>
-            <option value="10000">10 dtk</option>
-            <option value="30000">30 dtk</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="dashAdminAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/60 space-y-2.5 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-extrabold text-slate-700">🎨 [Mode Admin] Ganti Logo Toko & Background Dashboard</span>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <label class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
-              🖼️ Ganti Logo
-              <input id="dashLogoFileInput" type="file" accept="image/*" onchange="handleDashLogoChange(event)" class="hidden" />
-            </label>
-            <label class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
-              🌄 Foto BG
-              <input id="dashBgFileInput" type="file" accept="image/*" onchange="handleDashBgPhotoChange(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="resetDashAppearanceCustom()" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 hover:bg-rose-500/25 font-extrabold transition">
-              Reset
-            </button>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 overflow-x-auto pb-1">
-          <button type="button" onclick="applyDashBgPreset('pastel')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 font-extrabold shrink-0 hover:scale-105 transition">🌸 Pastel</button>
-          <button type="button" onclick="applyDashBgPreset('mint')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 font-extrabold shrink-0 hover:scale-105 transition">🌿 Mint Segar</button>
-          <button type="button" onclick="applyDashBgPreset('sunset')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 font-extrabold shrink-0 hover:scale-105 transition">🌅 Senja Hangat</button>
-          <button type="button" onclick="applyDashBgPreset('ocean')" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-slate-800 font-extrabold shrink-0 hover:scale-105 transition">🌊 Biru Laut</button>
-          <button type="button" onclick="applyDashBgPreset('dark')" class="px-3 py-1.5 rounded-full bg-slate-900 text-white border border-slate-700 font-extrabold shrink-0 hover:scale-105 transition">🌙 Gelap Elegan</button>
-        </div>
-      </div>
-    </header>
-
-    <!-- KARTU RINGKASAN KPI -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-      <div class="dash-card p-3.5 sm:p-4">
-        <div class="text-xs font-bold text-slate-500">💰 Total Penjualan</div>
-        <div id="dashSalesTotal" class="text-base sm:text-xl font-black text-pink-600 font-mono-code mt-1 truncate">Rp 0</div>
-        <div id="dashSalesCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Nota</div>
-        <div class="mt-2 pt-2 border-t border-slate-200/60 flex flex-wrap items-center justify-between gap-1 text-[10px] font-bold">
-          <span class="text-sky-600">🏪 Biasa: <span id="dashRegularSalesMini" class="font-mono-code">Rp 0</span></span>
-          <span class="text-purple-600">🌐 Online: <span id="dashOnlineSalesMini" class="font-mono-code">Rp 0</span></span>
-        </div>
-      </div>
-      <div class="dash-card p-3.5 sm:p-4">
-        <div class="text-xs font-bold text-slate-500">📦 Pembelian / IN</div>
-        <div id="dashPurchaseTotal" class="text-base sm:text-xl font-black text-emerald-600 font-mono-code mt-1 truncate">Rp 0</div>
-        <div id="dashPurchaseQty" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Unit Masuk</div>
-      </div>
-      <div class="dash-card p-3.5 sm:p-4">
-        <div class="text-xs font-bold text-slate-500">📒 Hutang Pelanggan</div>
-        <div id="dashReceivableTotal" class="text-base sm:text-xl font-black text-amber-600 font-mono-code mt-1 truncate">Rp 0</div>
-        <div id="dashReceivableCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Pelanggan Kasbon</div>
-      </div>
-      <div class="dash-card p-3.5 sm:p-4">
-        <div class="text-xs font-bold text-slate-500">⭐ Total Poin Pelanggan</div>
-        <div id="dashTotalPoints" class="text-base sm:text-xl font-black text-indigo-500 font-mono-code mt-1 truncate">0 pt</div>
-        <div id="dashCustomerCount" class="text-[11px] font-bold text-slate-500 mt-0.5">0 Member</div>
-      </div>
-    </section>
-
-    <!-- ANTREAN & KONFIRMASI PESANAN ONLINE REAL-TIME -->
-    <section class="dash-card p-4 space-y-3 border-2 border-pink-500/25">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+  <!-- MODAL DETAIL NOTA TRANSAKSI (ONLINE & TOKO) -->
+  <div id="receiptModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3">
+    <div class="app-card w-full max-w-md p-4 space-y-3 text-xs max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <div>
-          <div class="flex items-center gap-2">
-            <h2 class="text-sm sm:text-base font-black text-pink-600">🛵 Antrean Pesanan Online Masuk (order.html)</h2>
-            <span id="dashNewOrderAlertBadge" class="hidden px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-black animate-pulse">
-              0 Baru!
-            </span>
-          </div>
-          <p class="text-[11px] font-bold text-slate-500">Ubah status pesanan (Baru → Diterima → Diproses → Selesai) agar pelanggan dapat memantaunya secara live</p>
+          <div id="receiptModalTitle" class="text-sm font-black">🧾 Rincian Nota Transaksi</div>
+          <div id="receiptModalSub" class="text-[11px] text-[var(--text-secondary)] font-mono-code">-</div>
         </div>
-        <input id="dashOnlineOrderSearch" type="search" oninput="renderOnlineOrdersQueue()" placeholder="Cari nama pemesan, WA, barang..."
-          class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80 text-xs w-full sm:w-60 outline-none focus:ring-2 focus:ring-pink-500/40" />
+        <button type="button" onclick="closeReceiptModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
-
-      <!-- Filter Status Order -->
-      <div id="dashOrderStatusPills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
-
-      <!-- Grid Kartu Pesanan Online -->
-      <div id="dashOnlineOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    </section>
-
-    <!-- TRANSAKSI BIASA VS TRANSAKSI ONLINE -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-      <div class="dash-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-black text-sky-600">🏪 Transaksi Biasa (Toko / Kasir)</h2>
-            <p id="dashRegularTxSub" class="text-[11px] font-bold text-slate-500">0 Nota • Total Rp 0</p>
-          </div>
-          <span id="dashRegularTxTotalBadge" class="px-2.5 py-1 rounded-xl bg-sky-500/15 text-sky-700 font-mono-code text-xs font-black shrink-0">Rp 0</span>
-        </div>
-        <div id="dashRegularTxList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
-      </div>
-
-      <div class="dash-card p-4 space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-sm font-black text-purple-600">🌐 Transaksi Online</h2>
-            <p id="dashOnlineTxSub" class="text-[11px] font-bold text-slate-500">0 Nota • Total Rp 0</p>
-          </div>
-          <span id="dashOnlineTxTotalBadge" class="px-2.5 py-1 rounded-xl bg-purple-500/15 text-purple-700 font-mono-code text-xs font-black shrink-0">Rp 0</span>
-        </div>
-        <div id="dashOnlineTxList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
-      </div>
-    </section>
-
-    <!-- DAFTAR PRODUK & SISA STOK -->
-    <section class="dash-card p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-sm font-black">📦 Daftar Produk & Sisa Stok (Read-Only)</h2>
-        <input id="dashProductSearch" type="search" oninput="renderFilteredProducts()" placeholder="Cari nama produk..."
-          class="px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200/80 text-xs w-full sm:w-56 outline-none focus:ring-2 focus:ring-pink-500/40" />
-      </div>
-      <div id="dashProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs max-h-72 overflow-y-auto pr-1"></div>
-    </section>
-
-    <!-- HUTANG & POIN PELANGGAN -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-      <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black">📒 Daftar Hutang / Kasbon Pelanggan</h2>
-        <div id="dashDebtCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
-      </div>
-      <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black">⭐ Poin Loyalitas Pelanggan</h2>
-        <div id="dashPointsCustomersList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
-      </div>
-    </section>
-
-    <!-- RIWAYAT OPNAME IN & OUT -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-      <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black text-emerald-600">📥 Riwayat Opname IN (Barang Masuk)</h2>
-        <div id="dashOpnameInList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
-      </div>
-      <div class="dash-card p-4 space-y-2.5">
-        <h2 class="text-sm font-black text-rose-600">📤 Riwayat Opname OUT (Barang Keluar)</h2>
-        <div id="dashOpnameOutList" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
-      </div>
-    </section>
+      <div id="receiptModalBody" class="space-y-2.5"></div>
+    </div>
   </div>
 
-  <script type="module">
-    import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+  <!-- MAIN MONITOR -->
+  <main class="max-w-6xl mx-auto px-3.5 pt-4 space-y-4">
 
-    // Ganti dengan URL & Anon Key project Supabase milikmu agar langsung publik di GitHub
-    const DEFAULT_SUPABASE_URL = 'https://YOUR_PROJECT_REF.supabase.co';
-    const DEFAULT_SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
-    const DEFAULT_SUPABASE_TABLE = 'store_catalogs';
-    const FALLBACK_SUPABASE_TABLE = 'kasir_cloud_state';
+    <!-- LAPORAN HARIAN / MINGGUAN / BULANAN -->
+    <section class="app-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-black">📊 Laporan Ringkas Penjualan & Kas</h2>
+          <p id="reportPeriodLabel" class="text-[11px] text-[var(--text-secondary)]">Periode: Hari Ini</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-[var(--bg-elevated)] p-1 rounded-xl">
+          <button type="button" id="repBtnDaily" onclick="setReportPeriod('daily')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold btn-accent cursor-pointer">Harian</button>
+          <button type="button" id="repBtnWeekly" onclick="setReportPeriod('weekly')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-[var(--text-secondary)] cursor-pointer">Mingguan</button>
+          <button type="button" id="repBtnMonthly" onclick="setReportPeriod('monthly')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-[var(--text-secondary)] cursor-pointer">Bulanan</button>
+        </div>
+      </div>
 
-    const MAIN_LOCAL_STORAGE_KEY = 'alhajj_kasir_pro_sb_v1';
-    const DASH_APPEARANCE_KEY = 'alhajj_dashboard_appearance_v1';
-    const DASH_LOGO_CACHE_KEY = 'alhajj_dashboard_logo_cache_v1';
-    const DASH_SB_CFG_KEY = 'alhajj_dashboard_sb_cfg_v1';
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="app-elevated p-3">
+          <div class="text-[11px] font-bold text-[var(--text-secondary)]">💰 Omzet Gabungan</div>
+          <div id="repOmzetTotal" class="text-lg font-black text-emerald-600 font-mono-code mt-0.5">Rp 0</div>
+          <div id="repOmzetBreakdown" class="text-[10px] text-[var(--text-muted)] font-semibold mt-0.5">Toko: Rp 0 • Online: Rp 0</div>
+        </div>
+        <div class="app-elevated p-3">
+          <div class="text-[11px] font-bold text-[var(--text-secondary)]">🛍️ Penjualan Online</div>
+          <div id="repOnlineTotal" class="text-lg font-black text-accent font-mono-code mt-0.5">Rp 0</div>
+          <div id="repOnlineCount" class="text-[10px] text-[var(--text-muted)] font-semibold mt-0.5">0 pesanan</div>
+        </div>
+        <div class="app-elevated p-3">
+          <div class="text-[11px] font-bold text-[var(--text-secondary)]">💸 Uang Keluar</div>
+          <div id="repExpenseTotal" class="text-lg font-black text-rose-600 font-mono-code mt-0.5">Rp 0</div>
+          <div id="repExpenseCount" class="text-[10px] text-[var(--text-muted)] font-semibold mt-0.5">0 pengeluaran</div>
+        </div>
+        <div class="app-elevated p-3">
+          <div class="text-[11px] font-bold text-[var(--text-secondary)]">🧾 Total Nota</div>
+          <div id="repNotaCount" class="text-lg font-black text-sky-600 font-mono-code mt-0.5">0</div>
+          <div id="repProfitEst" class="text-[10px] text-[var(--text-muted)] font-semibold mt-0.5">Kas Bersih: Rp 0</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI RINGKASAN ANTRIAN -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div class="app-card p-3.5">
+        <div class="text-[11px] font-bold text-[var(--text-secondary)]">🆕 Pesanan Baru</div>
+        <div id="kpiBaru" class="text-2xl font-black text-rose-600 font-mono-code mt-1">0</div>
+      </div>
+      <div class="app-card p-3.5">
+        <div class="text-[11px] font-bold text-[var(--text-secondary)]">⏳ Sedang Diproses</div>
+        <div id="kpiProses" class="text-2xl font-black text-amber-600 font-mono-code mt-1">0</div>
+      </div>
+      <div class="app-card p-3.5">
+        <div class="text-[11px] font-bold text-[var(--text-secondary)]">✅ Selesai</div>
+        <div id="kpiSelesai" class="text-2xl font-black text-emerald-600 font-mono-code mt-1">0</div>
+      </div>
+      <div class="app-card p-3.5">
+        <div class="text-[11px] font-bold text-[var(--text-secondary)]">⚠️ Stok Menipis</div>
+        <div id="kpiProduk" class="text-2xl font-black text-sky-600 font-mono-code mt-1">0</div>
+      </div>
+    </section>
+
+    <!-- NAVIGASI TAB MONITOR -->
+    <section class="app-card p-2">
+      <div id="monitorTabBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+        <button type="button" data-tab="online" onclick="switchMonitorTab('online')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 btn-accent cursor-pointer">🛍️ Penjualan Online</button>
+        <button type="button" data-tab="nota" onclick="switchMonitorTab('nota')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">🧾 Nota (Online & Toko)</button>
+        <button type="button" data-tab="produk" onclick="switchMonitorTab('produk')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">🔥 Produk Laku & Menipis</button>
+        <button type="button" data-tab="opname" onclick="switchMonitorTab('opname')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">📦 Opname In/Out</button>
+        <button type="button" data-tab="hutang" onclick="switchMonitorTab('hutang')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">🚚 Utang Supplier</button>
+        <button type="button" data-tab="keluar" onclick="switchMonitorTab('keluar')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">💸 Uang Keluar</button>
+        <button type="button" data-tab="pelanggan" onclick="switchMonitorTab('pelanggan')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">⭐ Pelanggan & Poin</button>
+      </div>
+    </section>
+
+    <!-- PANEL 1: PENJUALAN ONLINE & ANTRIAN -->
+    <section id="panelOnline" class="app-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-black">🛍️ Penjualan Online & Status Antrian</h2>
+        <span id="lastUpdateText" class="text-[11px] font-mono-code text-[var(--text-muted)]">Update: -</span>
+      </div>
+
+      <div id="statusFilterPills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
+      <div id="ordersMonitorGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Memuat data monitor dari Supabase...</div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: NOTA TRANSAKSI (ONLINE & TOKO) -->
+    <section id="panelNota" class="hidden app-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-black">🧾 Nota Transaksi (Pembelian Online & Toko)</h2>
+          <p class="text-[11px] text-[var(--text-secondary)]">Klik salah satu nota untuk melihat rincian item & pembayaran</p>
+        </div>
+        <div class="flex items-center gap-1.5 text-xs">
+          <button type="button" id="notaFilterAll" onclick="setNotaChannel('all')" class="px-2.5 py-1 rounded-full font-extrabold btn-accent cursor-pointer">Semua</button>
+          <button type="button" id="notaFilterToko" onclick="setNotaChannel('toko')" class="px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer">Kasir Toko</button>
+          <button type="button" id="notaFilterOnline" onclick="setNotaChannel('online')" class="px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer">Online</button>
+        </div>
+      </div>
+      <div id="notaListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- PANEL 3: PRODUK LAKU & MENIPIS -->
+    <section id="panelProduk" class="hidden app-card p-4 space-y-4">
+      <div class="space-y-2">
+        <h2 class="text-base font-black">🔥 Produk Paling Laku</h2>
+        <div id="topProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+      </div>
+      <div class="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
+        <h3 class="text-sm font-black text-rose-600">⚠️ Status Stok Produk Menipis / Habis</h3>
+        <div id="lowStockGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 4: OPNAME IN / OUT -->
+    <section id="panelOpname" class="hidden app-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-black">📦 Riwayat Stok Opname (IN / OUT)</h2>
+        <span id="opnameCountBadge" class="text-[11px] font-mono-code font-bold text-[var(--text-muted)]">0 catatan</span>
+      </div>
+      <div id="opnameListGrid" class="space-y-2"></div>
+    </section>
+
+    <!-- PANEL 5: UTANG SUPPLIER -->
+    <section id="panelHutang" class="hidden app-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-black">🚚 Daftar Utang Supplier</h2>
+        <span id="totalSupplierDebtText" class="text-sm font-black text-rose-600 font-mono-code">Rp 0</span>
+      </div>
+      <div id="supplierDebtGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- PANEL 6: UANG KELUAR -->
+    <section id="panelKeluar" class="hidden app-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-black">💸 Catatan Uang Keluar & Pengeluaran</h2>
+        <span id="totalExpensesBadge" class="text-sm font-black text-rose-600 font-mono-code">Rp 0</span>
+      </div>
+      <div id="expensesListGrid" class="space-y-2"></div>
+    </section>
+
+    <!-- PANEL 7: STATUS PELANGGAN & POIN -->
+    <section id="panelPelanggan" class="hidden app-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-black">⭐ Status Pelanggan & Poin Loyalitas</h2>
+        <span id="totalCustomersBadge" class="text-xs font-extrabold text-accent">0 pelanggan</span>
+      </div>
+      <div id="customersListGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
+    </section>
+
+  </main>
+
+  <script>
+    const LOCAL_CFG_KEY = 'alhajj_order_public_cfg_v1';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
-    const ORDER_STATUS_LIST = ['Baru', 'Diterima', 'Diproses', 'Selesai', 'Ditolak'];
+    const DEFAULT_ADMIN_PIN = '1234';
+    const STATUS_LIST = ['Semua', 'Baru', 'Diterima', 'Diproses', 'Selesai', 'Ditolak'];
 
-    const dashUrlParams = new URLSearchParams(window.location.search);
-    let savedSbCfg = {};
-    try { savedSbCfg = JSON.parse(localStorage.getItem(DASH_SB_CFG_KEY) || '{}'); } catch (_) {}
-
-    let activeStoreKey = (
-      dashUrlParams.get('store_key') ||
-      dashUrlParams.get('store') ||
-      savedSbCfg.storeKey ||
-      DEFAULT_STORE_KEY
-    ).trim();
-    const isDashAdminMode = dashUrlParams.get('admin') === '1' || dashUrlParams.get('kasir') === '1';
-
-    let supabaseUrl = (dashUrlParams.get('sb_url') || savedSbCfg.url || DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, '');
-    let supabaseAnonKey = (dashUrlParams.get('sb_key') || savedSbCfg.anonKey || DEFAULT_SUPABASE_ANON_KEY).trim();
-    let activeSupabaseTable = (dashUrlParams.get('table') || savedSbCfg.table || DEFAULT_SUPABASE_TABLE).trim();
-    let supabase = createClient(supabaseUrl, supabaseAnonKey);
-
-    const DEFAULT_STORE_LOGO_SVG = `
-      <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none">
-        <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-        <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-      </svg>
-    `;
-
-    const DASH_BG_PRESETS = {
-      pastel: "radial-gradient(circle at 10% 5%, rgba(251, 207, 232, 0.45), transparent 40%), radial-gradient(circle at 90% 10%, rgba(186, 230, 253, 0.48), transparent 42%), #f6f5fc",
-      mint: "radial-gradient(circle at 15% 10%, rgba(110, 231, 183, 0.42), transparent 45%), radial-gradient(circle at 85% 20%, rgba(165, 243, 252, 0.45), transparent 45%), #ecfdf5",
-      sunset: "radial-gradient(circle at 15% 10%, rgba(253, 186, 116, 0.45), transparent 45%), radial-gradient(circle at 85% 15%, rgba(249, 168, 212, 0.42), transparent 45%), #fff7ed",
-      ocean: "radial-gradient(circle at 15% 10%, rgba(125, 211, 252, 0.48), transparent 45%), radial-gradient(circle at 85% 20%, rgba(165, 180, 252, 0.42), transparent 45%), #eff6ff",
-      dark: "radial-gradient(circle at 20% 10%, rgba(225, 29, 116, 0.22), transparent 45%), radial-gradient(circle at 80% 15%, rgba(124, 58, 237, 0.22), transparent 45%), #11131d"
+    let sbConfig = { url: '', anonKey: '', storeKey: DEFAULT_STORE_KEY, adminPin: DEFAULT_ADMIN_PIN };
+    let storeData = {
+      products: [],
+      onlineOrders: [],
+      transactions: [],
+      stockOpnames: [],
+      suppliers: [],
+      supplierDebts: [],
+      expenses: [],
+      customers: [],
+      settings: {}
     };
-
-    let cachedProducts = [];
-    let cachedOnlineOrders = [];
-    let cachedPayload = null;
-    let selectedOrderStatusFilter = 'Semua';
-    let knownOnlineOrderIds = new Set();
-    let isInitialOrderLoad = true;
-    let dashTimer = null;
-    let realtimeChannel = null;
-    let toastTimeout = null;
-    let dashAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
-    let customLogoDataUrl = '';
-    let logoProtectUntil = 0;
-    let isSyncingDashAppearance = false;
-    let isUpdatingOrderStatus = false;
-
-    function isSupabaseConfigured() {
-      return Boolean(
-        supabaseUrl &&
-        supabaseAnonKey &&
-        !supabaseUrl.includes('YOUR_PROJECT_REF') &&
-        !supabaseAnonKey.includes('YOUR_SUPABASE_ANON_KEY')
-      );
-    }
-
-    function showToast(msg, icon = '✅') {
-      const el = document.getElementById('dashToast');
-      if (!el) return;
-      document.getElementById('dashToastMsg').textContent = msg;
-      document.getElementById('dashToastIcon').textContent = icon;
-      el.classList.remove('hidden');
-      el.classList.add('flex');
-      clearTimeout(toastTimeout);
-      toastTimeout = setTimeout(() => {
-        el.classList.add('hidden');
-        el.classList.remove('flex');
-      }, 2800);
-    }
-
-    function playOrderAlertSound() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        const ctx = new AudioCtx();
-        const tones = [784, 1046.5, 1318.5, 1568];
-        tones.forEach((freq, i) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.12);
-          gain.gain.setValueAtTime(0.24, ctx.currentTime + i * 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.12 + 0.18);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(ctx.currentTime + i * 0.12);
-          osc.stop(ctx.currentTime + i * 0.12 + 0.2);
-        });
-      } catch (_) {}
-    }
+    let activeFilter = 'Semua';
+    let activeTab = 'online';
+    let reportPeriod = 'daily';
+    let notaChannel = 'all';
+    let supabaseClient = null;
 
     function formatRp(num) {
       return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
@@ -406,970 +353,625 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function normalizeWaPhone(rawPhone) {
-      let digits = String(rawPhone || '').replace(/\D/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
-      else if (digits.startsWith('8')) digits = '62' + digits;
-      return digits;
+    function getActiveAdminPin() {
+      return String(storeData.settings?.adminPin || sbConfig.adminPin || DEFAULT_ADMIN_PIN).trim();
     }
 
-    function unwrapKasirPayload(rawObj) {
-      if (!rawObj || typeof rawObj !== 'object') return null;
+    function openAdminGate(ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      const modal = document.getElementById('adminPinModal');
+      const input = document.getElementById('adminPinInput');
+      if (!modal) return;
+      if (input) input.value = '';
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+      setTimeout(() => { if (input) input.focus(); }, 60);
+    }
 
-      let current = rawObj;
-      for (let depth = 0; depth < 3; depth++) {
-        if (typeof current === 'string') {
-          try {
-            current = JSON.parse(current);
-          } catch (_) {
-            break;
-          }
-        }
-        if (!current || typeof current !== 'object') break;
+    function closeAdminPinModal() {
+      const modal = document.getElementById('adminPinModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
 
-        const hasDirectData =
-          Array.isArray(current.products) ||
-          Array.isArray(current.transactions) ||
-          Array.isArray(current.opnameLogs) ||
-          Array.isArray(current.customers) ||
-          Array.isArray(current.onlineOrders) ||
-          Boolean(current.settings && typeof current.settings === 'object') ||
-          Boolean(current.storeIdentity && typeof current.storeIdentity === 'object');
+    function verifyAdminPin(e) {
+      if (e) e.preventDefault();
+      const entered = (document.getElementById('adminPinInput')?.value || '').trim();
+      if (entered !== getActiveAdminPin()) {
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('adminPinInput').placeholder = 'PIN salah! Coba lagi';
+        return;
+      }
+      closeAdminPinModal();
+      document.getElementById('cfgSbUrl').value = sbConfig.url || '';
+      document.getElementById('cfgSbKey').value = sbConfig.anonKey || '';
+      document.getElementById('cfgStoreKey').value = sbConfig.storeKey || DEFAULT_STORE_KEY;
+      document.getElementById('cfgAdminPin').value = getActiveAdminPin();
+      const cfgModal = document.getElementById('configModal');
+      cfgModal.classList.remove('hidden');
+      cfgModal.style.display = 'flex';
+    }
 
-        if (hasDirectData) return current;
+    function initConfig() {
+      const params = new URLSearchParams(window.location.search);
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || '{}'); } catch (_) {}
 
-        if (current.payload && typeof current.payload === 'object') {
-          current = current.payload;
-        } else if (current.data && typeof current.data === 'object') {
-          current = current.data;
-        } else if (current.result && typeof current.result === 'object') {
-          current = current.result;
-        } else {
-          break;
-        }
+      sbConfig.url = (params.get('sb_url') || saved.url || '').trim().replace(/\/+$/, '');
+      sbConfig.anonKey = (params.get('sb_key') || saved.anonKey || '').trim();
+      sbConfig.storeKey = (params.get('store') || saved.storeKey || DEFAULT_STORE_KEY).trim();
+      sbConfig.adminPin = (params.get('admin_pin') || saved.adminPin || DEFAULT_ADMIN_PIN).trim();
+
+      if (params.get('store_name')) storeData.settings.storeName = params.get('store_name').trim();
+      if (params.get('store_addr')) storeData.settings.storeAddress = params.get('store_addr').trim();
+      if (params.get('logo') && /^data:image\//i.test(params.get('logo').trim())) {
+        storeData.settings.appLogoDataUrl = params.get('logo').trim();
       }
 
-      return current && typeof current === 'object' ? current : null;
+      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      applyBranding();
     }
 
-    function pickNonEmptyString(...candidates) {
-      for (const val of candidates) {
-        if (typeof val === 'string') {
-          const trimmed = val.trim();
-          if (trimmed && trimmed !== '-' && trimmed.toLowerCase() !== 'undefined' && trimmed.toLowerCase() !== 'null') {
-            return trimmed;
-          }
-        }
-      }
-      return '';
-    }
-
-    function readLocalKasirData() {
-      const keysToCheck = [
-        MAIN_LOCAL_STORAGE_KEY,
-        `${MAIN_LOCAL_STORAGE_KEY}_${activeStoreKey}`,
-        `alhajj_kasir_pro_${activeStoreKey}`,
-        'alhajj_kasir_pro_v1',
-        'kasir_pro_payload_v1'
-      ];
-
-      try {
-        for (let i = 0; i < localStorage.length; i++) {
-          const k = localStorage.key(i);
-          if (!k || keysToCheck.includes(k)) continue;
-          if (/kasir|alhajj|store|pos|payload/i.test(k) && !/appearance|logo_cache|sb_cfg/i.test(k)) {
-            keysToCheck.push(k);
-          }
-        }
-      } catch (_) {}
-
-      for (const key of keysToCheck) {
-        try {
-          const raw = localStorage.getItem(key);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          const unwrapped = unwrapKasirPayload(parsed);
-          if (unwrapped && (
-            Array.isArray(unwrapped.products) ||
-            Array.isArray(unwrapped.transactions) ||
-            Array.isArray(unwrapped.customers) ||
-            Array.isArray(unwrapped.onlineOrders) ||
-            unwrapped.settings ||
-            unwrapped.storeIdentity
-          )) {
-            return unwrapped;
-          }
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    function loadDashAppearancePrefs() {
-      try {
-        const raw = localStorage.getItem(DASH_APPEARANCE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          dashAppearance = {
-            bgPreset: parsed.bgPreset || 'pastel',
-            bgPhotoDataUrl: parsed.bgPhotoDataUrl || ''
-          };
-        }
-      } catch (_) {}
-      try {
-        customLogoDataUrl = localStorage.getItem(DASH_LOGO_CACHE_KEY) || '';
-      } catch (_) {}
-    }
-
-    function persistDashLogoCache(val) {
-      try {
-        if (val) localStorage.setItem(DASH_LOGO_CACHE_KEY, val);
-        else localStorage.removeItem(DASH_LOGO_CACHE_KEY);
-      } catch (_) {}
-    }
-
-    function applyDashBackgroundStyle() {
-      const isDark = !dashAppearance.bgPhotoDataUrl && dashAppearance.bgPreset === 'dark';
-      document.body.classList.toggle('theme-dark', isDark);
-
-      if (dashAppearance.bgPhotoDataUrl) {
-        document.body.style.backgroundImage = `url("${dashAppearance.bgPhotoDataUrl}")`;
-        document.body.style.backgroundSize = 'cover';
-        document.body.style.backgroundPosition = 'center';
-        document.body.style.backgroundAttachment = 'fixed';
-      } else {
-        document.body.style.backgroundImage = DASH_BG_PRESETS[dashAppearance.bgPreset] || DASH_BG_PRESETS.pastel;
-        document.body.style.backgroundSize = '';
-        document.body.style.backgroundPosition = '';
-        document.body.style.backgroundAttachment = '';
+    function applyBranding() {
+      const s = storeData.settings || {};
+      const name = s.storeName || 'Al-HAJJ_kasir.pro';
+      document.title = `Live Monitor — ${name}`;
+      document.getElementById('dashStoreTitle').textContent = `${name} — Live Monitor`;
+      if (s.storeAddress) document.getElementById('dashStoreSub').textContent = s.storeAddress;
+      if (s.appLogoDataUrl) {
+        document.getElementById('dashLogoWrap').innerHTML = `<img src="${s.appLogoDataUrl}" alt="Logo" class="w-full h-full object-cover" />`;
       }
     }
 
-    function applyDashAdminAccess() {
-      const panel = document.getElementById('dashAdminAppearanceControls');
-      if (!panel) return;
-      panel.classList.toggle('hidden', !isDashAdminMode);
-    }
-
-    function applyDashLogoElement(logoUrl) {
-      const logoBox = document.getElementById('dashStoreLogoBox');
-      if (!logoBox) return;
-      const activeUrl = customLogoDataUrl || logoUrl || '';
-      if (activeUrl) {
-        logoBox.innerHTML = '';
-        const img = document.createElement('img');
-        img.src = activeUrl;
-        img.alt = 'Logo Toko';
-        img.className = 'w-full h-full object-cover';
-        img.onerror = () => { logoBox.innerHTML = DEFAULT_STORE_LOGO_SVG; };
-        logoBox.appendChild(img);
-      } else {
-        logoBox.innerHTML = DEFAULT_STORE_LOGO_SVG;
+    function toggleConfigModal() {
+      const modal = document.getElementById('configModal');
+      const willOpen = modal.classList.contains('hidden');
+      if (willOpen) {
+        openAdminGate();
+        return;
       }
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
     }
 
-    async function upsertPayloadToSupabase(nextPayload) {
-      const rowData = {
-        store_key: activeStoreKey,
-        payload: nextPayload,
-        updated_at: new Date().toISOString()
-      };
+    function saveConfigAndReload() {
+      sbConfig.url = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
+      sbConfig.anonKey = document.getElementById('cfgSbKey').value.trim();
+      sbConfig.storeKey = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
+      sbConfig.adminPin = document.getElementById('cfgAdminPin').value.trim() || DEFAULT_ADMIN_PIN;
+      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      supabaseClient = null;
+      const modal = document.getElementById('configModal');
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+      fetchDashboardData(true);
+    }
 
-      const { error } = await supabase
-        .from(activeSupabaseTable)
-        .upsert(rowData, { onConflict: 'store_key' });
-
-      if (error) {
-        // Fallback jika tabel utama tidak ditemukan dan memakai kasir_cloud_state
-        const altTable = activeSupabaseTable === DEFAULT_SUPABASE_TABLE ? FALLBACK_SUPABASE_TABLE : DEFAULT_SUPABASE_TABLE;
-        const { error: altErr } = await supabase
-          .from(altTable)
-          .upsert(rowData, { onConflict: 'store_key' });
-        if (altErr) throw error;
-        activeSupabaseTable = altTable;
+    function getClient() {
+      if (!sbConfig.url || !sbConfig.anonKey || typeof window.supabase === 'undefined') return null;
+      if (!supabaseClient) {
+        supabaseClient = window.supabase.createClient(sbConfig.url, sbConfig.anonKey, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        });
       }
-
-      try {
-        localStorage.setItem(MAIN_LOCAL_STORAGE_KEY, JSON.stringify(nextPayload));
-      } catch (_) {}
+      return supabaseClient;
     }
 
-    async function syncDashAppearanceToSupabase() {
-      if (!isDashAdminMode || !isSupabaseConfigured()) return;
-      isSyncingDashAppearance = true;
-      try {
-        const basePayload = cachedPayload && typeof cachedPayload === 'object' ? { ...cachedPayload } : {};
-        const safeBgPhoto = (dashAppearance.bgPhotoDataUrl && dashAppearance.bgPhotoDataUrl.length < 180000)
-          ? dashAppearance.bgPhotoDataUrl
-          : '';
-        const finalLogo = customLogoDataUrl || (basePayload.settings?.appLogoDataUrl || '');
-
-        basePayload.settings = {
-          ...(basePayload.settings || {}),
-          appLogoDataUrl: finalLogo,
-          dashboardAppearance: {
-            bgPreset: dashAppearance.bgPreset || 'pastel',
-            bgPhotoDataUrl: safeBgPhoto
-          }
-        };
-
-        await upsertPayloadToSupabase(basePayload);
-        cachedPayload = basePayload;
-        showToast('Tampilan dashboard disinkronkan ke Supabase', '☁️');
-      } catch (_) {
-        showToast('Tersimpan lokal (gagal sinkron Supabase)', '⚠️');
-      } finally {
-        isSyncingDashAppearance = false;
+    function isWithinPeriod(dateInput, period) {
+      if (!dateInput) return true;
+      const d = new Date(dateInput);
+      if (Number.isNaN(d.getTime())) return true;
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (period === 'daily') {
+        return d >= startToday;
       }
-    }
-
-    function saveDashAppearancePrefs() {
-      try {
-        localStorage.setItem(DASH_APPEARANCE_KEY, JSON.stringify(dashAppearance));
-      } catch (_) {}
-      syncDashAppearanceToSupabase();
-    }
-
-    function applyDashBgPreset(presetKey) {
-      if (!isDashAdminMode) return;
-      dashAppearance.bgPhotoDataUrl = '';
-      dashAppearance.bgPreset = DASH_BG_PRESETS[presetKey] ? presetKey : 'pastel';
-      applyDashBackgroundStyle();
-      saveDashAppearancePrefs();
-    }
-
-    function handleDashBgPhotoChange(e) {
-      if (!isDashAdminMode) return;
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxSide = 640;
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          dashAppearance.bgPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.65);
-          applyDashBackgroundStyle();
-          saveDashAppearancePrefs();
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function handleDashLogoChange(e) {
-      if (!isDashAdminMode) return;
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = async () => {
-        const img = new Image();
-        img.onload = async () => {
-          const canvas = document.createElement('canvas');
-          const maxSide = 160;
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          canvas.width = Math.round(img.width * scale);
-          canvas.height = Math.round(img.height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          customLogoDataUrl = canvas.toDataURL('image/webp', 0.8);
-          logoProtectUntil = Date.now() + 8000;
-          persistDashLogoCache(customLogoDataUrl);
-          applyDashLogoElement(customLogoDataUrl);
-          await syncDashAppearanceToSupabase();
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function resetDashAppearanceCustom() {
-      if (!isDashAdminMode) return;
-      customLogoDataUrl = '';
-      logoProtectUntil = Date.now() + 8000;
-      persistDashLogoCache('');
-      dashAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
-      saveDashAppearancePrefs();
-      applyDashBackgroundStyle();
-      applyDashLogoElement('');
-      showToast('Tampilan dikembalikan ke default', '🔄');
-    }
-
-    function subscribeSupabaseRealtime() {
-      if (!isSupabaseConfigured()) return;
-      if (realtimeChannel) {
-        supabase.removeChannel(realtimeChannel);
-        realtimeChannel = null;
+      if (period === 'weekly') {
+        const dayOfWeek = (startToday.getDay() + 6) % 7; // Senin = 0
+        const startWeek = new Date(startToday);
+        startWeek.setDate(startToday.getDate() - dayOfWeek);
+        return d >= startWeek;
       }
-
-      realtimeChannel = supabase
-        .channel(`dash-catalog-${activeStoreKey}-${activeSupabaseTable}`)
-        .on(
-          'postgres_changes',
-          {
-            event: '*',
-            schema: 'public',
-            table: activeSupabaseTable,
-            filter: `store_key=eq.${activeStoreKey}`,
-          },
-          (eventPayload) => {
-            if (isSyncingDashAppearance || isUpdatingOrderStatus) return;
-            const nextPayload = unwrapKasirPayload(eventPayload.new?.payload);
-            if (nextPayload) {
-              renderDashboardPayload(nextPayload, '☁️ Supabase Realtime');
-              try {
-                localStorage.setItem(MAIN_LOCAL_STORAGE_KEY, JSON.stringify(nextPayload));
-              } catch (_) {}
-            }
-          }
-        )
-        .subscribe();
+      if (period === 'monthly') {
+        const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        return d >= startMonth;
+      }
+      return true;
     }
 
-    function configureDashAutoRefresh() {
-      const enabled = document.getElementById('dashAutoRefreshToggle')?.checked !== false;
-      const intervalMs = Number(document.getElementById('dashIntervalSelect')?.value) || 5000;
-      if (dashTimer) clearInterval(dashTimer);
-      if (enabled) {
-        dashTimer = setInterval(() => {
-          if (!document.hidden) loadDashboardData(false);
-        }, intervalMs);
-      }
+    function setReportPeriod(period) {
+      reportPeriod = period;
+      const map = { daily: 'repBtnDaily', weekly: 'repBtnWeekly', monthly: 'repBtnMonthly' };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.className = k === period
+          ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold btn-accent cursor-pointer'
+          : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-[var(--text-secondary)] cursor-pointer';
+      });
+      renderReports();
     }
 
-    // =========================================================================
-    // MANAJEMEN STATUS PESANAN ONLINE (BARU -> DITERIMA -> DIPROSES -> SELESAI)
-    // =========================================================================
-    function getOrderStatusBadgeClass(status) {
-      switch (status) {
-        case 'Baru': return 'bg-sky-500/15 text-sky-700 border border-sky-500/30';
-        case 'Diterima': return 'bg-indigo-500/15 text-indigo-700 border border-indigo-500/30';
-        case 'Diproses': return 'bg-amber-500/15 text-amber-700 border border-amber-500/30';
-        case 'Selesai': return 'bg-emerald-500/15 text-emerald-700 border border-emerald-500/30';
-        case 'Ditolak': return 'bg-rose-500/15 text-rose-700 border border-rose-500/30';
-        default: return 'bg-slate-500/15 text-slate-700';
-      }
+    function renderReports() {
+      const labelMap = { daily: 'Hari Ini', weekly: 'Minggu Ini (Senin–Sekarang)', monthly: 'Bulan Ini' };
+      document.getElementById('reportPeriodLabel').textContent = `Periode: ${labelMap[reportPeriod] || 'Hari Ini'}`;
+
+      const txList = (Array.isArray(storeData.transactions) ? storeData.transactions : [])
+        .filter(t => isWithinPeriod(t.createdAt || t.date || t.timestamp, reportPeriod));
+
+      const onlineOrders = (Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [])
+        .filter(o => o.status !== 'Ditolak' && isWithinPeriod(o.createdAt || o.date, reportPeriod));
+
+      const expenses = (Array.isArray(storeData.expenses) ? storeData.expenses : [])
+        .filter(e => isWithinPeriod(e.createdAt || e.date, reportPeriod));
+
+      const tokoSales = txList.reduce((acc, t) => acc + Number(t.total || t.grandTotal || t.amount || 0), 0);
+      const onlineSales = onlineOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+      const omzetTotal = tokoSales + onlineSales;
+      const expenseTotal = expenses.reduce((acc, e) => acc + Number(e.amount || e.total || 0), 0);
+      const notaCount = txList.length + onlineOrders.length;
+      const netCash = omzetTotal - expenseTotal;
+
+      document.getElementById('repOmzetTotal').textContent = formatRp(omzetTotal);
+      document.getElementById('repOmzetBreakdown').textContent = `Toko: ${formatRp(tokoSales)} • Online: ${formatRp(onlineSales)}`;
+      document.getElementById('repOnlineTotal').textContent = formatRp(onlineSales);
+      document.getElementById('repOnlineCount').textContent = `${onlineOrders.length} pesanan`;
+      document.getElementById('repExpenseTotal').textContent = formatRp(expenseTotal);
+      document.getElementById('repExpenseCount').textContent = `${expenses.length} pengeluaran`;
+      document.getElementById('repNotaCount').textContent = String(notaCount);
+      document.getElementById('repProfitEst').textContent = `Selisih Kas: ${formatRp(netCash)}`;
     }
 
-    function renderOnlineOrdersQueue() {
-      const orders = Array.isArray(cachedOnlineOrders) ? cachedOnlineOrders : [];
-      const newCount = orders.filter(o => o.status === 'Baru').length;
-      const alertBadge = document.getElementById('dashNewOrderAlertBadge');
-      if (alertBadge) {
-        alertBadge.textContent = `${newCount} Baru!`;
-        alertBadge.classList.toggle('hidden', newCount === 0);
-      }
-
-      const pillsEl = document.getElementById('dashOrderStatusPills');
-      if (pillsEl) {
-        const statuses = ['Semua', ...ORDER_STATUS_LIST];
-        pillsEl.innerHTML = statuses.map(st => {
-          const count = st === 'Semua' ? orders.length : orders.filter(o => o.status === st).length;
-          const isActive = st === selectedOrderStatusFilter;
-          return `
-            <button type="button" onclick="setOrderStatusFilter('${st}')"
-              class="px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0 transition ${isActive ? 'btn-dash-accent shadow-xs' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}">
-              ${st} (${count})
-            </button>
-          `;
-        }).join('');
-      }
-
-      const q = (document.getElementById('dashOnlineOrderSearch')?.value || '').trim().toLowerCase();
-      const filtered = orders.filter(o => {
-        const matchStatus = selectedOrderStatusFilter === 'Semua' || o.status === selectedOrderStatusFilter;
-        const itemsStr = (o.items || []).map(i => i.name || i.productName || '').join(' ').toLowerCase();
-        const matchQ = !q ||
-          (o.customerName || '').toLowerCase().includes(q) ||
-          (o.customerPhone || o.phone || '').toLowerCase().includes(q) ||
-          itemsStr.includes(q);
-        return matchStatus && matchQ;
+    function switchMonitorTab(tabKey) {
+      activeTab = tabKey;
+      document.querySelectorAll('#monitorTabBar button').forEach(btn => {
+        const isActive = btn.dataset.tab === tabKey;
+        btn.className = isActive
+          ? 'px-3.5 py-2 rounded-xl font-extrabold shrink-0 btn-accent cursor-pointer'
+          : 'px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer';
       });
 
-      const gridEl = document.getElementById('dashOnlineOrdersGrid');
-      if (!gridEl) return;
+      const panels = {
+        online: 'panelOnline',
+        nota: 'panelNota',
+        produk: 'panelProduk',
+        opname: 'panelOpname',
+        hutang: 'panelHutang',
+        keluar: 'panelKeluar',
+        pelanggan: 'panelPelanggan'
+      };
+      Object.entries(panels).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', k !== tabKey);
+      });
 
-      if (filtered.length === 0) {
-        gridEl.innerHTML = `<div class="col-span-full p-4 rounded-xl bg-slate-100 text-center text-xs text-slate-500">Belum ada pesanan online pada kategori "${escapeHtml(selectedOrderStatusFilter)}".</div>`;
+      renderAllSubPanels();
+    }
+
+    function buildCombinedNotes() {
+      const tokoNotes = (Array.isArray(storeData.transactions) ? storeData.transactions : []).map((t, idx) => ({
+        id: t.id || t.invoiceNo || `TOKO-${idx + 1}`,
+        channel: 'toko',
+        channelLabel: 'Kasir Toko',
+        customerName: t.customerName || t.buyerName || 'Pelanggan Toko',
+        paymentMethod: t.paymentMethod || t.method || 'Tunai',
+        total: Number(t.total || t.grandTotal || t.amount || 0),
+        createdAt: t.createdAt || t.date || t.timestamp || '',
+        items: Array.isArray(t.items) ? t.items : (Array.isArray(t.cart) ? t.cart : []),
+        note: t.note || ''
+      }));
+
+      const onlineNotes = (Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : []).map((o, idx) => ({
+        id: o.id || o.orderCode || `ONL-${idx + 1}`,
+        channel: 'online',
+        channelLabel: `Online (${o.status || 'Baru'})`,
+        customerName: o.customerName || 'Pelanggan Online',
+        paymentMethod: o.paymentMethod || 'COD / QRIS',
+        total: Number(o.total || 0),
+        createdAt: o.createdAt || '',
+        items: Array.isArray(o.items) ? o.items : [],
+        note: o.address || o.note || ''
+      }));
+
+      return [...onlineNotes, ...tokoNotes].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+    }
+
+    function setNotaChannel(ch) {
+      notaChannel = ch;
+      ['all', 'toko', 'online'].forEach(k => {
+        const btn = document.getElementById('notaFilter' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (btn) {
+          btn.className = k === ch
+            ? 'px-2.5 py-1 rounded-full font-extrabold btn-accent cursor-pointer'
+            : 'px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer';
+        }
+      });
+      renderNotas();
+    }
+
+    function openReceiptModal(encodedNota) {
+      try {
+        const nota = JSON.parse(decodeURIComponent(encodedNota));
+        document.getElementById('receiptModalTitle').textContent = `🧾 Nota ${nota.channelLabel} — ${nota.customerName}`;
+        document.getElementById('receiptModalSub').textContent = `No. Nota: ${nota.id} • ${nota.createdAt ? new Date(nota.createdAt).toLocaleString('id-ID') : '-'}`;
+
+        const itemsHtml = (nota.items || []).length
+          ? nota.items.map(it => {
+              const name = it.name || it.productName || 'Item';
+              const qty = Number(it.qty || it.quantity || 1);
+              const price = Number(it.price || it.sellPrice || 0);
+              return `
+                <div class="flex items-center justify-between py-1.5 border-b border-[var(--border-subtle)] last:border-b-0">
+                  <div>
+                    <div class="font-bold">${escapeHtml(name)}</div>
+                    <div class="text-[11px] text-[var(--text-muted)] font-mono-code">${qty} x ${formatRp(price)}</div>
+                  </div>
+                  <div class="font-black font-mono-code">${formatRp(qty * price)}</div>
+                </div>`;
+            }).join('')
+          : `<div class="text-[var(--text-muted)] text-center py-2">Rincian item tidak tercatat pada nota ini.</div>`;
+
+        document.getElementById('receiptModalBody').innerHTML = `
+          <div class="app-elevated p-3 space-y-1">
+            <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Pembayaran</span><span class="font-extrabold">${escapeHtml(nota.paymentMethod)}</span></div>
+            ${nota.note ? `<div class="flex justify-between gap-2"><span class="text-[var(--text-secondary)] shrink-0">Catatan/Alamat</span><span class="font-bold text-right">${escapeHtml(nota.note)}</span></div>` : ''}
+          </div>
+          <div class="app-elevated p-3">${itemsHtml}</div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-extrabold text-sm">Total Nota</span>
+            <span class="font-black text-base text-accent font-mono-code">${formatRp(nota.total)}</span>
+          </div>
+        `;
+        const m = document.getElementById('receiptModal');
+        m.classList.remove('hidden');
+        m.style.display = 'flex';
+      } catch (_) {}
+    }
+
+    function closeReceiptModal() {
+      const m = document.getElementById('receiptModal');
+      m.classList.add('hidden');
+      m.style.display = 'none';
+    }
+
+    function renderNotas() {
+      const allNotes = buildCombinedNotes().filter(n => notaChannel === 'all' || n.channel === notaChannel);
+      const grid = document.getElementById('notaListGrid');
+      if (!allNotes.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada nota transaksi untuk ditampilkan.</div>`;
         return;
       }
 
-      gridEl.innerHTML = filtered.map(o => {
-        const phoneStr = o.customerPhone || o.phone || '-';
-        const timeStr = o.createdAt
-          ? new Date(o.createdAt).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-          : '';
-        const itemsHtml = (o.items || []).map(it => `
-          <div class="flex justify-between text-[11px] py-0.5 border-b border-dashed border-slate-200/80 last:border-0">
-            <span class="font-bold truncate pr-2">${Number(it.qty) || 1}x ${escapeHtml(it.name || it.productName || 'Item')}</span>
-            <span class="font-mono-code font-bold shrink-0">${formatRp((Number(it.qty) || 1) * (Number(it.unitPrice) || Number(it.price) || 0))}</span>
-          </div>
-        `).join('');
-
+      grid.innerHTML = allNotes.slice(0, 60).map(n => {
+        const encoded = encodeURIComponent(JSON.stringify(n));
+        const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+        const badgeCls = n.channel === 'online' ? 'bg-purple-600 text-white' : 'bg-sky-600 text-white';
         return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col justify-between gap-2.5">
-            <div class="space-y-2">
+          <button type="button" onclick="openReceiptModal('${encoded}')" class="w-full text-left app-elevated p-3.5 space-y-1.5 hover:border-[var(--accent)] transition cursor-pointer">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-xs sm:text-sm truncate">${escapeHtml(n.customerName)}</div>
+                <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${escapeHtml(String(n.id))} • ${timeStr}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${badgeCls}">${escapeHtml(n.channelLabel)}</span>
+            </div>
+            <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
+              <span class="text-[11px] font-bold text-[var(--text-muted)]">${(n.items || []).length} item • ${escapeHtml(n.paymentMethod)}</span>
+              <span class="text-sm font-black text-accent font-mono-code">${formatRp(n.total)}</span>
+            </div>
+          </button>`;
+      }).join('');
+    }
+
+    function renderProdukLakuDanMenipis() {
+      const products = Array.isArray(storeData.products) ? storeData.products : [];
+      const soldCounter = {};
+
+      const addItemCount = (items) => {
+        (items || []).forEach(it => {
+          const key = String(it.productId || it.id || it.name || '').trim();
+          const qty = Number(it.qty || it.quantity || 1);
+          if (key) soldCounter[key] = (soldCounter[key] || 0) + qty;
+        });
+      };
+
+      (storeData.transactions || []).forEach(t => addItemCount(t.items || t.cart || []));
+      (storeData.onlineOrders || []).filter(o => o.status !== 'Ditolak').forEach(o => addItemCount(o.items || []));
+
+      const ranked = [...products]
+        .map(p => {
+          const soldQty = soldCounter[String(p.id || '')] || soldCounter[String(p.name || '')] || Number(p.soldCount || p.sold || 0);
+          return { ...p, soldQty };
+        })
+        .sort((a, b) => b.soldQty - a.soldQty);
+
+      const topGrid = document.getElementById('topProductsGrid');
+      topGrid.innerHTML = ranked.length
+        ? ranked.slice(0, 9).map((p, idx) => `
+            <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-black truncate">#${idx + 1} ${escapeHtml(p.name)}</div>
+                <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">Harga: ${formatRp(p.price || p.sellPrice || 0)} • Stok: ${Number(p.stock || 0)}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-black font-mono-code shrink-0">${p.soldQty} terjual</span>
+            </div>`).join('')
+        : `<div class="col-span-full text-center py-6 text-xs text-[var(--text-muted)] app-elevated">Belum ada data produk.</div>`;
+
+      const lowStock = products.filter(p => {
+        const stock = Number(p.stock ?? p.qty ?? 0);
+        const minStock = Number(p.minStock ?? p.reorderPoint ?? 5);
+        return stock <= minStock;
+      });
+
+      const lowGrid = document.getElementById('lowStockGrid');
+      lowGrid.innerHTML = lowStock.length
+        ? lowStock.map(p => {
+            const stock = Number(p.stock ?? p.qty ?? 0);
+            const isOut = stock <= 0;
+            return `
+              <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs border ${isOut ? 'border-rose-500/50' : 'border-amber-500/40'}">
+                <div class="min-w-0">
+                  <div class="font-black truncate">${escapeHtml(p.name)}</div>
+                  <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(p.category || 'Umum')}</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-black font-mono-code shrink-0 ${isOut ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-950'}">
+                  ${isOut ? 'HABIS (0)' : `Sisa ${stock}`}
+                </span>
+              </div>`;
+          }).join('')
+        : `<div class="col-span-full text-center py-6 text-xs text-emerald-700 font-bold app-elevated">Semua stok produk masih aman.</div>`;
+    }
+
+    function renderOpname() {
+      const list = Array.isArray(storeData.stockOpnames) ? storeData.stockOpnames : [];
+      document.getElementById('opnameCountBadge').textContent = `${list.length} catatan`;
+      const grid = document.getElementById('opnameListGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada catatan opname IN / OUT.</div>`;
+        return;
+      }
+
+      grid.innerHTML = [...list].reverse().slice(0, 50).map(op => {
+        const rawType = String(op.type || op.direction || op.mode || '').toUpperCase();
+        const isIn = rawType.includes('IN') || rawType.includes('MASUK') || Number(op.diff || op.change || 0) > 0;
+        const qtyVal = Math.abs(Number(op.qty ?? op.diff ?? op.change ?? 0));
+        const timeStr = op.createdAt || op.date ? new Date(op.createdAt || op.date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+        return `
+          <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-black truncate">${escapeHtml(op.productName || op.name || op.itemName || 'Produk')}</div>
+              <div class="text-[11px] text-[var(--text-secondary)] truncate">${escapeHtml(op.note || op.reason || '-')} • <span class="font-mono-code">${timeStr}</span></div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-black font-mono-code shrink-0 ${isIn ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+              ${isIn ? 'IN +' : 'OUT -'}${qtyVal}
+            </span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderSupplierDebts() {
+      const debts = Array.isArray(storeData.supplierDebts) ? storeData.supplierDebts : [];
+      const suppliers = Array.isArray(storeData.suppliers) ? storeData.suppliers : [];
+
+      const rows = debts.length
+        ? debts.map(d => ({
+            name: d.supplierName || d.name || 'Supplier',
+            phone: d.phone || d.contact || '',
+            amount: Number(d.remaining ?? d.amount ?? d.debt ?? 0),
+            status: d.status || (Number(d.remaining ?? d.amount ?? 0) > 0 ? 'Belum Lunas' : 'Lunas'),
+            note: d.note || d.invoiceNo || ''
+          }))
+        : suppliers
+            .filter(s => Number(s.debt || s.balance || 0) > 0)
+            .map(s => ({
+              name: s.name || 'Supplier',
+              phone: s.phone || '',
+              amount: Number(s.debt || s.balance || 0),
+              status: 'Belum Lunas',
+              note: s.address || ''
+            }));
+
+      const totalDebt = rows.reduce((sum, r) => sum + (r.status === 'Lunas' ? 0 : r.amount), 0);
+      document.getElementById('totalSupplierDebtText').textContent = formatRp(totalDebt);
+
+      const grid = document.getElementById('supplierDebtGrid');
+      if (!rows.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-emerald-700 font-bold app-elevated">Tidak ada utang supplier aktif.</div>`;
+        return;
+      }
+
+      grid.innerHTML = rows.map(r => `
+        <div class="app-elevated p-3.5 space-y-1.5 text-xs">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="font-black text-sm">${escapeHtml(r.name)}</div>
+              <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(r.phone || r.note || '-')}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${r.status === 'Lunas' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${escapeHtml(r.status)}</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
+            <span class="text-[11px] font-bold text-[var(--text-muted)]">Sisa Tagihan</span>
+            <span class="text-sm font-black text-rose-600 font-mono-code">${formatRp(r.amount)}</span>
+          </div>
+        </div>`).join('');
+    }
+
+    function renderExpenses() {
+      const list = Array.isArray(storeData.expenses) ? storeData.expenses : [];
+      const total = list.reduce((sum, e) => sum + Number(e.amount || e.total || 0), 0);
+      document.getElementById('totalExpensesBadge').textContent = formatRp(total);
+
+      const grid = document.getElementById('expensesListGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada catatan uang keluar.</div>`;
+        return;
+      }
+
+      grid.innerHTML = [...list].reverse().slice(0, 50).map(e => {
+        const timeStr = e.createdAt || e.date ? new Date(e.createdAt || e.date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+        return `
+          <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-black truncate">${escapeHtml(e.title || e.category || e.note || 'Pengeluaran Toko')}</div>
+              <div class="text-[11px] text-[var(--text-secondary)] truncate">${escapeHtml(e.note || e.category || '-')} • <span class="font-mono-code">${timeStr}</span></div>
+            </div>
+            <span class="text-sm font-black text-rose-600 font-mono-code shrink-0">-${formatRp(e.amount || e.total || 0)}</span>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCustomers() {
+      const list = Array.isArray(storeData.customers) ? storeData.customers : [];
+      document.getElementById('totalCustomersBadge').textContent = `${list.length} pelanggan`;
+      const grid = document.getElementById('customersListGrid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada data pelanggan & poin.</div>`;
+        return;
+      }
+
+      grid.innerHTML = [...list]
+        .sort((a, b) => Number(b.points || b.poin || 0) - Number(a.points || a.poin || 0))
+        .map(c => {
+          const pts = Number(c.points ?? c.poin ?? 0);
+          const tier = c.tier || c.status || (pts >= 500 ? 'VIP Gold' : pts >= 100 ? 'Member Silver' : 'Reguler');
+          return `
+            <div class="app-elevated p-3.5 space-y-1.5 text-xs">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
-                  <div class="text-xs sm:text-sm font-black truncate">👤 ${escapeHtml(o.customerName || 'Pelanggan')}</div>
-                  <div class="text-[11px] font-mono-code text-slate-500">📱 ${escapeHtml(phoneStr)} • ${escapeHtml(timeStr)}</div>
+                  <div class="font-black text-sm truncate">${escapeHtml(c.name || 'Pelanggan')}</div>
+                  <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${escapeHtml(c.phone || '-')}</div>
                 </div>
-                <span class="px-2 py-0.5 rounded-full text-[11px] font-black shrink-0 ${getOrderStatusBadgeClass(o.status)}">
-                  ${escapeHtml(o.status || 'Baru')}
-                </span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-accent-soft text-accent shrink-0">${escapeHtml(tier)}</span>
               </div>
-
-              <div class="text-[11px] font-bold text-slate-600 bg-white/80 px-2.5 py-1.5 rounded-lg border border-slate-200/60">
-                📍 ${escapeHtml(o.address || 'Ambil di Toko')}
+              <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
+                <span class="text-[11px] font-bold text-[var(--text-muted)]">Total Poin</span>
+                <span class="text-sm font-black text-emerald-600 font-mono-code">⭐ ${pts.toLocaleString('id-ID')} pts</span>
               </div>
-
-              <div class="bg-white p-2 rounded-xl border border-slate-200/60 space-y-0.5 max-h-32 overflow-y-auto">
-                ${itemsHtml || '<div class="text-[11px] text-slate-400">Tidak ada rincian item</div>'}
-              </div>
-            </div>
-
-            <div class="space-y-2 pt-1.5 border-t border-slate-200/60">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold text-slate-500">Total Pesanan</span>
-                <span class="text-sm font-black text-pink-600 font-mono-code">${formatRp(o.total || 0)}</span>
-              </div>
-
-              <!-- Tombol Konfirmasi Status -->
-              <div class="grid grid-cols-5 gap-1">
-                ${ORDER_STATUS_LIST.map(st => `
-                  <button type="button" onclick="updateOnlineOrderStatus('${escapeHtml(o.id)}', '${st}')"
-                    class="py-1.5 px-1 rounded-lg text-[10px] font-black text-center transition ${o.status === st ? 'btn-dash-accent shadow-xs' : 'bg-white border border-slate-200 hover:border-pink-400'}">
-                    ${st}
-                  </button>
-                `).join('')}
-              </div>
-
-              <button type="button" onclick="sendOrderStatusWhatsApp('${escapeHtml(o.id)}')"
-                class="w-full py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold flex items-center justify-center gap-1.5 transition">
-                <span>📲</span><span>Kirim Status ke WA Pelanggan</span>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
+            </div>`;
+        }).join('');
     }
 
-    function setOrderStatusFilter(st) {
-      selectedOrderStatusFilter = st;
-      renderOnlineOrdersQueue();
+    function renderAllSubPanels() {
+      renderReports();
+      renderNotas();
+      renderProdukLakuDanMenipis();
+      renderOpname();
+      renderSupplierDebts();
+      renderExpenses();
+      renderCustomers();
     }
 
-    async function updateOnlineOrderStatus(orderId, nextStatus) {
-      if (isUpdatingOrderStatus) return;
-      isUpdatingOrderStatus = true;
+    async function fetchDashboardData() {
+      const client = getClient();
+      const badge = document.getElementById('dashSyncBadge');
+
+      if (!client) {
+        badge.textContent = 'Belum Terhubung';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700';
+        document.getElementById('ordersMonitorGrid').innerHTML = `
+          <div class="col-span-full text-center py-6 px-3 text-xs app-elevated">
+            Klik ikon 🔒 di kanan atas untuk memasukkan PIN Admin & koneksi Supabase toko Anda.
+          </div>`;
+        return;
+      }
 
       try {
-        let basePayload = cachedPayload ? JSON.parse(JSON.stringify(cachedPayload)) : (readLocalKasirData() || {});
-
-        // Tarik snapshot terbaru dari Supabase sebelum update agar tidak menimpa data kasir
-        if (isSupabaseConfigured()) {
-          const latestData = await fetchPayloadFromSupabase();
-          if (latestData) basePayload = latestData;
-        }
-
-        const orders = Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : [];
-        const products = Array.isArray(basePayload.products) ? basePayload.products : [];
-        const transactions = Array.isArray(basePayload.transactions) ? basePayload.transactions : [];
-
-        const target = orders.find(o => o.id === orderId);
-        if (!target) {
-          showToast('Pesanan tidak ditemukan', '⚠️');
-          return;
-        }
-
-        const wasCompleted = target.status === 'Selesai';
-        target.status = nextStatus;
-        target.updatedAt = new Date().toISOString();
-
-        // Saat diubah ke SELESAI pertama kali: potong stok produk & catat ke daftar Transaksi Online
-        if (nextStatus === 'Selesai' && !wasCompleted) {
-          let totalModal = 0;
-          (target.items || []).forEach(it => {
-            const prod = products.find(p => p.id === it.productId);
-            const qtyNum = Number(it.qty) || 1;
-            if (prod) {
-              prod.stock = Math.max(0, (Number(prod.stock) || 0) - qtyNum);
-              totalModal += (Number(prod.buyPrice) || 0) * qtyNum;
-            }
-          });
-
-          transactions.push({
-            id: 'tx-onl-' + Date.now(),
-            invoiceNo: 'ONL-' + String(Date.now()).slice(-6),
-            createdAt: new Date().toISOString(),
-            channel: 'Online',
-            isOnline: true,
-            customerName: target.customerName || 'Pelanggan Online',
-            customerPhone: target.customerPhone || target.phone || '',
-            paymentMethod: 'Online',
-            items: target.items || [],
-            subtotal: Number(target.total) || 0,
-            discount: 0,
-            total: Number(target.total) || 0,
-            totalModal
-          });
-        }
-
-        basePayload.onlineOrders = orders;
-        basePayload.products = products;
-        basePayload.transactions = transactions;
-
-        if (isSupabaseConfigured()) {
-          await upsertPayloadToSupabase(basePayload);
-        } else {
-          localStorage.setItem(MAIN_LOCAL_STORAGE_KEY, JSON.stringify(basePayload));
-        }
-
-        renderDashboardPayload(basePayload, isSupabaseConfigured() ? '☁️ Supabase Sync' : '💾 Lokal');
-        showToast(`Status pesanan diubah ke: ${nextStatus}`, '✅');
-      } catch (err) {
-        showToast('Gagal mengubah status: ' + (err.message || 'Coba lagi'), '⚠️');
-      } finally {
-        isUpdatingOrderStatus = false;
-      }
-    }
-
-    function sendOrderStatusWhatsApp(orderId) {
-      const order = (cachedOnlineOrders || []).find(o => o.id === orderId);
-      if (!order) return;
-      const waDigits = normalizeWaPhone(order.customerPhone || order.phone);
-      if (!waDigits) {
-        showToast('Nomor WhatsApp pelanggan kosong', '⚠️');
-        return;
-      }
-      const storeName = document.getElementById('dashStoreName')?.textContent || 'Toko Kami';
-      const itemsText = (order.items || []).map(i => `• ${i.qty || 1}x ${i.name || i.productName}`).join('\n');
-      const msg = `Halo Kak *${order.customerName}*,\nUpdate pesanan Anda di *${storeName}*:\n\nStatus saat ini: *${(order.status || 'Baru').toUpperCase()}*\nTotal: *${formatRp(order.total || 0)}*\n\nRincian:\n${itemsText}\n\nTerima kasih!`;
-      window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(msg)}`, '_blank');
-    }
-
-    function renderFilteredProducts() {
-      const q = (document.getElementById('dashProductSearch')?.value || '').trim().toLowerCase();
-      const filtered = cachedProducts.filter(p => !q || String(p.name || '').toLowerCase().includes(q));
-      const el = document.getElementById('dashProductsGrid');
-      if (filtered.length === 0) {
-        el.innerHTML = `<div class="col-span-full p-3 rounded-xl bg-slate-100 text-center text-slate-500">Tidak ada data produk.</div>`;
-        return;
-      }
-      el.innerHTML = filtered.map(p => {
-        const stock = Number(p.stock) || 0;
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
-              <div class="text-[11px] font-mono-code text-slate-500">${formatRp(p.price)}</div>
-            </div>
-            <span class="px-2 py-0.5 rounded-lg font-mono-code text-[11px] font-black shrink-0 ${stock <= 10 ? 'bg-rose-600 text-white' : 'bg-emerald-500/15 text-emerald-700'}">
-              Stok ${stock} ${escapeHtml(p.unit || 'pcs')}
-            </span>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderDashboardPayload(data, sourceLabel) {
-      const normalized = unwrapKasirPayload(data) || {};
-      cachedPayload = normalized;
-
-      const settings = normalized.settings || {};
-      const identity = normalized.storeIdentity || {};
-      const storeMeta = normalized.store || normalized.config || {};
-
-      const resolvedName = pickNonEmptyString(
-        settings.storeName,
-        settings.appName,
-        settings.name,
-        identity.storeName,
-        identity.appName,
-        identity.name,
-        storeMeta.storeName,
-        storeMeta.name,
-        normalized.storeName,
-        normalized.appName
-      ) || 'Al-HAJJ_kasir.pro';
-
-      const resolvedPhone = pickNonEmptyString(
-        settings.storePhone,
-        settings.phone,
-        settings.whatsapp,
-        identity.storePhone,
-        identity.phone,
-        identity.whatsapp,
-        storeMeta.storePhone,
-        storeMeta.phone,
-        normalized.storePhone
-      ) || '-';
-
-      const resolvedAddress = pickNonEmptyString(
-        settings.storeAddress,
-        settings.address,
-        identity.storeAddress,
-        identity.address,
-        storeMeta.storeAddress,
-        storeMeta.address,
-        normalized.storeAddress
-      ) || '-';
-
-      const resolvedLogo = pickNonEmptyString(
-        settings.appLogoDataUrl,
-        settings.logoUrl,
-        settings.logo,
-        identity.appLogoDataUrl,
-        identity.logoUrl,
-        identity.logo,
-        normalized.appLogoDataUrl
-      );
-
-      document.getElementById('dashStoreName').textContent = resolvedName;
-      document.getElementById('dashStorePhone').textContent = resolvedPhone;
-      document.getElementById('dashStoreAddress').textContent = resolvedAddress;
-
-      if (Date.now() >= logoProtectUntil && resolvedLogo) {
-        customLogoDataUrl = resolvedLogo;
-        persistDashLogoCache(customLogoDataUrl);
-      }
-      applyDashLogoElement(resolvedLogo || '');
-
-      const dashAppConfig = settings.dashboardAppearance || normalized.dashboardAppearance;
-      if (dashAppConfig && !dashAppearance.bgPhotoDataUrl) {
-        dashAppearance.bgPreset = dashAppConfig.bgPreset || dashAppearance.bgPreset;
-        if (dashAppConfig.bgPhotoDataUrl) {
-          dashAppearance.bgPhotoDataUrl = dashAppConfig.bgPhotoDataUrl;
-        }
-        applyDashBackgroundStyle();
-      }
-
-      const transactions = Array.isArray(normalized.transactions) ? normalized.transactions : [];
-      const opnameLogs = Array.isArray(normalized.opnameLogs) ? normalized.opnameLogs : [];
-      const customers = Array.isArray(normalized.customers) ? normalized.customers : [];
-      cachedProducts = Array.isArray(normalized.products) ? normalized.products : [];
-      cachedOnlineOrders = Array.isArray(normalized.onlineOrders) ? normalized.onlineOrders : [];
-
-      // Deteksi pesanan online baru masuk untuk bunyi bel notifikasi
-      let hasNewIncomingOrder = false;
-      cachedOnlineOrders.forEach(o => {
-        if (o && o.id && !knownOnlineOrderIds.has(o.id)) {
-          if (!isInitialOrderLoad && o.status === 'Baru') {
-            hasNewIncomingOrder = true;
-          }
-          knownOnlineOrderIds.add(o.id);
-        }
-      });
-      isInitialOrderLoad = false;
-
-      if (hasNewIncomingOrder) {
-        playOrderAlertSound();
-        showToast('Ada pesanan online BARU masuk!', '🔔');
-      }
-
-      renderOnlineOrdersQueue();
-
-      const isOnlineTx = (t) => {
-        const channelText = [
-          t.channel,
-          t.orderType,
-          t.source,
-          t.type,
-          t.paymentMethod,
-          t.platform,
-          t.note
-        ].map(v => String(v || '').toLowerCase()).join(' ');
-        return Boolean(t.isOnline) || /\b(online|shopee|tokopedia|lazada|tiktok|grab|gojek|gofood|grabfood|wa|whatsapp|web|delivery|kurir|ekspedisi|transfer)\b/.test(channelText);
-      };
-
-      const onlineTransactions = transactions.filter(isOnlineTx);
-      const regularTransactions = transactions.filter(t => !isOnlineTx(t));
-
-      const totalSales = transactions.reduce((s, t) => s + Number(t.total || 0), 0);
-      const regularSalesTotal = regularTransactions.reduce((s, t) => s + Number(t.total || 0), 0);
-      const onlineSalesTotal = onlineTransactions.reduce((s, t) => s + Number(t.total || 0), 0);
-
-      const opnameIn = opnameLogs.filter(l => l.type === 'IN');
-      const opnameOut = opnameLogs.filter(l => l.type === 'OUT');
-      const totalPurchCost = opnameIn.reduce((s, l) => s + Number(l.totalCost || 0), 0);
-      const totalPurchQty = opnameIn.reduce((s, l) => s + Number(l.qty || 0), 0);
-
-      const debtCustomers = customers.filter(c => (Number(c.debt) || 0) > 0);
-      const totalDebt = debtCustomers.reduce((s, c) => s + Number(c.debt || 0), 0);
-      const totalPoints = customers.reduce((s, c) => s + Number(c.points || 0), 0);
-
-      document.getElementById('dashSalesTotal').textContent = formatRp(totalSales);
-      document.getElementById('dashSalesCount').textContent = `${transactions.length} Nota`;
-      document.getElementById('dashRegularSalesMini').textContent = formatRp(regularSalesTotal);
-      document.getElementById('dashOnlineSalesMini').textContent = formatRp(onlineSalesTotal);
-
-      document.getElementById('dashRegularTxSub').textContent = `${regularTransactions.length} Nota • Penjualan langsung di toko`;
-      document.getElementById('dashRegularTxTotalBadge').textContent = formatRp(regularSalesTotal);
-      document.getElementById('dashOnlineTxSub').textContent = `${onlineTransactions.length} Nota • Order via Online / Kurir`;
-      document.getElementById('dashOnlineTxTotalBadge').textContent = formatRp(onlineSalesTotal);
-
-      document.getElementById('dashPurchaseTotal').textContent = formatRp(totalPurchCost);
-      document.getElementById('dashPurchaseQty').textContent = `${totalPurchQty} Unit Masuk`;
-      document.getElementById('dashReceivableTotal').textContent = formatRp(totalDebt);
-      document.getElementById('dashReceivableCount').textContent = `${debtCustomers.length} Pelanggan Kasbon`;
-      document.getElementById('dashTotalPoints').textContent = `${totalPoints} pt`;
-      document.getElementById('dashCustomerCount').textContent = `${customers.length} Member`;
-
-      const renderTxCard = (t, badgeClass, defaultLabel) => {
-        const itemsList = Array.isArray(t.items) ? t.items : [];
-        const itemsSummary = itemsList.length > 0
-          ? itemsList.map(i => `${i.qty || 1}x ${i.name || i.productName || 'Item'}`).join(', ')
-          : (t.note || 'Transaksi kasir');
-        const label = t.platform || t.channel || t.orderType || t.paymentMethod || defaultLabel;
-        const timeStr = t.createdAt || t.date
-          ? new Date(t.createdAt || t.date).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-          : '';
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="font-extrabold truncate">${escapeHtml(t.customerName || t.invoiceNo || t.id || 'Pelanggan Umum')}</span>
-                <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${badgeClass}">${escapeHtml(label)}</span>
-              </div>
-              <div class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(itemsSummary)}</div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="font-mono-code font-black text-xs">${formatRp(t.total || 0)}</div>
-              <div class="text-[10px] font-mono-code text-slate-500">${escapeHtml(timeStr)}</div>
-            </div>
-          </div>
-        `;
-      };
-
-      const regTxEl = document.getElementById('dashRegularTxList');
-      regTxEl.innerHTML = regularTransactions.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada transaksi biasa (toko).</div>`
-        : [...regularTransactions].reverse().slice(0, 20).map(t => renderTxCard(t, 'bg-sky-500/15 text-sky-700', 'Toko')).join('');
-
-      const onlTxEl = document.getElementById('dashOnlineTxList');
-      onlTxEl.innerHTML = onlineTransactions.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada transaksi online.</div>`
-        : [...onlineTransactions].reverse().slice(0, 20).map(t => renderTxCard(t, 'bg-purple-500/15 text-purple-700', 'Online')).join('');
-
-      renderFilteredProducts();
-
-      const debtEl = document.getElementById('dashDebtCustomersList');
-      debtEl.innerHTML = debtCustomers.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Tidak ada hutang pelanggan.</div>`
-        : debtCustomers.map(c => `
-            <div class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex justify-between items-center">
-              <div>
-                <div class="font-extrabold">${escapeHtml(c.name)}</div>
-                <div class="text-[11px] font-mono-code text-slate-500">${escapeHtml(c.phone || '-')}</div>
-              </div>
-              <span class="font-black text-amber-600 font-mono-code">${formatRp(c.debt)}</span>
-            </div>
-          `).join('');
-
-      const pointsEl = document.getElementById('dashPointsCustomersList');
-      pointsEl.innerHTML = customers.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data pelanggan.</div>`
-        : [...customers].sort((a, b) => (Number(b.points) || 0) - (Number(a.points) || 0)).slice(0, 15).map(c => `
-            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center">
-              <div>
-                <div class="font-extrabold">${escapeHtml(c.name)}</div>
-                <div class="text-[11px] font-mono-code text-slate-500">${escapeHtml(c.phone || '-')}</div>
-              </div>
-              <span class="font-black text-indigo-500 font-mono-code">${Number(c.points) || 0} pt</span>
-            </div>
-          `).join('');
-
-      const renderOpnameCard = (log, colorClass) => {
-        const timeStr = log.createdAt || log.date
-          ? new Date(log.createdAt || log.date).toLocaleString('id-ID', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })
-          : '';
-        return `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 flex justify-between items-center">
-            <div>
-              <div class="font-extrabold">${escapeHtml(log.productName || log.product_id || 'Barang')}</div>
-              <div class="text-[11px] text-slate-500">${escapeHtml(log.note || 'Opname')}</div>
-            </div>
-            <div class="text-right font-mono-code">
-              <div class="font-black ${colorClass}">${log.type === 'IN' ? '+' : '-'}${Number(log.qty) || 0} ${escapeHtml(log.unit || 'pcs')}</div>
-              <div class="text-[10px] text-slate-400">${escapeHtml(timeStr)}</div>
-            </div>
-          </div>
-        `;
-      };
-
-      const opInEl = document.getElementById('dashOpnameInList');
-      opInEl.innerHTML = opnameIn.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data barang masuk.</div>`
-        : [...opnameIn].reverse().slice(0, 15).map(l => renderOpnameCard(l, 'text-emerald-600')).join('');
-
-      const opOutEl = document.getElementById('dashOpnameOutList');
-      opOutEl.innerHTML = opnameOut.length === 0
-        ? `<div class="p-3 rounded-xl bg-slate-100 text-center text-slate-500">Belum ada data barang keluar.</div>`
-        : [...opnameOut].reverse().slice(0, 15).map(l => renderOpnameCard(l, 'text-rose-600')).join('');
-
-      const syncStatusEl = document.getElementById('dashSyncStatus');
-      syncStatusEl.textContent = sourceLabel;
-      syncStatusEl.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold ' +
-        (sourceLabel.includes('Supabase') ? 'bg-emerald-500/15 text-emerald-700' : 'bg-amber-500/15 text-amber-700');
-
-      document.getElementById('dashLastUpdated').textContent = 'Update: ' + new Date().toLocaleTimeString('id-ID');
-    }
-
-    async function fetchPayloadFromSupabase() {
-      const tablesToTry = [
-        activeSupabaseTable,
-        activeSupabaseTable === DEFAULT_SUPABASE_TABLE ? FALLBACK_SUPABASE_TABLE : DEFAULT_SUPABASE_TABLE
-      ];
-
-      for (const tbl of tablesToTry) {
-        const { data, error } = await supabase
-          .from(tbl)
-          .select('payload')
-          .eq('store_key', activeStoreKey)
+        const { data, error } = await client
+          .from('kasir_cloud_state')
+          .select('payload, updated_at')
+          .eq('store_key', sbConfig.storeKey)
           .maybeSingle();
 
-        if (!error && data && data.payload) {
-          activeSupabaseTable = tbl;
-          return unwrapKasirPayload(data.payload);
-        }
-      }
-      return null;
-    }
+        if (error) throw error;
 
-    async function loadDashboardData(showManualToast = false) {
-      const localSnapshot = readLocalKasirData();
-      let fetchedFromSupabase = false;
-
-      if (isSupabaseConfigured()) {
-        try {
-          const sbPayload = await fetchPayloadFromSupabase();
-          if (sbPayload && (
-            Array.isArray(sbPayload.products) ||
-            Array.isArray(sbPayload.transactions) ||
-            Array.isArray(sbPayload.opnameLogs) ||
-            Array.isArray(sbPayload.customers) ||
-            Array.isArray(sbPayload.onlineOrders) ||
-            sbPayload.storeIdentity ||
-            sbPayload.settings
-          )) {
-            renderDashboardPayload(sbPayload, '☁️ Supabase Sync');
-            try {
-              localStorage.setItem(MAIN_LOCAL_STORAGE_KEY, JSON.stringify(sbPayload));
-            } catch (_) {}
-            fetchedFromSupabase = true;
-            if (showManualToast) showToast('Data diperbarui dari Supabase!', '☁️');
-          }
-        } catch (err) {
-          if (showManualToast) showToast('Gagal ambil data Supabase: ' + err.message, '⚠️');
+        if (data && data.payload) {
+          storeData = {
+            ...storeData,
+            ...data.payload,
+            settings: { ...storeData.settings, ...(data.payload.settings || {}) }
+          };
+          applyBranding();
+          renderDashboard();
+          renderAllSubPanels();
+          badge.textContent = 'Live • Terhubung';
+          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700';
+          document.getElementById('lastUpdateText').textContent = `Update: ${new Date().toLocaleTimeString('id-ID')}`;
         }
-      }
-
-      if (!fetchedFromSupabase) {
-        try {
-          if (localSnapshot) {
-            renderDashboardPayload(localSnapshot, '💾 Lokal');
-            if (showManualToast) showToast('Data dimuat dari penyimpanan lokal', '💾');
-          } else {
-            document.getElementById('dashSyncStatus').textContent = '⚠️ Belum Ada Data';
-            if (showManualToast) showToast('Isi kredensial Supabase atau cek data lokal', '⚠️');
-          }
-        } catch (e) {
-          document.getElementById('dashSyncStatus').textContent = '❌ Gagal';
-        }
+      } catch (err) {
+        badge.textContent = 'Gagal Sync';
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700';
       }
     }
 
-    // =========================================================================
-    // MODAL KONFIGURASI SUPABASE
-    // =========================================================================
-    function openDashConfigModal() {
-      document.getElementById('cfgSbUrlInput').value = supabaseUrl;
-      document.getElementById('cfgSbKeyInput').value = supabaseAnonKey;
-      document.getElementById('cfgStoreKeyInput').value = activeStoreKey;
-      document.getElementById('cfgTableInput').value = activeSupabaseTable;
-      document.getElementById('dashConfigModal').classList.remove('hidden');
+    function setFilter(status) {
+      activeFilter = status;
+      renderDashboard();
     }
 
-    function closeDashConfigModal() {
-      document.getElementById('dashConfigModal').classList.add('hidden');
+    function getStatusBadgeStyle(status) {
+      if (status === 'Baru') return 'bg-rose-600 text-white';
+      if (status === 'Diterima') return 'bg-sky-600 text-white';
+      if (status === 'Diproses') return 'bg-amber-500 text-slate-950';
+      if (status === 'Selesai') return 'bg-emerald-600 text-white';
+      return 'bg-slate-500 text-white';
     }
 
-    function saveDashSupabaseConfig() {
-      const nextUrl = document.getElementById('cfgSbUrlInput').value.trim().replace(/\/+$/, '');
-      const nextKey = document.getElementById('cfgSbKeyInput').value.trim();
-      const nextStore = document.getElementById('cfgStoreKeyInput').value.trim() || DEFAULT_STORE_KEY;
-      const nextTable = document.getElementById('cfgTableInput').value || DEFAULT_SUPABASE_TABLE;
+    function renderDashboard() {
+      const orders = Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [];
+      const products = Array.isArray(storeData.products) ? storeData.products : [];
+      const lowCount = products.filter(p => Number(p.stock ?? p.qty ?? 0) <= Number(p.minStock ?? 5)).length;
 
-      supabaseUrl = nextUrl;
-      supabaseAnonKey = nextKey;
-      activeStoreKey = nextStore;
-      activeSupabaseTable = nextTable;
+      document.getElementById('kpiBaru').textContent = orders.filter(o => o.status === 'Baru').length;
+      document.getElementById('kpiProses').textContent = orders.filter(o => o.status === 'Diterima' || o.status === 'Diproses').length;
+      document.getElementById('kpiSelesai').textContent = orders.filter(o => o.status === 'Selesai').length;
+      document.getElementById('kpiProduk').textContent = lowCount;
 
-      try {
-        localStorage.setItem(DASH_SB_CFG_KEY, JSON.stringify({
-          url: supabaseUrl,
-          anonKey: supabaseAnonKey,
-          storeKey: activeStoreKey,
-          table: activeSupabaseTable
-        }));
-      } catch (_) {}
+      document.getElementById('statusFilterPills').innerHTML = STATUS_LIST.map(st => `
+        <button type="button" onclick="setFilter('${st}')"
+          class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 cursor-pointer ${st === activeFilter ? 'btn-accent' : 'app-elevated text-[var(--text-secondary)]'}">
+          ${st}
+        </button>
+      `).join('');
 
-      supabase = createClient(supabaseUrl, supabaseAnonKey);
-      closeDashConfigModal();
-      subscribeSupabaseRealtime();
-      loadDashboardData(true);
+      const filtered = orders.filter(o => activeFilter === 'Semua' || o.status === activeFilter);
+      const grid = document.getElementById('ordersMonitorGrid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Tidak ada pesanan pada kategori "${escapeHtml(activeFilter)}".</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(o => {
+        const itemsSummary = (o.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
+        const timeStr = o.createdAt ? new Date(o.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+        return `
+          <div class="app-elevated p-3.5 space-y-2 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-black text-sm truncate">🛍️ ${escapeHtml(o.customerName)}</div>
+                <div class="text-[11px] text-[var(--text-secondary)] truncate">${escapeHtml(o.address || 'Ambil di Toko')} • <span class="font-mono-code">${timeStr}</span></div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-black shrink-0 ${getStatusBadgeStyle(o.status)}">${escapeHtml(o.status)}</span>
+            </div>
+            <div class="bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)] font-semibold">
+              ${escapeHtml(itemsSummary)}
+            </div>
+            <div class="flex items-center justify-between pt-0.5">
+              <span class="text-[11px] font-bold text-[var(--text-muted)]">${escapeHtml(o.paymentMethod || 'COD / QRIS')}</span>
+              <span class="text-sm font-black text-accent font-mono-code">${formatRp(o.total)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
-    Object.assign(window, {
-      loadDashboardData,
-      configureDashAutoRefresh,
-      handleDashLogoChange,
-      handleDashBgPhotoChange,
-      resetDashAppearanceCustom,
-      applyDashBgPreset,
-      renderFilteredProducts,
-      renderOnlineOrdersQueue,
-      setOrderStatusFilter,
-      updateOnlineOrderStatus,
-      sendOrderStatusWhatsApp,
-      playOrderAlertSound,
-      openDashConfigModal,
-      closeDashConfigModal,
-      saveDashSupabaseConfig
+    window.addEventListener('DOMContentLoaded', () => {
+      initConfig();
+      renderAllSubPanels();
+      fetchDashboardData();
+      setInterval(fetchDashboardData, 10000);
     });
-
-    window.addEventListener('storage', (event) => {
-      if (!event || !event.key) return;
-      if (
-        event.key === MAIN_LOCAL_STORAGE_KEY ||
-        event.key.includes('kasir') ||
-        event.key.includes('alhajj') ||
-        event.key.includes('store')
-      ) {
-        loadDashboardData(false);
-      }
-    });
-
-    try {
-      if ('BroadcastChannel' in window) {
-        const syncChannel = new BroadcastChannel('alhajj_kasir_sync_channel');
-        syncChannel.onmessage = () => {
-          loadDashboardData(false);
-        };
-      }
-    } catch (_) {}
-
-    loadDashAppearancePrefs();
-    applyDashBackgroundStyle();
-    applyDashAdminAccess();
-    subscribeSupabaseRealtime();
-    loadDashboardData(false);
-    configureDashAutoRefresh();
   </script>
 </body>
 </html>
