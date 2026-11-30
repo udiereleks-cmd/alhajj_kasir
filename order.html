@@ -17,12 +17,12 @@
                   #f6f5fc;
       color: #18181b;
       margin: 0;
-      padding: 0 0 84px 0;
+      padding: 0 0 92px 0;
       overflow-x: hidden;
     }
     .font-mono-code { font-family: 'JetBrains Mono', ui-monospace, monospace; }
     .order-card {
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       border: 1px solid rgba(24, 24, 27, 0.08);
       border-radius: 1.2rem;
       box-shadow: 0 10px 24px -8px rgba(79, 70, 229, 0.1), 0 2px 6px rgba(24, 24, 27, 0.04);
@@ -54,37 +54,37 @@
       object-fit: cover;
       display: block;
     }
-    @keyframes kasirPulseBorder {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 116, 0.45); }
-      50% { box-shadow: 0 0 0 8px rgba(225, 29, 116, 0); }
+    @keyframes alarmPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(225, 29, 116, 0.65); }
+      50% { transform: scale(1.02); box-shadow: 0 0 0 14px rgba(225, 29, 116, 0); }
     }
-    .kasir-alarm-pulse {
-      animation: kasirPulseBorder 1.3s infinite;
+    .alarm-card-pulse {
+      animation: alarmPulse 1.1s infinite;
     }
   </style>
 </head>
 <body class="min-h-screen">
 
-  <!-- Banner Alarm Pesanan Masuk (Muncul saat ada order baru pada HP Kasir) -->
-  <div id="kasirIncomingOrderModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="order-card w-full max-w-md p-5 border-4 border-pink-600 kasir-alarm-pulse space-y-4 text-center">
-      <div class="w-16 h-16 mx-auto rounded-full bg-pink-600 text-white flex items-center justify-center text-3xl animate-bounce shadow-lg">
-        🔔
+  <!-- Banner Alarm Pesanan Masuk di HP Kasir -->
+  <div id="kasirIncomingAlarmBanner"
+    class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[94vw] max-w-xl p-4 rounded-2xl bg-rose-600 text-white shadow-2xl border-2 border-amber-300 alarm-card-pulse space-y-2.5">
+    <div class="flex items-start justify-between gap-2">
+      <div>
+        <div class="text-[11px] font-black uppercase tracking-wider text-amber-200">🚨 PESANAN BARU MASUK KE KASIR!</div>
+        <div id="kasirAlarmOrderTitle" class="text-sm sm:text-base font-black">#ORD-000000 • Pelanggan</div>
+        <div id="kasirAlarmOrderSummary" class="text-xs text-rose-100 font-semibold">Rp 0 • Rincian item</div>
       </div>
-      <div class="space-y-1">
-        <div class="inline-block px-3 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-black uppercase tracking-wider">
-          PESANAN ONLINE BARU MASUK!
-        </div>
-        <h3 id="alarmOrderCustomer" class="text-xl font-black text-slate-900">Pelanggan Baru</h3>
-        <p id="alarmOrderMeta" class="text-xs font-mono-code font-bold text-pink-600">#ORD-000000 • Rp 0</p>
-      </div>
-      <div id="alarmOrderItemsPreview" class="order-elevated p-3 text-left text-xs font-bold text-slate-800 max-h-36 overflow-y-auto space-y-1"></div>
-      <div class="grid grid-cols-1 gap-2 pt-1">
-        <button type="button" id="btnAcknowledgeAlarm"
-          class="w-full py-3.5 rounded-2xl btn-order-accent text-sm font-black shadow-lg active:scale-95 transition">
-          ✅ TERIMA &amp; MATIKAN ALARM
-        </button>
-      </div>
+      <span class="text-2xl">🔔</span>
+    </div>
+    <div class="flex items-center gap-2 pt-1">
+      <button type="button" id="btnAcknowledgeKasirAlarm"
+        class="flex-1 py-2.5 px-3 rounded-xl bg-amber-300 text-slate-950 text-xs font-black shadow active:scale-95 transition">
+        ✅ TERIMA &amp; MATIKAN BUNYI
+      </button>
+      <button type="button" id="btnSnoozeKasirAlarm"
+        class="py-2.5 px-3 rounded-xl bg-rose-800/90 text-white text-xs font-extrabold active:scale-95 transition">
+        🔕 Hening 10d
+      </button>
     </div>
   </div>
 
@@ -132,15 +132,15 @@
     </div>
   </div>
 
-  <!-- Modal Pengaturan Supabase & Toko (KHUSUS ADMIN ?kasir=1 / ?admin=1) -->
+  <!-- Modal Pengaturan Supabase & Toko (KHUSUS MODE KASIR / ADMIN) -->
   <div id="orderConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
     <div class="order-card w-full max-w-md p-4 sm:p-5 space-y-3 text-xs max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black">🔐 Pengaturan Admin &amp; Supabase</h3>
+        <h3 class="text-base font-black">🔐 Pengaturan Kasir &amp; Supabase</h3>
         <button type="button" id="btnCloseConfigModal" class="px-2.5 py-1 rounded-lg bg-slate-100 font-extrabold">✕</button>
       </div>
       <p class="text-[11px] text-slate-600 leading-relaxed">
-        Panel ini hanya muncul pada mode admin (<code>?kasir=1</code> atau <code>?admin=1</code>). Pelanggan biasa tidak dapat melihat atau mengubah pengaturan ini.
+        Atur koneksi Supabase dan identitas toko agar pesanan masuk dan update status tersinkron antara HP kasir dan HP pelanggan.
       </p>
       <div class="space-y-2.5">
         <div>
@@ -182,54 +182,9 @@
 
   <div class="max-w-4xl mx-auto px-3.5 pt-3.5 space-y-3.5">
 
-    <!-- PANEL NOTIFIKASI SUARA KASIR (Otomatis muncul di HP Kasir / Mode ?kasir=1) -->
-    <section id="kasirSoundControlBar" class="hidden order-card p-3.5 border-2 border-amber-500/50 bg-amber-50/90 space-y-2.5 text-xs">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span id="kasirSoundIcon" class="text-xl">🔇</span>
-          <div>
-            <div class="font-black text-slate-900 flex items-center gap-1.5">
-              <span>Mode Kasir &amp; Alarm Pesanan</span>
-              <span id="kasirAudioStatusBadge" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">
-                SUARA TERKUNCI
-              </span>
-            </div>
-            <p id="kasirAudioHint" class="text-[11px] text-slate-600 font-semibold">
-              Browser HP memblokir suara otomatis sebelum disentuh. Klik tombol <b>Aktifkan Suara</b>!
-            </p>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="btnUnlockKasirSound"
-            class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black shadow-sm active:scale-95 transition">
-            🔊 Aktifkan Suara
-          </button>
-          <button type="button" id="btnTestKasirSound"
-            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 font-extrabold hover:bg-slate-50 transition">
-            🔔 Tes Bunyi
-          </button>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-500/20">
-        <label class="inline-flex items-center gap-2 font-extrabold text-slate-800 cursor-pointer select-none">
-          <input id="kasirRepeatAlarmToggle" type="checkbox" checked class="w-4 h-4 rounded accent-pink-600" />
-          <span>🔁 Ulangi bunyi dering sampai pesanan ditekan "Terima"</span>
-        </label>
-        <div class="flex items-center gap-2">
-          <span class="font-bold text-slate-600">Nada:</span>
-          <select id="kasirRingtoneSelect" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-extrabold text-slate-800">
-            <option value="bell" selected>🔔 Lonceng Kasir</option>
-            <option value="siren">🚨 Sirine Pesanan</option>
-            <option value="chime">🎵 Ting-Tong Toko</option>
-          </select>
-        </div>
-      </div>
-    </section>
-
     <!-- Header Toko -->
     <header class="order-card p-4 space-y-3">
-      <div class="flex items-start justify-between gap-2.5">
+      <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-3 min-w-0">
           <div id="orderStoreLogoWrap"
             class="w-14 h-14 rounded-2xl btn-order-accent flex items-center justify-center font-black text-xl shrink-0 overflow-hidden shadow-sm">
@@ -244,16 +199,15 @@
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
-          <!-- Sakelar Cepat Mode HP Kasir agar tidak perlu repot mengetik ?kasir=1 -->
-          <button type="button" id="btnToggleKasirMode" title="Aktifkan Mode HP Kasir & Alarm Pesanan"
-            class="px-2.5 py-2 rounded-xl order-elevated text-xs font-extrabold text-slate-800 hover:border-pink-400 transition">
-            🔔 HP Kasir
+        <div class="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+          <!-- Tombol Sakelar Mode HP Kasir (bisa diaktifkan langsung di HP kasir) -->
+          <button type="button" id="btnToggleKasirMode" title="Aktifkan/Matikan Mode Alarm HP Kasir"
+            class="px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-300 text-xs font-black text-slate-800 hover:bg-slate-200 transition">
+            🔔 Mode Kasir: OFF
           </button>
-          <!-- Tombol Config disembunyikan untuk pelanggan; hanya muncul di ?kasir=1 / ?admin=1 -->
-          <button type="button" id="btnOpenConfig" title="Pengaturan Admin Supabase"
+          <button type="button" id="btnOpenConfig" title="Pengaturan Kasir & Supabase"
             class="hidden px-2.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-xs font-extrabold text-amber-900 hover:bg-amber-500/25 transition">
-            ⚙️ Admin
+            ⚙️
           </button>
           <button type="button" id="btnManualSync"
             class="px-3 py-2 rounded-xl order-elevated text-xs font-extrabold text-slate-800 hover:border-pink-400 transition">
@@ -293,18 +247,58 @@
           <span id="orderLastSyncText" class="text-[11px] font-mono-code text-slate-500">Sync: -</span>
           <select id="orderRefreshIntervalSelect"
             class="px-2.5 py-1 rounded-xl order-elevated text-xs font-extrabold text-slate-800">
-            <option value="3000" selected>3 dtk</option>
+            <option value="2000" selected>2 dtk</option>
+            <option value="3000">3 dtk</option>
             <option value="5000">5 dtk</option>
             <option value="10000">10 dtk</option>
-            <option value="30000">30 dtk</option>
           </select>
         </div>
       </div>
 
-      <!-- Mode Kasir (Tampil jika URL memakai ?kasir=1 atau ?admin=1) -->
+      <!-- Panel Kontrol Suara & Antrean Pesanan Masuk Khusus Mode HP Kasir -->
+      <div id="kasirSoundAndQueuePanel" class="hidden pt-3 border-t-2 border-pink-500/30 space-y-3 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-pink-500/10 p-2.5 rounded-xl border border-pink-500/25">
+          <div class="space-y-0.5">
+            <div class="font-black text-slate-900 flex items-center gap-1.5">
+              <span>🔊 Notifikasi Bunyi HP Kasir</span>
+              <span id="kasirAudioUnlockBadge" class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black">PERLU KETUK</span>
+            </div>
+            <div class="text-[11px] text-slate-600 font-semibold">
+              Naikkan Volume Media HP. Ketuk tombol di kanan agar dering &amp; suara aktif.
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="kasirAlarmToneSelect" class="px-2 py-1.5 rounded-lg bg-white border border-slate-300 text-[11px] font-extrabold text-slate-800">
+              <option value="chime" selected>🔔 Lonceng Kasir</option>
+              <option value="siren">🚨 Sirine Pesanan</option>
+              <option value="bell">🛎️ Ting-Tong Toko</option>
+            </select>
+            <button type="button" id="btnUnlockAndTestKasirSound"
+              class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-black shadow active:scale-95 transition">
+              🔊 Aktifkan &amp; Tes Bunyi
+            </button>
+          </div>
+        </div>
+
+        <!-- Daftar Pesanan Masuk Live di HP Kasir -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-slate-900">📥 Antrean Pesanan Masuk (Live Kasir)</span>
+            <span id="kasirPendingOrderCountBadge" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black font-mono-code">0 Baru</span>
+          </div>
+          <div id="kasirIncomingOrdersList" class="space-y-2 max-h-64 overflow-y-auto pr-0.5">
+            <div class="order-elevated p-3 text-center text-[11px] text-slate-500 font-bold">
+              Belum ada pesanan online masuk. Menunggu pesanan baru...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pengaturan Tampilan Logo, QRIS & Background (Mode Kasir) -->
       <div id="kasirAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-extrabold text-slate-700">🎨 [Mode Admin] Logo, QRIS &amp; Background Katalog</span>
+          <span class="font-extrabold text-slate-700">🎨 [Mode Kasir] Logo, QRIS &amp; Background Katalog</span>
           <div class="flex flex-wrap items-center gap-1.5">
             <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
               🖼️ Logo
@@ -333,21 +327,6 @@
         </div>
       </div>
     </header>
-
-    <!-- Daftar Pesanan Masuk Live (Khusus HP Kasir ?kasir=1 / ?admin=1) -->
-    <section id="kasirLiveOrdersPanel" class="hidden order-card p-4 border-2 border-indigo-500/30 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-lg">📥</span>
-          <div>
-            <h2 class="text-sm font-black text-slate-900">Antrean Pesanan Masuk (HP Kasir)</h2>
-            <p class="text-[11px] text-slate-500">Pesanan baru otomatis membunyikan alarm di HP kasir</p>
-          </div>
-        </div>
-        <span id="kasirOrderTotalBadge" class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-xs font-black font-mono-code">0 Order</span>
-      </div>
-      <div id="kasirIncomingOrdersList" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
-    </section>
 
     <!-- Navigasi Utama 2 Tab: Katalog Barang vs Pembayaran & Status -->
     <nav class="order-card p-1.5 grid grid-cols-2 gap-1.5 sticky top-2 z-30 shadow-md">
@@ -385,7 +364,7 @@
             <span class="text-lg">🔔</span>
             <div>
               <h2 class="text-sm font-black text-slate-900">Status Pesanan Anda (Live)</h2>
-              <p class="text-[11px] text-slate-500">Otomatis diperbarui dari kasir tanpa perlu chat WA</p>
+              <p class="text-[11px] text-slate-500">Otomatis berubah saat kasir menerima atau menyelesaikan pesanan</p>
             </div>
           </div>
           <button type="button" id="btnEnablePushNotif"
@@ -520,8 +499,8 @@
       const ORDER_LOGO_CACHE_KEY = 'alhajj_order_logo_cache_v1';
       const TRACKED_ORDERS_KEY = 'alhajj_customer_tracked_orders_v1';
       const ORDER_SB_CFG_KEY = 'alhajj_order_sb_cfg_v1';
+      const KASIR_MODE_PREF_KEY = 'alhajj_kasir_phone_mode_v1';
       const KASIR_SEEN_ORDERS_KEY = 'alhajj_kasir_seen_orders_v1';
-      const KASIR_DEVICE_MODE_KEY = 'alhajj_kasir_device_mode_v1';
 
       const DEFAULT_LOGO_SVG = `
         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
@@ -539,11 +518,14 @@
       };
 
       const urlParams = new URLSearchParams(window.location.search);
-      let savedKasirDeviceFlag = false;
-      try {
-        savedKasirDeviceFlag = localStorage.getItem(KASIR_DEVICE_MODE_KEY) === '1';
-      } catch (_) {}
-      let isKasirEditorMode = urlParams.get('kasir') === '1' || urlParams.get('admin') === '1' || savedKasirDeviceFlag;
+      let isKasirEditorMode = urlParams.get('kasir') === '1' || urlParams.get('admin') === '1';
+      if (!isKasirEditorMode) {
+        try {
+          if (localStorage.getItem(KASIR_MODE_PREF_KEY) === '1') {
+            isKasirEditorMode = true;
+          }
+        } catch (_) {}
+      }
 
       let savedCfg = {};
       try {
@@ -584,228 +566,218 @@
       let orderAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
 
       // =========================================================================
-      // MESIN AUDIO KASIR (WEB AUDIO API + UNLOCK AUTOPLAY MOBILE + ALARM LOOP)
+      // MESIN AUDIO KASIR (WEB AUDIO + HTML5 WAV + SPEECH TTS + WAKE LOCK)
       // =========================================================================
       let sharedAudioCtx = null;
       let fallbackHtmlAudio = null;
       let isKasirAudioUnlocked = false;
       let kasirAlarmLoopTimer = null;
+      let kasirSnoozeUntil = 0;
+      let activeAlarmOrder = null;
       let hasInitializedSeenOrders = false;
       let knownKasirOrderIds = new Set();
+      let kasirWakeLock = null;
 
-      // Generator WAV Data URI agar tetap berbunyi di WebView / HP Android walau WebAudio dibatasi
       function createFallbackBeepWavDataUri() {
         const sampleRate = 22050;
-        const durationSec = 0.65;
+        const durationSec = 1.1;
         const numSamples = Math.floor(sampleRate * durationSec);
-        const buffer = new ArrayBuffer(44 + numSamples * 2);
+        const bytesPerSample = 2;
+        const dataSize = numSamples * bytesPerSample;
+        const buffer = new ArrayBuffer(44 + dataSize);
         const view = new DataView(buffer);
 
         const writeStr = (offset, str) => {
-          for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+          for (let i = 0; i < str.length; i++) {
+            view.setUint8(offset + i, str.charCodeAt(i));
+          }
         };
+
         writeStr(0, 'RIFF');
-        view.setUint32(4, 36 + numSamples * 2, true);
+        view.setUint32(4, 36 + dataSize, true);
         writeStr(8, 'WAVE');
         writeStr(12, 'fmt ');
         view.setUint32(16, 16, true);
         view.setUint16(20, 1, true);
         view.setUint16(22, 1, true);
         view.setUint32(24, sampleRate, true);
-        view.setUint32(28, sampleRate * 2, true);
-        view.setUint16(32, 2, true);
+        view.setUint32(28, sampleRate * bytesPerSample, true);
+        view.setUint16(32, bytesPerSample, true);
         view.setUint16(34, 16, true);
         writeStr(36, 'data');
-        view.setUint32(40, numSamples * 2, true);
+        view.setUint32(40, dataSize, true);
 
         for (let i = 0; i < numSamples; i++) {
           const t = i / sampleRate;
-          // Pola dua nada ting-tong (1046Hz lalu 1318Hz)
-          const freq = t < 0.25 ? 1046.5 : (t > 0.30 ? 1318.5 : 0);
-          const env = freq > 0 ? Math.min(1, (t % 0.30) * 30) * Math.exp(-((t % 0.30) * 5)) : 0;
-          const sample = Math.max(-1, Math.min(1, Math.sin(2 * Math.PI * freq * t) * env * 0.9));
-          view.setInt16(44 + i * 2, sample * 32767, true);
+          let sample = 0;
+          const burstIdx = Math.floor(t / 0.35);
+          const localT = t % 0.35;
+          if (burstIdx < 3 && localT < 0.24) {
+            const freq = localT < 0.12 ? 987.77 : 1318.51;
+            const env = Math.min(1, localT / 0.015) * Math.exp(-localT * 9);
+            sample = Math.sin(2 * Math.PI * freq * localT) * env * 0.85;
+          }
+          const intVal = Math.max(-32768, Math.min(32767, Math.floor(sample * 32767)));
+          view.setInt16(44 + i * 2, intVal, true);
         }
 
-        let binary = '';
         const bytes = new Uint8Array(buffer);
-        for (let i = 0; i < bytes.byteLength; i++) binary += String.fromCharCode(bytes[i]);
+        let binary = '';
+        for (let i = 0; i < bytes.byteLength; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
         return 'data:audio/wav;base64,' + btoa(binary);
       }
 
-      function getFallbackHtmlAudio() {
+      function ensureFallbackHtmlAudio() {
         if (!fallbackHtmlAudio) {
-          try {
-            fallbackHtmlAudio = new Audio(createFallbackBeepWavDataUri());
-            fallbackHtmlAudio.preload = 'auto';
-          } catch (_) {}
+          fallbackHtmlAudio = new Audio(createFallbackBeepWavDataUri());
+          fallbackHtmlAudio.preload = 'auto';
         }
         return fallbackHtmlAudio;
       }
 
-      function loadSeenOrderIds() {
-        try {
-          const raw = localStorage.getItem(KASIR_SEEN_ORDERS_KEY);
-          const arr = raw ? JSON.parse(raw) : [];
-          if (Array.isArray(arr)) {
-            knownKasirOrderIds = new Set(arr.map(String));
-          }
-        } catch (_) {}
-      }
-
-      function saveSeenOrderIds() {
-        try {
-          const arr = Array.from(knownKasirOrderIds).slice(-200);
-          localStorage.setItem(KASIR_SEEN_ORDERS_KEY, JSON.stringify(arr));
-        } catch (_) {}
-      }
-
-      function getAudioContext() {
+      function ensureAudioContext() {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return null;
-        if (!sharedAudioCtx) {
+        if (!sharedAudioCtx || sharedAudioCtx.state === 'closed') {
           sharedAudioCtx = new AudioCtx();
+        }
+        if (sharedAudioCtx.state === 'suspended') {
+          sharedAudioCtx.resume().catch(() => {});
         }
         return sharedAudioCtx;
       }
 
       function updateKasirAudioStatusUI() {
-        const iconEl = document.getElementById('kasirSoundIcon');
-        const badgeEl = document.getElementById('kasirAudioStatusBadge');
-        const hintEl = document.getElementById('kasirAudioHint');
-        const btnUnlock = document.getElementById('btnUnlockKasirSound');
-        if (!badgeEl) return;
-
+        const badge = document.getElementById('kasirAudioUnlockBadge');
+        if (!badge) return;
         if (isKasirAudioUnlocked) {
-          if (iconEl) iconEl.textContent = '🔊';
-          badgeEl.textContent = 'SUARA AKTIF';
-          badgeEl.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black';
-          if (hintEl) hintEl.textContent = 'Siap! HP kasir akan berdering otomatis setiap ada pesanan masuk.';
-          if (btnUnlock) {
-            btnUnlock.textContent = '✅ Suara Siap';
-            btnUnlock.className = 'px-3 py-2 rounded-xl bg-emerald-600/15 text-emerald-800 border border-emerald-600/30 font-black';
-          }
+          badge.textContent = 'SUARA AKTIF';
+          badge.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black';
         } else {
-          if (iconEl) iconEl.textContent = '🔇';
-          badgeEl.textContent = 'SUARA TERKUNCI';
-          badgeEl.className = 'px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black animate-pulse';
+          badge.textContent = 'PERLU KETUK';
+          badge.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black';
         }
       }
 
-      async function unlockKasirAudio(playTestBeep) {
+      function unlockKasirAudioEngine(speakGreeting) {
         try {
-          const ctx = getAudioContext();
-          if (ctx && ctx.state === 'suspended') {
-            await ctx.resume();
-          }
+          const ctx = ensureAudioContext();
           if (ctx) {
-            const buffer = ctx.createBuffer(1, 1, 22050);
-            const source = ctx.createBufferSource();
-            source.buffer = buffer;
-            source.connect(ctx.destination);
-            source.start(0);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.001, ctx.currentTime);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.03);
+          }
+          const htmlAudio = ensureFallbackHtmlAudio();
+          htmlAudio.volume = 0.01;
+          htmlAudio.play().then(() => {
+            htmlAudio.pause();
+            htmlAudio.currentTime = 0;
+            htmlAudio.volume = 1.0;
+          }).catch(() => {});
+
+          if (speakGreeting && 'speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance('Notifikasi suara kasir aktif');
+            u.lang = 'id-ID';
+            u.volume = 1.0;
+            window.speechSynthesis.speak(u);
           }
 
-          // Pancing elemen HTML5 Audio juga agar diizinkan oleh browser HP
-          const htmlAud = getFallbackHtmlAudio();
-          if (htmlAud) {
-            htmlAud.volume = playTestBeep ? 1.0 : 0.01;
-            htmlAud.currentTime = 0;
-            await htmlAud.play().catch(() => {});
-            if (!playTestBeep) {
-              htmlAud.pause();
-              htmlAud.currentTime = 0;
-            }
-            htmlAud.volume = 1.0;
-          }
-
-          isKasirAudioUnlocked = Boolean((ctx && ctx.state === 'running') || htmlAud);
+          isKasirAudioUnlocked = true;
           updateKasirAudioStatusUI();
+          requestScreenWakeLock();
+        } catch (_) {}
+      }
 
-          if ('Notification' in window && Notification.permission === 'default') {
-            Notification.requestPermission().catch(() => {});
+      function speakKasirAnnouncement(text) {
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'id-ID';
+            utter.rate = 1.05;
+            utter.pitch = 1.05;
+            utter.volume = 1.0;
+            window.speechSynthesis.speak(utter);
           }
+        } catch (_) {}
+      }
 
-          if (playTestBeep) {
-            playKasirAlarmTone();
+      function playKasirAlertTone(toneType, announcementText) {
+        const selectedTone = toneType || (document.getElementById('kasirAlarmToneSelect')?.value || 'chime');
+        let playedAny = false;
+
+        try {
+          const ctx = ensureAudioContext();
+          if (ctx) {
+            const now = ctx.currentTime;
+            const playNote = (freq, startOffset, dur, type = 'triangle', peak = 0.45) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = type;
+              osc.frequency.setValueAtTime(freq, now + startOffset);
+              gain.gain.setValueAtTime(0.001, now + startOffset);
+              gain.gain.linearRampToValueAtTime(peak, now + startOffset + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + dur);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(now + startOffset);
+              osc.stop(now + startOffset + dur + 0.02);
+            };
+
+            if (selectedTone === 'siren') {
+              playNote(740, 0.0, 0.22, 'sawtooth', 0.35);
+              playNote(1120, 0.22, 0.22, 'sawtooth', 0.35);
+              playNote(740, 0.44, 0.22, 'sawtooth', 0.35);
+              playNote(1120, 0.66, 0.28, 'sawtooth', 0.38);
+            } else if (selectedTone === 'bell') {
+              playNote(1046.5, 0.0, 0.35, 'sine', 0.5);
+              playNote(1318.5, 0.18, 0.42, 'sine', 0.5);
+              playNote(1567.98, 0.36, 0.5, 'sine', 0.45);
+            } else {
+              playNote(880, 0.0, 0.2, 'triangle', 0.5);
+              playNote(1174.66, 0.16, 0.25, 'triangle', 0.5);
+              playNote(880, 0.45, 0.2, 'triangle', 0.5);
+              playNote(1318.51, 0.62, 0.35, 'triangle', 0.5);
+            }
+            playedAny = true;
           }
-          return isKasirAudioUnlocked;
-        } catch (_) {
-          return false;
+        } catch (_) {}
+
+        try {
+          const htmlAudio = ensureFallbackHtmlAudio();
+          htmlAudio.currentTime = 0;
+          htmlAudio.volume = 1.0;
+          const p = htmlAudio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => { playedAny = true; }).catch(() => {});
+          }
+        } catch (_) {}
+
+        if ('vibrate' in navigator) {
+          try { navigator.vibrate([350, 150, 350, 150, 500]); } catch (_) {}
+        }
+
+        if (announcementText) {
+          speakKasirAnnouncement(announcementText);
+        }
+
+        if (!playedAny) {
+          updateKasirAudioStatusUI();
         }
       }
 
-      function playKasirAlarmTone() {
+      async function requestScreenWakeLock() {
         try {
-          if ('vibrate' in navigator) {
-            navigator.vibrate([400, 150, 400, 150, 600]);
-          }
-          // Selalu putar cadangan HTML5 Audio WAV agar HP Android/iOS pasti bersuara keras
-          const htmlAud = getFallbackHtmlAudio();
-          if (htmlAud) {
-            htmlAud.volume = 1.0;
-            htmlAud.currentTime = 0;
-            htmlAud.play().catch(() => {});
-          }
-
-          const ctx = getAudioContext();
-          if (!ctx) return;
-          if (ctx.state === 'suspended') {
-            ctx.resume().catch(() => {});
-          }
-
-          const ringtone = document.getElementById('kasirRingtoneSelect')?.value || 'bell';
-          const now = ctx.currentTime;
-
-          if (ringtone === 'siren') {
-            // Nada Sirine Pesanan Nyaring (2 kali naik-turun)
-            for (let i = 0; i < 2; i++) {
-              const start = now + i * 0.45;
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
-              osc.type = 'sawtooth';
-              osc.frequency.setValueAtTime(680, start);
-              osc.frequency.linearRampToValueAtTime(1180, start + 0.22);
-              osc.frequency.linearRampToValueAtTime(680, start + 0.42);
-              gain.gain.setValueAtTime(0.32, start);
-              gain.gain.exponentialRampToValueAtTime(0.01, start + 0.43);
-              osc.connect(gain);
-              gain.connect(ctx.destination);
-              osc.start(start);
-              osc.stop(start + 0.44);
-            }
-          } else if (ringtone === 'chime') {
-            // Nada Ting-Tong Toko (3 nada harmonis)
-            const notes = [659.25, 830.61, 987.77, 1318.51];
-            notes.forEach((freq, idx) => {
-              const start = now + idx * 0.16;
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
-              osc.type = 'triangle';
-              osc.frequency.setValueAtTime(freq, start);
-              gain.gain.setValueAtTime(0.35, start);
-              gain.gain.exponentialRampToValueAtTime(0.005, start + 0.45);
-              osc.connect(gain);
-              gain.connect(ctx.destination);
-              osc.start(start);
-              osc.stop(start + 0.46);
-            });
-          } else {
-            // Lonceng Kasir Klasik (Ting-Ting! Ting-Ting!)
-            const pattern = [0, 0.18, 0.5, 0.68];
-            pattern.forEach((offset, idx) => {
-              const start = now + offset;
-              const osc = ctx.createOscillator();
-              const gain = ctx.createGain();
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(idx % 2 === 0 ? 1046.5 : 1318.5, start);
-              gain.gain.setValueAtTime(0.38, start);
-              gain.gain.exponentialRampToValueAtTime(0.003, start + 0.25);
-              osc.connect(gain);
-              gain.connect(ctx.destination);
-              osc.start(start);
-              osc.stop(start + 0.26);
-            });
+          if ('wakeLock' in navigator && !kasirWakeLock) {
+            kasirWakeLock = await navigator.wakeLock.request('screen');
+            kasirWakeLock.addEventListener('release', () => { kasirWakeLock = null; });
           }
         } catch (_) {}
       }
@@ -815,95 +787,90 @@
           clearInterval(kasirAlarmLoopTimer);
           kasirAlarmLoopTimer = null;
         }
-        document.getElementById('kasirIncomingOrderModal')?.classList.add('hidden');
+        document.getElementById('kasirIncomingAlarmBanner')?.classList.add('hidden');
       }
 
-      function triggerKasirIncomingOrderAlarm(newOrders) {
-        if (!Array.isArray(newOrders) || newOrders.length === 0) return;
-        const latest = newOrders[0];
-        const code = latest.orderCode || latest.id || 'ORD-BARU';
-        const custName = latest.customerName || latest.name || 'Pelanggan Online';
-        const total = Number(latest.total || latest.grandTotal || 0);
+      function startKasirAlarmLoop(orderObj) {
+        if (!isKasirEditorMode) return;
+        if (Date.now() < kasirSnoozeUntil) return;
 
-        // Tampilkan popup besar di layar HP kasir
-        const modal = document.getElementById('kasirIncomingOrderModal');
-        const custEl = document.getElementById('alarmOrderCustomer');
-        const metaEl = document.getElementById('alarmOrderMeta');
-        const itemsEl = document.getElementById('alarmOrderItemsPreview');
+        activeAlarmOrder = orderObj || activeAlarmOrder;
+        const banner = document.getElementById('kasirIncomingAlarmBanner');
+        const titleEl = document.getElementById('kasirAlarmOrderTitle');
+        const sumEl = document.getElementById('kasirAlarmOrderSummary');
 
-        if (modal && custEl && metaEl && itemsEl) {
-          custEl.textContent = newOrders.length > 1
-            ? `${custName} (+${newOrders.length - 1} pesanan lainnya)`
-            : custName;
-          metaEl.textContent = `#${code} • ${latest.deliveryMethod || 'Ambil di Toko'} • ${formatRp(total)}`;
-          itemsEl.innerHTML = (latest.items || []).map(it =>
-            `<div>• ${escapeHtml(it.name)} <span class="font-mono-code text-pink-600">x${it.qty || it.quantity || 1}</span></div>`
-          ).join('') || '<div>Detail pesanan tersedia di antrean kasir.</div>';
-          modal.classList.remove('hidden');
-        }
+        const code = (activeAlarmOrder?.orderCode || activeAlarmOrder?.id || 'ORD-BARU');
+        const cust = (activeAlarmOrder?.customerName || activeAlarmOrder?.name || 'Pelanggan');
+        const total = Number(activeAlarmOrder?.total || activeAlarmOrder?.grandTotal || 0);
+        const itemsText = Array.isArray(activeAlarmOrder?.items) && activeAlarmOrder.items.length > 0
+          ? activeAlarmOrder.items.map(i => `${i.name} x${i.qty || i.quantity || 1}`).join(', ')
+          : 'Pesanan online baru';
 
-        // Notifikasi Sistem Android/iOS jika browser mendukung
-        if ('Notification' in window && Notification.permission === 'granted') {
-          try {
-            new Notification(`🔔 Pesanan Baru #${code}`, {
-              body: `${custName} • ${formatRp(total)} (${latest.deliveryMethod || 'Online'})`,
-              tag: 'kasir-new-order'
-            });
-          } catch (_) {}
-        }
+        if (titleEl) titleEl.textContent = `#${code} • ${cust}`;
+        if (sumEl) sumEl.textContent = `${formatRp(total)} • ${itemsText}`;
+        if (banner) banner.classList.remove('hidden');
 
-        // Bunyikan alarm sekarang & ulangi tiap 2.5 detik jika opsi repeat dicentang
-        playKasirAlarmTone();
-        const shouldRepeat = document.getElementById('kasirRepeatAlarmToggle')?.checked !== false;
-        if (shouldRepeat) {
-          if (kasirAlarmLoopTimer) clearInterval(kasirAlarmLoopTimer);
+        playKasirAlertTone(null, `Pesanan baru masuk dari ${cust}, total ${Math.round(total)} rupiah`);
+
+        if (!kasirAlarmLoopTimer) {
           kasirAlarmLoopTimer = setInterval(() => {
-            playKasirAlarmTone();
-          }, 2500);
+            if (!isKasirEditorMode || Date.now() < kasirSnoozeUntil) {
+              stopKasirAlarmLoop();
+              return;
+            }
+            playKasirAlertTone(null, `Pesanan baru dari ${cust}`);
+          }, 3500);
         }
       }
 
-      function checkForNewIncomingOrdersForKasir(ordersList) {
-        if (!Array.isArray(ordersList)) return;
-        const validOrders = ordersList.filter(o => o && (o.id || o.orderCode));
-
-        // Pada muatan pertama halaman, catat ID yang sudah diproses saja;
-        // jika ada order berstatus pending/belum dibaca yang baru masuk (< 5 menit), tetap bunyikan alarm!
-        if (!hasInitializedSeenOrders) {
-          const recentUnseen = [];
-          const fiveMinAgo = Date.now() - 5 * 60 * 1000;
-          validOrders.forEach(o => {
-            const oid = String(o.id || o.orderCode);
-            const st = String(o.status || '').toLowerCase();
-            const createdMs = o.createdAt ? new Date(o.createdAt).getTime() : 0;
-            const isFreshPending = (st === 'pending' || st === 'new' || o.isNewOrder === true) && createdMs >= fiveMinAgo;
-            if (isFreshPending && !knownKasirOrderIds.has(oid)) {
-              recentUnseen.push(o);
+      function loadSeenOrderIds() {
+        try {
+          const raw = localStorage.getItem(KASIR_SEEN_ORDERS_KEY);
+          if (raw) {
+            const arr = JSON.parse(raw);
+            if (Array.isArray(arr)) {
+              knownKasirOrderIds = new Set(arr);
+              hasInitializedSeenOrders = true;
             }
-            knownKasirOrderIds.add(oid);
-          });
-          saveSeenOrderIds();
-          hasInitializedSeenOrders = true;
-          if (recentUnseen.length > 0 && isKasirEditorMode) {
-            triggerKasirIncomingOrderAlarm(recentUnseen);
           }
+        } catch (_) {}
+      }
+
+      function saveSeenOrderIds() {
+        try {
+          localStorage.setItem(KASIR_SEEN_ORDERS_KEY, JSON.stringify(Array.from(knownKasirOrderIds).slice(-200)));
+        } catch (_) {}
+      }
+
+      function detectNewOrdersForKasir(ordersList) {
+        if (!Array.isArray(ordersList)) return;
+        const currentIds = ordersList.map(o => String(o?.orderCode || o?.id || '')).filter(Boolean);
+
+        if (!hasInitializedSeenOrders) {
+          currentIds.forEach(id => knownKasirOrderIds.add(id));
+          hasInitializedSeenOrders = true;
+          saveSeenOrderIds();
           return;
         }
 
-        const newlyArrived = [];
-        validOrders.forEach(o => {
-          const oid = String(o.id || o.orderCode);
+        let newestAlertOrder = null;
+        for (const ord of ordersList) {
+          const oid = String(ord?.orderCode || ord?.id || '');
+          if (!oid) continue;
+          const st = String(ord?.status || ord?.orderStatus || 'pending').toLowerCase();
+          const isPending = st === 'pending' || st === 'menunggu' || st === 'new';
+
           if (!knownKasirOrderIds.has(oid)) {
             knownKasirOrderIds.add(oid);
-            newlyArrived.push(o);
+            if (isPending || ord?.isNewOrder || ord?.notifyKasir) {
+              newestAlertOrder = ord;
+            }
           }
-        });
+        }
 
-        if (newlyArrived.length > 0) {
-          saveSeenOrderIds();
-          if (isKasirEditorMode) {
-            triggerKasirIncomingOrderAlarm(newlyArrived);
-          }
+        saveSeenOrderIds();
+        if (newestAlertOrder && isKasirEditorMode) {
+          startKasirAlarmLoop(newestAlertOrder);
         }
       }
 
@@ -914,93 +881,100 @@
             const fresh = await fetchStoreRowFromSupabase();
             if (fresh) latestPayload = { ...fresh };
           }
-          const list = Array.isArray(latestPayload.onlineOrders) ? latestPayload.onlineOrders : catalogState.onlineOrders;
-          const nowIso = new Date().toISOString();
 
-          const updatedList = list.map(ord => {
-            if (!ord) return ord;
-            if (String(ord.id || ord.orderCode) === String(orderId)) {
+          const orders = Array.isArray(latestPayload.onlineOrders) ? latestPayload.onlineOrders.slice() : [];
+          let found = false;
+          const updatedOrders = orders.map(o => {
+            const oid = String(o?.orderCode || o?.id || '');
+            if (oid === String(orderId)) {
+              found = true;
               return {
-                ...ord,
+                ...o,
                 status: nextStatus,
                 orderStatus: nextStatus,
                 isPending: nextStatus === 'pending',
                 isAccepted: nextStatus === 'accepted' || nextStatus === 'completed',
-                isConfirmed: true,
                 isNewOrder: false,
-                isRead: true,
-                acknowledged: true,
-                updatedAt: nowIso
+                notifyKasir: false,
+                updatedAt: new Date().toISOString()
               };
             }
-            return ord;
+            return o;
           });
 
-          latestPayload.onlineOrders = updatedList;
+          if (!found) return;
+
+          latestPayload.onlineOrders = updatedOrders;
           latestPayload.lastOrderNotificationAt = Date.now();
+          latestPayload.unreadOnlineOrderCount = updatedOrders.filter(o => {
+            const st = String(o?.status || '').toLowerCase();
+            return st !== 'completed' && st !== 'selesai' && st !== 'cancelled';
+          }).length;
+
           if (isSupabaseReady()) {
             await upsertStorePayloadToSupabase(latestPayload);
           }
-          applyRemotePayload(latestPayload, !isSupabaseReady());
+
+          if (activeAlarmOrder && String(activeAlarmOrder.orderCode || activeAlarmOrder.id) === String(orderId) && nextStatus !== 'pending') {
+            stopKasirAlarmLoop();
+          }
+
+          applyRemotePayload(latestPayload, false);
         } catch (err) {
-          showOrderBanner(`❌ Gagal memperbarui status pesanan: ${err.message || ''}`, false);
+          showOrderBanner(`❌ Gagal update status: ${err.message || 'Cek koneksi'}`, false);
         }
       }
 
-      function renderKasirIncomingOrdersList() {
-        if (!isKasirEditorMode) return;
-        const panel = document.getElementById('kasirLiveOrdersPanel');
+      function renderKasirIncomingOrders() {
         const listEl = document.getElementById('kasirIncomingOrdersList');
-        const badgeEl = document.getElementById('kasirOrderTotalBadge');
-        if (!panel || !listEl || !badgeEl) return;
+        const badgeEl = document.getElementById('kasirPendingOrderCountBadge');
+        if (!listEl) return;
 
-        panel.classList.remove('hidden');
         const orders = Array.isArray(catalogState.onlineOrders) ? catalogState.onlineOrders : [];
-        badgeEl.textContent = `${orders.length} Order`;
+        const pendingCount = orders.filter(o => {
+          const st = String(o?.status || o?.orderStatus || 'pending').toLowerCase();
+          return st === 'pending' || st === 'menunggu' || st === 'new';
+        }).length;
+
+        if (badgeEl) {
+          badgeEl.textContent = `${pendingCount} Menunggu`;
+          badgeEl.className = pendingCount > 0
+            ? 'px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black font-mono-code animate-pulse'
+            : 'px-2 py-0.5 rounded-full bg-slate-600 text-white text-[10px] font-black font-mono-code';
+        }
 
         if (orders.length === 0) {
-          listEl.innerHTML = `<div class="py-4 text-center text-slate-400 font-bold">Belum ada pesanan online masuk.</div>`;
+          listEl.innerHTML = `<div class="order-elevated p-3 text-center text-[11px] text-slate-500 font-bold">Belum ada pesanan online masuk.</div>`;
           return;
         }
 
-        listEl.innerHTML = orders.slice(0, 20).map(ord => {
-          const code = ord.orderCode || ord.id || '-';
-          const itemsStr = (ord.items || []).map(i => `${i.name} x${i.qty || i.quantity || 1}`).join(', ');
-          const timeStr = ord.createdAt
-            ? new Date(ord.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+        listEl.innerHTML = orders.slice(0, 15).map(ord => {
+          const oid = String(ord.orderCode || ord.id || '');
+          const st = String(ord.status || ord.orderStatus || 'pending').toLowerCase();
+          const isPending = st === 'pending' || st === 'menunggu' || st === 'new';
+          const isCompleted = st === 'completed' || st === 'selesai' || st === 'paid';
+          const itemsSummary = Array.isArray(ord.items)
+            ? ord.items.map(i => `${i.name} x${i.qty || i.quantity || 1}`).join(', ')
             : '';
-          const st = String(ord.status || 'pending').toLowerCase();
-          const statusBadge = st === 'completed' || st === 'selesai'
-            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black">✅ Selesai</span>`
-            : st === 'accepted'
-              ? `<span class="px-2 py-0.5 rounded-full bg-blue-600 text-white text-[10px] font-black">🔥 Diproses</span>`
-              : `<span class="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 text-[10px] font-black">⏳ Baru Masuk</span>`;
+
+          const statusPill = isCompleted
+            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 text-[10px] font-black">✅ Selesai</span>`
+            : (isPending
+              ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-900 text-[10px] font-black">⏳ Menunggu</span>`
+              : `<span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-800 text-[10px] font-black">🔥 Diproses</span>`);
 
           return `
-            <div class="order-elevated p-2.5 space-y-1.5">
+            <div class="order-elevated p-2.5 space-y-1.5 ${isPending ? 'border-2 border-rose-500/50 bg-rose-50/60' : ''}">
               <div class="flex items-center justify-between gap-2">
-                <div class="font-black text-slate-900 truncate">
-                  <span class="font-mono-code text-pink-600">#${escapeHtml(code)}</span> • ${escapeHtml(ord.customerName || 'Pelanggan')}
-                </div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  ${statusBadge}
-                  <span class="text-[10px] font-mono-code font-bold text-slate-500">${escapeHtml(timeStr)}</span>
-                </div>
+                <div class="font-mono-code font-black text-slate-900">#${escapeHtml(oid)} • <span class="font-sans">${escapeHtml(ord.customerName || ord.name || 'Pelanggan')}</span></div>
+                ${statusPill}
               </div>
-              <div class="text-[11px] text-slate-700 truncate">${escapeHtml(itemsStr)}</div>
-              <div class="flex items-center justify-between gap-2 text-[11px] font-extrabold text-slate-600 pt-1 border-t border-slate-200/70">
-                <span>${escapeHtml(ord.deliveryMethod || 'Ambil di Toko')} • <span class="font-mono-code text-emerald-700">${formatRp(ord.total || ord.grandTotal || 0)}</span></span>
-                <div class="flex items-center gap-1">
-                  ${st === 'pending' || st === 'new' ? `
-                    <button type="button" data-kasir-accept="${escapeHtml(code)}"
-                      class="kasir-accept-order-btn px-2.5 py-1 rounded-lg bg-blue-600 text-white text-[10px] font-black">
-                      ✅ Terima
-                    </button>` : ''}
-                  ${st !== 'completed' && st !== 'selesai' ? `
-                    <button type="button" data-kasir-complete="${escapeHtml(code)}"
-                      class="kasir-complete-order-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black">
-                      🏁 Selesai
-                    </button>` : ''}
+              <div class="text-[11px] text-slate-600 truncate">${escapeHtml(itemsSummary)}</div>
+              <div class="flex items-center justify-between gap-2 pt-1">
+                <span class="font-mono-code font-black text-pink-600">${formatRp(ord.total || ord.grandTotal || 0)}</span>
+                <div class="flex items-center gap-1.5">
+                  ${isPending ? `<button type="button" data-kasir-order-id="${escapeHtml(oid)}" data-next-status="accepted" class="kasir-status-btn px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10px] font-black">✅ Terima</button>` : ''}
+                  ${!isCompleted ? `<button type="button" data-kasir-order-id="${escapeHtml(oid)}" data-next-status="completed" class="kasir-status-btn px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-black">🏁 Selesai</button>` : ''}
                 </div>
               </div>
             </div>
@@ -1008,8 +982,36 @@
         }).join('');
       }
 
+      function applyKasirModeVisibility() {
+        const toggleBtn = document.getElementById('btnToggleKasirMode');
+        const cfgBtn = document.getElementById('btnOpenConfig');
+        const soundQueuePanel = document.getElementById('kasirSoundAndQueuePanel');
+        const appPanel = document.getElementById('kasirAppearanceControls');
+
+        if (toggleBtn) {
+          if (isKasirEditorMode) {
+            toggleBtn.textContent = '🔔 Mode Kasir: ON';
+            toggleBtn.className = 'px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black shadow active:scale-95 transition';
+          } else {
+            toggleBtn.textContent = '🔔 Mode Kasir: OFF';
+            toggleBtn.className = 'px-2.5 py-2 rounded-xl bg-slate-100 border border-slate-300 text-xs font-black text-slate-800 hover:bg-slate-200 transition';
+          }
+        }
+
+        if (cfgBtn) cfgBtn.classList.toggle('hidden', !isKasirEditorMode);
+        if (soundQueuePanel) soundQueuePanel.classList.toggle('hidden', !isKasirEditorMode);
+        if (appPanel) appPanel.classList.toggle('hidden', !isKasirEditorMode);
+
+        if (isKasirEditorMode) {
+          requestScreenWakeLock();
+          renderKasirIncomingOrders();
+        } else {
+          stopKasirAlarmLoop();
+        }
+      }
+
       // =========================================================================
-      // UTILITAS, AUDIO & VALIDASI
+      // UTILITAS, VALIDASI & KOMUNIKASI SUPABASE
       // =========================================================================
       function isValidHttpUrl(str) {
         if (!str || typeof str !== 'string') return false;
@@ -1084,9 +1086,8 @@
 
       function playClickPickSound() {
         try {
-          const ctx = getAudioContext();
+          const ctx = ensureAudioContext();
           if (!ctx) return;
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
@@ -1101,28 +1102,10 @@
         } catch (_) {}
       }
 
-      function playNotificationChime() {
-        try {
-          const ctx = getAudioContext();
-          if (!ctx) return;
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(660, ctx.currentTime);
-          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
-          gain.gain.setValueAtTime(0.22, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.42);
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start();
-          osc.stop(ctx.currentTime + 0.45);
-        } catch (_) {}
+      function playCustomerNotificationChime() {
+        playKasirAlertTone('chime', '');
       }
 
-      // =========================================================================
-      // KOMUNIKASI SUPABASE REST + REALTIME WEBSOCKET
-      // =========================================================================
       function getCandidateTables() {
         const alt = activeTable === DEFAULT_SUPABASE_TABLE ? FALLBACK_SUPABASE_TABLE : DEFAULT_SUPABASE_TABLE;
         return [activeTable, alt];
@@ -1488,7 +1471,9 @@
 
         if (Array.isArray(payload.onlineOrders)) {
           catalogState.onlineOrders = payload.onlineOrders;
-          checkForNewIncomingOrdersForKasir(payload.onlineOrders);
+          if (!fromLocalFallback) {
+            detectNewOrdersForKasir(payload.onlineOrders);
+          }
         }
 
         if (!fromLocalFallback) {
@@ -1503,7 +1488,7 @@
         renderCatalogGrid();
         syncCartWithLatestStock();
         renderTrackedOrders();
-        renderKasirIncomingOrdersList();
+        if (isKasirEditorMode) renderKasirIncomingOrders();
 
         const syncTimeEl = document.getElementById('orderLastSyncText');
         if (syncTimeEl) {
@@ -1527,7 +1512,6 @@
         applyStoreHeaderAndLogo();
         renderCategoryPills();
         renderCatalogGrid();
-        renderKasirIncomingOrdersList();
       }
 
       async function pullLatestCatalogState() {
@@ -1545,7 +1529,7 @@
             loadLocalFallbackState();
           }
         } catch (_) {
-          // Tetap pertahankan state saat ini jika jaringan bermasalah
+          // Pertahankan state saat koneksi terganggu
         } finally {
           isPulling = false;
         }
@@ -1653,6 +1637,7 @@
       }
 
       function addProductToCart(productId) {
+        unlockKasirAudioEngine(false);
         const prod = catalogState.products.find(p => p.id === productId);
         if (!prod || prod.stock <= 0) return;
 
@@ -1814,14 +1799,14 @@
         if (s === 'cancelled' || s === 'batal') {
           return { label: '❌ Dibatalkan', cls: 'bg-rose-500/15 text-rose-700 border-rose-500/30' };
         }
-        if (s === 'accepted' || s === 'diproses' || s === 'processing') {
-          return { label: '🔥 Pesanan Diterima & Diproses Kasir', cls: 'bg-blue-500/15 text-blue-800 border-blue-500/30' };
+        if (s === 'accepted' || s === 'diproses' || s === 'confirmed') {
+          return { label: '🔥 Pesanan Diterima & Diproses Kasir', cls: 'bg-sky-500/15 text-sky-800 border-sky-500/30' };
         }
         return { label: '⏳ Menunggu Konfirmasi Kasir', cls: 'bg-amber-500/15 text-amber-900 border-amber-500/30' };
       }
 
-      function notifyStatusChange(orderCode, statusLabel) {
-        playNotificationChime();
+      function notifyCustomerStatusChange(orderCode, statusLabel) {
+        playCustomerNotificationChime();
         if ('Notification' in window && Notification.permission === 'granted') {
           try {
             new Notification(`Update Pesanan #${orderCode}`, {
@@ -1850,19 +1835,21 @@
         let anyStatusUpdated = false;
 
         listEl.innerHTML = tracked.map(localOrd => {
-          const remoteOrd = catalogState.onlineOrders.find(r => r && (r.id === localOrd.id || r.orderCode === localOrd.orderCode));
+          const codeKey = String(localOrd.orderCode || localOrd.id || '');
+          const remoteOrd = catalogState.onlineOrders.find(r => r && String(r.orderCode || r.id || '') === codeKey);
           const currentStatus = remoteOrd
-            ? (remoteOrd.status || remoteOrd.orderStatus || (remoteOrd.isAccepted ? 'accepted' : 'pending'))
-            : (localOrd.status || 'pending');
+            ? String(remoteOrd.status || remoteOrd.orderStatus || 'pending')
+            : String(localOrd.status || 'pending');
 
           if (remoteOrd && localOrd.lastKnownStatus && localOrd.lastKnownStatus !== currentStatus) {
             const info = getStatusBadgeInfo(currentStatus);
-            notifyStatusChange(localOrd.orderCode || localOrd.id, info.label);
+            notifyCustomerStatusChange(codeKey, info.label);
             localOrd.lastKnownStatus = currentStatus;
             localOrd.status = currentStatus;
             anyStatusUpdated = true;
           } else if (!localOrd.lastKnownStatus) {
             localOrd.lastKnownStatus = currentStatus;
+            localOrd.status = currentStatus;
             anyStatusUpdated = true;
           }
 
@@ -1872,18 +1859,18 @@
           return `
             <div class="order-elevated p-3 space-y-2">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-mono-code font-black text-slate-900">#${escapeHtml(localOrd.orderCode || localOrd.id)}</span>
+                <span class="font-mono-code font-black text-slate-900">#${escapeHtml(codeKey)}</span>
                 <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${badge.cls}">${badge.label}</span>
               </div>
               <div class="text-[11px] text-slate-600 truncate">${escapeHtml(itemSummary)}</div>
               <div class="flex items-center justify-between text-[11px] font-bold text-slate-700 pt-1 border-t border-slate-200/70">
                 <span>${escapeHtml(localOrd.timeStr || '')} • <span class="font-mono-code text-pink-600">${formatRp(localOrd.total || 0)}</span></span>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" data-receipt-code="${escapeHtml(localOrd.orderCode || localOrd.id)}"
+                  <button type="button" data-receipt-code="${escapeHtml(codeKey)}"
                     class="view-receipt-btn px-2 py-1 rounded-lg bg-white border border-slate-200 text-[10px] font-extrabold text-slate-800">
                     🧾 Struk
                   </button>
-                  <button type="button" data-reorder-code="${escapeHtml(localOrd.orderCode || localOrd.id)}"
+                  <button type="button" data-reorder-code="${escapeHtml(codeKey)}"
                     class="reorder-btn px-2 py-1 rounded-lg bg-pink-500/15 text-[10px] font-extrabold text-pink-700">
                     🔄 Pesan Lagi
                   </button>
@@ -1903,7 +1890,7 @@
         currentReceiptOrder = ord;
 
         const remoteOrd = catalogState.onlineOrders.find(r => r && (r.id === ord.id || r.orderCode === ord.orderCode));
-        const statusInfo = getStatusBadgeInfo(remoteOrd ? remoteOrd.status : ord.status);
+        const statusInfo = getStatusBadgeInfo(remoteOrd ? (remoteOrd.status || remoteOrd.orderStatus) : ord.status);
 
         document.getElementById('receiptOrderCode').textContent = `#${ord.orderCode || ord.id} • ${statusInfo.label}`;
         const itemsHtml = (ord.items || []).map(i => `
@@ -1997,6 +1984,7 @@
       }
 
       async function submitCustomerOrder() {
+        unlockKasirAudioEngine(false);
         if (orderCart.length === 0) {
           showOrderBanner('⚠️ Keranjang masih kosong. Pilih barang terlebih dahulu.', false);
           return;
@@ -2079,7 +2067,6 @@
             orderStatus: 'pending',
             isPending: true,
             isAccepted: false,
-            isConfirmed: false,
             isRead: false,
             acknowledged: false,
             isNewOrder: true,
@@ -2094,7 +2081,10 @@
           latestPayload.lastOnlineOrderAt = nowIso;
           latestPayload.lastOnlineOrderId = orderCode;
           latestPayload.lastOrderNotificationAt = Date.now();
-          latestPayload.unreadOnlineOrderCount = latestPayload.onlineOrders.filter(o => o && o.status !== 'completed' && o.status !== 'selesai' && o.status !== 'cancelled').length;
+          latestPayload.unreadOnlineOrderCount = latestPayload.onlineOrders.filter(o => {
+            const st = String(o?.status || o?.orderStatus || 'pending').toLowerCase();
+            return st !== 'completed' && st !== 'selesai' && st !== 'cancelled';
+          }).length;
 
           if (!Array.isArray(latestPayload.products)) {
             latestPayload.products = catalogState.products;
@@ -2104,8 +2094,7 @@
             await upsertStorePayloadToSupabase(latestPayload);
           }
 
-          // Tandai order buatan sendiri agar tidak memicu alarm jika mode kasir dibuka di perangkat yang sama
-          knownKasirOrderIds.add(String(orderCode));
+          knownKasirOrderIds.add(orderCode);
           saveSeenOrderIds();
 
           catalogState.onlineOrders = latestPayload.onlineOrders;
@@ -2139,10 +2128,10 @@
           renderCatalogGrid();
           renderCart();
           renderTrackedOrders();
-          renderKasirIncomingOrdersList();
+          if (isKasirEditorMode) renderKasirIncomingOrders();
           switchMainTab('checkout', true);
-          playNotificationChime();
-          showOrderBanner(`✅ Pesanan #${orderCode} berhasil dikirim ke kasir! Pantau status di atas atau klik tombol hijau untuk konfirmasi WA.`, true);
+          playCustomerNotificationChime();
+          showOrderBanner(`✅ Pesanan #${orderCode} terkirim (Menunggu Kasir). Status akan otomatis berubah saat diterima kasir.`, true);
         } catch (err) {
           showOrderBanner(`❌ Gagal mengirim pesanan: ${err.message || 'Periksa koneksi internet Anda.'}`, false);
         } finally {
@@ -2165,7 +2154,7 @@
         const sel = document.getElementById('orderRefreshIntervalSelect');
         if (!toggle || !toggle.checked) return;
 
-        const ms = Math.max(2000, Number(sel?.value || 3000));
+        const ms = Math.max(1500, Number(sel?.value || 2000));
         orderAutoRefreshTimer = setInterval(() => {
           if (!document.hidden) pullLatestCatalogState();
         }, ms);
@@ -2193,74 +2182,54 @@
         });
       }
 
-      function applyKasirModeVisibility() {
-        const toggleBtn = document.getElementById('btnToggleKasirMode');
-        if (toggleBtn) {
-          toggleBtn.textContent = isKasirEditorMode ? '🔔 Mode Kasir: ON' : '🔔 HP Kasir';
-          toggleBtn.className = isKasirEditorMode
-            ? 'px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-black shadow-xs transition'
-            : 'px-2.5 py-2 rounded-xl order-elevated text-xs font-extrabold text-slate-800 hover:border-pink-400 transition';
-        }
-
-        document.getElementById('kasirSoundControlBar')?.classList.toggle('hidden', !isKasirEditorMode);
-        document.getElementById('kasirLiveOrdersPanel')?.classList.toggle('hidden', !isKasirEditorMode);
-        document.getElementById('kasirAppearanceControls')?.classList.toggle('hidden', !isKasirEditorMode);
-        document.getElementById('btnOpenConfig')?.classList.toggle('hidden', !isKasirEditorMode);
-
-        if (isKasirEditorMode) {
-          renderKasirIncomingOrdersList();
-        }
-      }
-
       function bindEvents() {
-        // Buka kunci audio otomatis pada sentuhan pertama layar HP kasir
-        const autoUnlockHandler = () => {
-          if (!isKasirAudioUnlocked) {
-            unlockKasirAudio(false);
-          }
+        // Buka kunci audio pada interaksi pertama di halaman
+        const unlockOnce = () => {
+          if (!isKasirAudioUnlocked) unlockKasirAudioEngine(false);
         };
-        document.addEventListener('pointerdown', autoUnlockHandler, { passive: true });
-        document.addEventListener('keydown', autoUnlockHandler, { passive: true });
+        document.addEventListener('pointerdown', unlockOnce, { passive: true });
+        document.addEventListener('touchstart', unlockOnce, { passive: true });
 
-        // Tombol Sakelar Cepat Mode HP Kasir
-        document.getElementById('btnToggleKasirMode')?.addEventListener('click', async () => {
+        // Tombol Sakelar Mode HP Kasir
+        document.getElementById('btnToggleKasirMode')?.addEventListener('click', () => {
           isKasirEditorMode = !isKasirEditorMode;
           try {
-            localStorage.setItem(KASIR_DEVICE_MODE_KEY, isKasirEditorMode ? '1' : '0');
+            localStorage.setItem(KASIR_MODE_PREF_KEY, isKasirEditorMode ? '1' : '0');
           } catch (_) {}
           applyKasirModeVisibility();
           if (isKasirEditorMode) {
-            await unlockKasirAudio(true);
-            restartAutoRefreshTimer();
+            unlockKasirAudioEngine(true);
             pullLatestCatalogState();
           }
         });
 
-        // Tombol Kontrol Suara Kasir
-        document.getElementById('btnUnlockKasirSound')?.addEventListener('click', () => {
-          unlockKasirAudio(true);
+        // Tombol Aktifkan & Tes Bunyi di HP Kasir
+        document.getElementById('btnUnlockAndTestKasirSound')?.addEventListener('click', () => {
+          unlockKasirAudioEngine(false);
+          playKasirAlertTone(null, 'Tes suara notifikasi kasir berhasil');
         });
-        document.getElementById('btnTestKasirSound')?.addEventListener('click', async () => {
-          await unlockKasirAudio(false);
-          playKasirAlarmTone();
+
+        // Tombol Matikan Alarm & Heningkan 10 detik
+        document.getElementById('btnAcknowledgeKasirAlarm')?.addEventListener('click', () => {
+          unlockKasirAudioEngine(false);
+          const ordId = activeAlarmOrder?.orderCode || activeAlarmOrder?.id;
+          stopKasirAlarmLoop();
+          if (ordId) updateOrderStatusFromKasir(ordId, 'accepted');
         });
-        document.getElementById('btnAcknowledgeAlarm')?.addEventListener('click', () => {
+
+        document.getElementById('btnSnoozeKasirAlarm')?.addEventListener('click', () => {
+          kasirSnoozeUntil = Date.now() + 10000;
           stopKasirAlarmLoop();
         });
 
-        // Aksi Terima / Selesaikan Pesanan dari Antrean HP Kasir
+        // Aksi Terima / Selesai pada Antrean Pesanan Kasir
         document.getElementById('kasirIncomingOrdersList')?.addEventListener('click', (e) => {
-          const acceptBtn = e.target.closest('.kasir-accept-order-btn');
-          if (acceptBtn) {
-            stopKasirAlarmLoop();
-            updateOrderStatusFromKasir(acceptBtn.getAttribute('data-kasir-accept'), 'accepted');
-            return;
-          }
-          const completeBtn = e.target.closest('.kasir-complete-order-btn');
-          if (completeBtn) {
-            stopKasirAlarmLoop();
-            updateOrderStatusFromKasir(completeBtn.getAttribute('data-kasir-complete'), 'completed');
-          }
+          const btn = e.target.closest('.kasir-status-btn');
+          if (!btn) return;
+          unlockKasirAudioEngine(false);
+          const oid = btn.getAttribute('data-kasir-order-id');
+          const nextSt = btn.getAttribute('data-next-status');
+          if (oid && nextSt) updateOrderStatusFromKasir(oid, nextSt);
         });
 
         // Navigasi 2 Tab Utama
@@ -2297,7 +2266,7 @@
           }
         });
 
-        // Pilihan Metode Pengambilan (Ambil di Toko / Antar)
+        // Pilihan Metode Pengambilan
         document.querySelectorAll('.delivery-method-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             selectedDeliveryMethod = btn.getAttribute('data-delivery') || 'pickup';
@@ -2355,25 +2324,20 @@
           );
         });
 
-        // Modal Config Supabase (HANYA AKTIF DI MODE ADMIN ?kasir=1 / ?admin=1)
+        // Modal Config Supabase
         const modal = document.getElementById('orderConfigModal');
-        const btnOpenConfig = document.getElementById('btnOpenConfig');
-        if (btnOpenConfig) {
-          btnOpenConfig.addEventListener('click', () => {
-            if (!isKasirEditorMode) return;
-            document.getElementById('cfgSbUrl').value = isValidHttpUrl(supabaseUrl) ? supabaseUrl : '';
-            document.getElementById('cfgSbKey').value = supabaseAnonKey.includes('YOUR_') ? '' : supabaseAnonKey;
-            document.getElementById('cfgStoreKey').value = catalogState.storeKey;
-            document.getElementById('cfgSbTable').value = activeTable;
-            document.getElementById('cfgStoreWa').value = catalogState.storePhone || '';
-            document.getElementById('cfgBankInfo').value = catalogState.bankTransferInfo || '';
-            modal?.classList.remove('hidden');
-          });
-        }
+        document.getElementById('btnOpenConfig')?.addEventListener('click', () => {
+          document.getElementById('cfgSbUrl').value = isValidHttpUrl(supabaseUrl) ? supabaseUrl : '';
+          document.getElementById('cfgSbKey').value = supabaseAnonKey.includes('YOUR_') ? '' : supabaseAnonKey;
+          document.getElementById('cfgStoreKey').value = catalogState.storeKey;
+          document.getElementById('cfgSbTable').value = activeTable;
+          document.getElementById('cfgStoreWa').value = catalogState.storePhone || '';
+          document.getElementById('cfgBankInfo').value = catalogState.bankTransferInfo || '';
+          modal?.classList.remove('hidden');
+        });
         document.getElementById('btnCloseConfigModal')?.addEventListener('click', () => modal?.classList.add('hidden'));
         document.getElementById('btnCancelConfigModal')?.addEventListener('click', () => modal?.classList.add('hidden'));
         document.getElementById('btnSaveConfigModal')?.addEventListener('click', () => {
-          if (!isKasirEditorMode) return;
           const u = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
           const k = document.getElementById('cfgSbKey').value.trim();
           const s = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
@@ -2447,14 +2411,13 @@
           if (!('Notification' in window)) return;
           const perm = await Notification.requestPermission();
           if (perm === 'granted') {
-            playNotificationChime();
+            playCustomerNotificationChime();
             document.getElementById('btnEnablePushNotif').textContent = '✅ Notif Aktif';
           }
         });
 
-        // Mode Kasir: Ganti Logo, QRIS, Background & Panel Alarm Suara
+        // Mode Kasir: Ganti Logo, QRIS & Background
         document.getElementById('orderLogoFileInput')?.addEventListener('change', async (e) => {
-          if (!isKasirEditorMode) return;
           const file = e.target.files?.[0];
           if (!file) return;
           const dataUrl = await readFileAsCompressedDataUrl(file, 256, 0.85);
@@ -2466,7 +2429,6 @@
         });
 
         document.getElementById('orderQrisFileInput')?.addEventListener('change', async (e) => {
-          if (!isKasirEditorMode) return;
           const file = e.target.files?.[0];
           if (!file) return;
           const dataUrl = await readFileAsCompressedDataUrl(file, 480, 0.85);
@@ -2476,7 +2438,6 @@
         });
 
         document.getElementById('orderBgFileInput')?.addEventListener('change', async (e) => {
-          if (!isKasirEditorMode) return;
           const file = e.target.files?.[0];
           if (!file) return;
           const dataUrl = await readFileAsCompressedDataUrl(file, 960, 0.72);
@@ -2487,7 +2448,6 @@
 
         document.querySelectorAll('.order-bg-preset-btn').forEach(btn => {
           btn.addEventListener('click', () => {
-            if (!isKasirEditorMode) return;
             orderAppearance.bgPreset = btn.getAttribute('data-bg-preset') || 'pastel';
             orderAppearance.bgPhotoDataUrl = '';
             applyBackgroundStyle();
@@ -2496,7 +2456,6 @@
         });
 
         document.getElementById('btnResetAppearance')?.addEventListener('click', () => {
-          if (!isKasirEditorMode) return;
           orderAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
           catalogState.appLogoDataUrl = '';
           catalogState.qrisDataUrl = '';
@@ -2512,9 +2471,11 @@
       // INISIALISASI APLIKASI
       // =========================================================================
       function init() {
-        loadSeenOrderIds();
         loadAppearancePrefs();
         applyBackgroundStyle();
+        applyKasirModeVisibility();
+        updateKasirAudioStatusUI();
+        loadSeenOrderIds();
 
         // Muat data profil pelanggan sebelumnya jika ada
         try {
@@ -2525,11 +2486,17 @@
         } catch (_) {}
 
         bindEvents();
-        applyKasirModeVisibility();
         loadLocalFallbackState();
         renderCart();
         renderTrackedOrders();
         restartAutoRefreshTimer();
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            if (isKasirEditorMode) requestScreenWakeLock();
+            pullLatestCatalogState();
+          }
+        });
 
         if (isSupabaseReady()) {
           connectRealtimeSocket();
