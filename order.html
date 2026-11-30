@@ -85,6 +85,7 @@
             <div class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/10 text-pink-700 text-[11px] font-extrabold mb-1">
               <span>🛍️</span><span>KATALOG ORDER ONLINE</span>
               <span id="orderAutoRefreshBadge" class="px-1.5 py-0.2 rounded bg-emerald-600 text-white text-[10px] font-black">AUTO 3s</span>
+              <span id="supabaseStatusBadge" class="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[10px] font-black">SB: OFF</span>
             </div>
             <h1 id="orderStoreName" class="text-lg sm:text-xl font-black truncate leading-tight">Al-HAJJ_kasir.pro</h1>
             <p id="orderStoreTagline" class="text-xs text-slate-600 font-semibold truncate">Pesan kebutuhan harian langsung ke kasir</p>
@@ -135,7 +136,64 @@
         </div>
       </div>
 
-      <div id="kasirAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2.5 text-xs">
+      <!-- PANEL ADMIN / KASIR (?admin=1 atau ?kasir=1) -->
+      <div id="kasirAppearanceControls" class="hidden pt-3 border-t border-slate-200/80 space-y-3 text-xs">
+        <!-- Setelan Cloud Supabase -->
+        <div class="order-elevated p-3 space-y-2.5 border border-indigo-200/80 bg-indigo-50/40">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 font-black text-slate-900">
+              <span>☁️</span>
+              <span>[Admin] Setelan Cloud Supabase</span>
+            </div>
+            <span id="supabaseTestResult" class="text-[11px] font-mono-code font-bold text-slate-500">Belum diuji</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="sm:col-span-2">
+              <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Supabase Project URL</label>
+              <input id="sbProjectUrlInput" type="url" placeholder="https://xxxx.supabase.co"
+                class="w-full order-input px-3 py-2 text-xs font-mono-code bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Supabase Anon / Public Key</label>
+              <input id="sbAnonKeyInput" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                class="w-full order-input px-3 py-2 text-xs font-mono-code bg-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-extrabold text-slate-700 mb-1">Store Key & Nama Tabel</label>
+              <div class="flex gap-1.5">
+                <input id="sbStoreKeyInput" type="text" placeholder="alhajj-store-01"
+                  class="w-1/2 order-input px-2.5 py-2 text-xs font-mono-code bg-white" />
+                <input id="sbTableNameInput" type="text" placeholder="pos_cloud_states"
+                  class="w-1/2 order-input px-2.5 py-2 text-xs font-mono-code bg-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer select-none">
+              <input id="sbEnabledToggle" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
+              <span>Aktifkan Sinkronisasi Supabase</span>
+            </label>
+
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="testSupabaseConnection()"
+                class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold text-slate-800 hover:border-indigo-400 transition">
+                🔌 Tes Koneksi
+              </button>
+              <button type="button" onclick="saveSupabaseSettingsFromAdmin(true)"
+                class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-extrabold hover:bg-indigo-700 transition">
+                💾 Simpan & Push Cloud
+              </button>
+              <button type="button" onclick="clearSupabaseSettings()"
+                class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-700 font-extrabold">
+                Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Setelan Tampilan Katalog -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-extrabold text-slate-700">🎨 [Mode Kasir] Ganti Logo Toko & Background Katalog</span>
           <div class="flex items-center gap-1.5">
@@ -222,8 +280,10 @@
     const ORDER_APPEARANCE_KEY = 'alhajj_order_appearance_v1';
     const ORDER_LOGO_CACHE_KEY = 'alhajj_order_logo_cache_v1';
     const TRACKED_ORDERS_KEY = 'alhajj_customer_tracked_orders_v1';
+    const SUPABASE_SETTINGS_KEY = 'alhajj_supabase_cloud_settings_v1';
     const DEFAULT_GS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzZbYvIuxEeAzOXskz9gxt2_jIoBHjbK4Mf013AfjGkmIZl8BktCEMtOY9S9Zdwzxlo/exec';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
+    const DEFAULT_SB_TABLE = 'pos_cloud_states';
     const STORE_LOCATION_COORDS = '-3.3246843005516995, 114.69972757135368';
 
     const DEFAULT_LOGO_SVG = `
@@ -235,6 +295,14 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const isKasirEditorMode = urlParams.get('kasir') === '1' || urlParams.get('admin') === '1';
+
+    let supabaseConfig = {
+      enabled: false,
+      url: urlParams.get('sb_url') || '',
+      anonKey: urlParams.get('sb_key') || '',
+      storeKey: urlParams.get('store') || DEFAULT_STORE_KEY,
+      table: urlParams.get('sb_table') || DEFAULT_SB_TABLE
+    };
 
     let catalogState = {
       storeName: 'Al-HAJJ_kasir.pro',
@@ -271,6 +339,306 @@
 
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function normalizeSupabaseUrl(rawUrl) {
+      return String(rawUrl || '').trim().replace(/\/+$/, '');
+    }
+
+    function hasValidSupabaseConfig() {
+      const cleanUrl = normalizeSupabaseUrl(supabaseConfig.url);
+      const cleanKey = String(supabaseConfig.anonKey || '').trim();
+      const cleanTable = String(supabaseConfig.table || '').trim();
+      return Boolean(supabaseConfig.enabled && cleanUrl && cleanKey && cleanTable);
+    }
+
+    function updateSupabaseBadge(stateText, variant = 'off') {
+      const badge = document.getElementById('supabaseStatusBadge');
+      if (!badge) return;
+      badge.textContent = stateText;
+      if (variant === 'ok') {
+        badge.className = 'px-1.5 py-0.2 rounded bg-indigo-600 text-white text-[10px] font-black';
+      } else if (variant === 'err') {
+        badge.className = 'px-1.5 py-0.2 rounded bg-rose-600 text-white text-[10px] font-black';
+      } else {
+        badge.className = 'px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[10px] font-black';
+      }
+    }
+
+    function formatSupabaseErrorMessage(status, rawText) {
+      let parsedMsg = '';
+      try {
+        const j = JSON.parse(rawText);
+        parsedMsg = j.message || j.error_description || j.hint || '';
+      } catch (_) {}
+      const detail = (parsedMsg || rawText || '').trim();
+      if (status === 404 || /schema cache/i.test(detail) || /does not exist/i.test(detail)) {
+        return `Tabel '${supabaseConfig.table || DEFAULT_SB_TABLE}' belum ada di public schema Supabase. Jalankan SQL pembuatan tabel di SQL Editor.`;
+      }
+      if (status === 401 || status === 403 || /row-level security/i.test(detail) || /invalid api key/i.test(detail) || /JWT/i.test(detail)) {
+        return `Akses ditolak (HTTP ${status}): periksa Anon Key dan kebijakan RLS (policy) pada tabel '${supabaseConfig.table || DEFAULT_SB_TABLE}'. Detail: ${detail.slice(0, 120)}`;
+      }
+      return `HTTP ${status}${detail ? ': ' + detail.slice(0, 140) : ''}`;
+    }
+
+    function loadSupabaseSettings() {
+      try {
+        const raw = localStorage.getItem(SUPABASE_SETTINGS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          supabaseConfig = {
+            enabled: Boolean(parsed.enabled),
+            url: urlParams.get('sb_url') || parsed.url || '',
+            anonKey: urlParams.get('sb_key') || parsed.anonKey || '',
+            storeKey: urlParams.get('store') || parsed.storeKey || catalogState.storeKey || DEFAULT_STORE_KEY,
+            table: urlParams.get('sb_table') || parsed.table || DEFAULT_SB_TABLE
+          };
+        }
+      } catch (_) {}
+
+      if (urlParams.get('sb_url') && urlParams.get('sb_key')) {
+        supabaseConfig.enabled = true;
+      }
+
+      if (supabaseConfig.storeKey) {
+        catalogState.storeKey = supabaseConfig.storeKey;
+      }
+
+      const urlEl = document.getElementById('sbProjectUrlInput');
+      const keyEl = document.getElementById('sbAnonKeyInput');
+      const storeEl = document.getElementById('sbStoreKeyInput');
+      const tableEl = document.getElementById('sbTableNameInput');
+      const chkEl = document.getElementById('sbEnabledToggle');
+
+      if (urlEl) urlEl.value = supabaseConfig.url || '';
+      if (keyEl) keyEl.value = supabaseConfig.anonKey || '';
+      if (storeEl) storeEl.value = supabaseConfig.storeKey || DEFAULT_STORE_KEY;
+      if (tableEl) tableEl.value = supabaseConfig.table || DEFAULT_SB_TABLE;
+      if (chkEl) chkEl.checked = Boolean(supabaseConfig.enabled);
+
+      updateSupabaseBadge(hasValidSupabaseConfig() ? 'SB: ON' : 'SB: OFF', hasValidSupabaseConfig() ? 'ok' : 'off');
+    }
+
+    function readSupabaseInputsFromForm() {
+      const url = normalizeSupabaseUrl(document.getElementById('sbProjectUrlInput')?.value);
+      const anonKey = (document.getElementById('sbAnonKeyInput')?.value || '').trim();
+      const storeKey = (document.getElementById('sbStoreKeyInput')?.value || '').trim() || DEFAULT_STORE_KEY;
+      const table = (document.getElementById('sbTableNameInput')?.value || '').trim() || DEFAULT_SB_TABLE;
+      const enabled = Boolean(document.getElementById('sbEnabledToggle')?.checked);
+
+      return { enabled, url, anonKey, storeKey, table };
+    }
+
+    async function saveSupabaseSettingsFromAdmin(pushToCloud = false) {
+      if (!isKasirEditorMode) return;
+      const nextCfg = readSupabaseInputsFromForm();
+
+      if (nextCfg.enabled && (!nextCfg.url || !nextCfg.anonKey)) {
+        showOrderBanner('Isi Supabase Project URL dan Anon Key terlebih dahulu.', false);
+        return;
+      }
+
+      supabaseConfig = nextCfg;
+      catalogState.storeKey = nextCfg.storeKey;
+
+      try {
+        localStorage.setItem(SUPABASE_SETTINGS_KEY, JSON.stringify(supabaseConfig));
+      } catch (_) {}
+
+      updateSupabaseBadge(hasValidSupabaseConfig() ? 'SB: ON' : 'SB: OFF', hasValidSupabaseConfig() ? 'ok' : 'off');
+      showOrderBanner('Setelan Cloud Supabase disimpan.', true);
+
+      if (pushToCloud && hasValidSupabaseConfig()) {
+        const payloadToPush = buildCurrentPayloadObject();
+        const pushResult = await pushPayloadToSupabase(payloadToPush);
+        if (pushResult.ok) {
+          showOrderBanner('✅ Setelan Supabase tersimpan & data katalog berhasil di-push ke cloud!', true);
+        } else {
+          showOrderBanner(`⚠️ Setelan tersimpan, namun push ke Supabase gagal: ${pushResult.error}`, false);
+        }
+      }
+    }
+
+    function clearSupabaseSettings() {
+      if (!isKasirEditorMode) return;
+      supabaseConfig = {
+        enabled: false,
+        url: '',
+        anonKey: '',
+        storeKey: catalogState.storeKey || DEFAULT_STORE_KEY,
+        table: DEFAULT_SB_TABLE
+      };
+      try {
+        localStorage.removeItem(SUPABASE_SETTINGS_KEY);
+      } catch (_) {}
+      loadSupabaseSettings();
+      const resEl = document.getElementById('supabaseTestResult');
+      if (resEl) resEl.textContent = 'Dihapus';
+      showOrderBanner('Setelan Cloud Supabase dihapus.', true);
+    }
+
+    async function testSupabaseConnection() {
+      if (!isKasirEditorMode) return;
+      const cfg = readSupabaseInputsFromForm();
+      const resEl = document.getElementById('supabaseTestResult');
+
+      if (!cfg.url || !cfg.anonKey) {
+        if (resEl) resEl.textContent = 'URL / Key kosong';
+        showOrderBanner('Masukkan Supabase Project URL dan Anon Key untuk tes koneksi.', false);
+        return;
+      }
+
+      if (resEl) resEl.textContent = 'Menguji...';
+      try {
+        const table = encodeURIComponent(cfg.table || DEFAULT_SB_TABLE);
+        const storeKey = encodeURIComponent(cfg.storeKey || DEFAULT_STORE_KEY);
+        const endpoint = `${cfg.url}/rest/v1/${table}?store_key=eq.${storeKey}&select=store_key,updated_at&limit=1`;
+
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          headers: {
+            apikey: cfg.anonKey,
+            Authorization: `Bearer ${cfg.anonKey}`,
+            Accept: 'application/json'
+          }
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(formatSupabaseErrorMessage(res.status, errText));
+        }
+
+        if (resEl) resEl.textContent = 'Terhubung ✅';
+        updateSupabaseBadge(cfg.enabled ? 'SB: ON' : 'SB: READY', cfg.enabled ? 'ok' : 'off');
+        showOrderBanner('✅ Koneksi ke Supabase berhasil!', true);
+      } catch (err) {
+        if (resEl) resEl.textContent = 'Gagal ❌';
+        updateSupabaseBadge('SB: ERR', 'err');
+        showOrderBanner('❌ Gagal terhubung: ' + err.message, false);
+      }
+    }
+
+    function buildCurrentPayloadObject() {
+      const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
+        ? { ...catalogState.rawRemotePayload }
+        : {};
+
+      const safeBgPhoto = (orderAppearance.bgPhotoDataUrl && orderAppearance.bgPhotoDataUrl.length < 180000)
+        ? orderAppearance.bgPhotoDataUrl
+        : '';
+
+      return {
+        ...basePayload,
+        products: catalogState.products,
+        onlineOrders: catalogState.onlineOrders,
+        settings: {
+          ...(basePayload.settings || {}),
+          storeName: catalogState.storeName,
+          storeTagline: catalogState.storeTagline,
+          storePhone: catalogState.storePhone,
+          storeAddress: catalogState.storeAddress,
+          storeCoords: STORE_LOCATION_COORDS,
+          appLogoDataUrl: catalogState.appLogoDataUrl || '',
+          orderAppearance: {
+            bgPreset: orderAppearance.bgPreset || 'pastel',
+            bgPhotoDataUrl: safeBgPhoto
+          }
+        }
+      };
+    }
+
+    async function pushPayloadToSupabase(payloadObj) {
+      if (!hasValidSupabaseConfig()) return { ok: false, error: 'Konfigurasi Supabase belum aktif' };
+      try {
+        const table = encodeURIComponent(supabaseConfig.table.trim());
+        const endpoint = `${normalizeSupabaseUrl(supabaseConfig.url)}/rest/v1/${table}?on_conflict=store_key`;
+        const bodyRow = {
+          store_key: supabaseConfig.storeKey || catalogState.storeKey || DEFAULT_STORE_KEY,
+          payload: payloadObj,
+          updated_at: new Date().toISOString()
+        };
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            apikey: supabaseConfig.anonKey.trim(),
+            Authorization: `Bearer ${supabaseConfig.anonKey.trim()}`,
+            'Content-Type': 'application/json',
+            Prefer: 'resolution=merge-duplicates,return=minimal'
+          },
+          body: JSON.stringify(bodyRow)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          updateSupabaseBadge('SB: ERR', 'err');
+          return { ok: false, error: formatSupabaseErrorMessage(res.status, errText) };
+        }
+        updateSupabaseBadge('SB: ON', 'ok');
+        return { ok: true, error: '' };
+      } catch (err) {
+        updateSupabaseBadge('SB: ERR', 'err');
+        return { ok: false, error: err.message || 'Jaringan terputus' };
+      }
+    }
+
+    async function pullPayloadFromSupabase() {
+      if (!hasValidSupabaseConfig()) return { payload: null, error: '' };
+      try {
+        const table = encodeURIComponent(supabaseConfig.table.trim());
+        const storeKey = encodeURIComponent(supabaseConfig.storeKey || catalogState.storeKey || DEFAULT_STORE_KEY);
+        const endpoint = `${normalizeSupabaseUrl(supabaseConfig.url)}/rest/v1/${table}?store_key=eq.${storeKey}&select=payload,updated_at&limit=1&_t=${Date.now()}`;
+
+        const res = await fetch(endpoint, {
+          method: 'GET',
+          cache: 'no-store',
+          headers: {
+            apikey: supabaseConfig.anonKey.trim(),
+            Authorization: `Bearer ${supabaseConfig.anonKey.trim()}`,
+            Accept: 'application/json'
+          }
+        });
+
+        if (!res.ok) {
+          const errText = await res.text();
+          throw new Error(formatSupabaseErrorMessage(res.status, errText));
+        }
+        const rows = await res.json();
+        updateSupabaseBadge('SB: ON', 'ok');
+        if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
+          return { payload: rows[0].payload, error: '' };
+        }
+        return { payload: null, error: '' };
+      } catch (err) {
+        updateSupabaseBadge('SB: ERR', 'err');
+        return { payload: null, error: err.message || 'Gagal mengambil data Supabase' };
+      }
+    }
+
+    function applyRemotePayloadToState(p) {
+      if (!p || typeof p !== 'object') return;
+      catalogState.rawRemotePayload = p;
+      if (Array.isArray(p.products)) catalogState.products = p.products;
+      if (Array.isArray(p.onlineOrders)) catalogState.onlineOrders = p.onlineOrders;
+      if (p.settings) {
+        catalogState.storeName = p.settings.storeName || catalogState.storeName;
+        catalogState.storeTagline = p.settings.storeTagline || catalogState.storeTagline;
+        catalogState.storePhone = p.settings.storePhone || catalogState.storePhone;
+        catalogState.storeAddress = p.settings.storeAddress || catalogState.storeAddress;
+
+        if (Date.now() >= orderLogoProtectUntil && p.settings.appLogoDataUrl) {
+          catalogState.appLogoDataUrl = p.settings.appLogoDataUrl;
+          persistOrderLogoCache(catalogState.appLogoDataUrl);
+        }
+        if (p.settings.orderAppearance && !isKasirEditorMode) {
+          orderAppearance = {
+            bgPreset: p.settings.orderAppearance.bgPreset || orderAppearance.bgPreset,
+            bgPhotoDataUrl: p.settings.orderAppearance.bgPhotoDataUrl || ''
+          };
+          applyOrderBackgroundStyle();
+          try { localStorage.setItem(ORDER_APPEARANCE_KEY, JSON.stringify(orderAppearance)); } catch (_) {}
+        }
+      }
     }
 
     function playClickPickSound() {
@@ -342,41 +710,27 @@
     }
 
     async function syncOrderAppearanceToCloud() {
-      if (!isKasirEditorMode || !catalogState.gsUrl) return;
+      if (!isKasirEditorMode) return;
       isPushingOrderAppearance = true;
       try {
-        const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
-          ? { ...catalogState.rawRemotePayload }
-          : { products: catalogState.products, onlineOrders: catalogState.onlineOrders };
-
-        const safeBgPhoto = (orderAppearance.bgPhotoDataUrl && orderAppearance.bgPhotoDataUrl.length < 180000)
-          ? orderAppearance.bgPhotoDataUrl
-          : '';
-
-        basePayload.settings = {
-          ...(basePayload.settings || {}),
-          storeName: catalogState.storeName,
-          storeTagline: catalogState.storeTagline,
-          storePhone: catalogState.storePhone,
-          storeAddress: catalogState.storeAddress,
-          storeCoords: STORE_LOCATION_COORDS,
-          appLogoDataUrl: catalogState.appLogoDataUrl || '',
-          orderAppearance: {
-            bgPreset: orderAppearance.bgPreset || 'pastel',
-            bgPhotoDataUrl: safeBgPhoto
-          }
-        };
-
-        await fetch(catalogState.gsUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            store_key: catalogState.storeKey,
-            payload: basePayload
-          })
-        });
+        const basePayload = buildCurrentPayloadObject();
         catalogState.rawRemotePayload = basePayload;
+
+        if (hasValidSupabaseConfig()) {
+          await pushPayloadToSupabase(basePayload);
+        }
+
+        if (catalogState.gsUrl) {
+          await fetch(catalogState.gsUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              store_key: catalogState.storeKey,
+              payload: basePayload
+            })
+          });
+        }
       } catch (_) {}
       finally {
         isPushingOrderAppearance = false;
@@ -691,46 +1045,48 @@
     }
 
     async function pullOrderCatalogFromSheets(showToastNotice = false) {
-      if (!catalogState.gsUrl || isPullingOrderCatalog || isPushingOrderAppearance) return;
+      if (isPullingOrderCatalog || isPushingOrderAppearance) return;
+      if (!hasValidSupabaseConfig() && !catalogState.gsUrl) return;
+
       isPullingOrderCatalog = true;
       try {
-        const sep = catalogState.gsUrl.includes('?') ? '&' : '?';
-        const endpoint = `${catalogState.gsUrl}${sep}store=${encodeURIComponent(catalogState.storeKey)}&_t=${Date.now()}`;
-        const res = await fetch(endpoint, { method: 'GET', redirect: 'follow', cache: 'no-store' });
-        const json = await res.json();
+        let remotePayload = null;
+        let sourceLabel = '';
+        let sbErrorMsg = '';
 
-        if (json && json.ok && json.payload) {
-          const p = json.payload;
-          catalogState.rawRemotePayload = p;
-          if (Array.isArray(p.products)) catalogState.products = p.products;
-          if (Array.isArray(p.onlineOrders)) catalogState.onlineOrders = p.onlineOrders;
-          if (p.settings) {
-            catalogState.storeName = p.settings.storeName || catalogState.storeName;
-            catalogState.storeTagline = p.settings.storeTagline || catalogState.storeTagline;
-            catalogState.storePhone = p.settings.storePhone || catalogState.storePhone;
-            catalogState.storeAddress = p.settings.storeAddress || catalogState.storeAddress;
-
-            if (Date.now() >= orderLogoProtectUntil && p.settings.appLogoDataUrl) {
-              catalogState.appLogoDataUrl = p.settings.appLogoDataUrl;
-              persistOrderLogoCache(catalogState.appLogoDataUrl);
-            }
-            if (p.settings.orderAppearance && !isKasirEditorMode) {
-              orderAppearance = {
-                bgPreset: p.settings.orderAppearance.bgPreset || orderAppearance.bgPreset,
-                bgPhotoDataUrl: p.settings.orderAppearance.bgPhotoDataUrl || ''
-              };
-              applyOrderBackgroundStyle();
-              try { localStorage.setItem(ORDER_APPEARANCE_KEY, JSON.stringify(orderAppearance)); } catch (_) {}
-            }
+        if (hasValidSupabaseConfig()) {
+          const sbRes = await pullPayloadFromSupabase();
+          if (sbRes.payload) {
+            remotePayload = sbRes.payload;
+            sourceLabel = 'Supabase';
+          } else if (sbRes.error) {
+            sbErrorMsg = sbRes.error;
           }
+        }
+
+        if (!remotePayload && catalogState.gsUrl) {
+          const sep = catalogState.gsUrl.includes('?') ? '&' : '?';
+          const endpoint = `${catalogState.gsUrl}${sep}store=${encodeURIComponent(catalogState.storeKey)}&_t=${Date.now()}`;
+          const res = await fetch(endpoint, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+          const json = await res.json();
+          if (json && json.ok && json.payload) {
+            remotePayload = json.payload;
+            sourceLabel = 'Sheets';
+          }
+        }
+
+        if (remotePayload) {
+          applyRemotePayloadToState(remotePayload);
           applyStoreHeaderAndLogo();
           renderOrderCategoryPills();
           renderOrderCatalog();
           syncTrackedOrdersWithCloud();
 
           const syncEl = document.getElementById('orderLastSyncText');
-          if (syncEl) syncEl.textContent = `Sync: ${new Date().toLocaleTimeString('id-ID')}`;
-          if (showToastNotice) showOrderBanner('Katalog, logo & status pesanan berhasil diperbarui.', true);
+          if (syncEl) syncEl.textContent = `Sync (${sourceLabel}): ${new Date().toLocaleTimeString('id-ID')}`;
+          if (showToastNotice) showOrderBanner(`Katalog, logo & status pesanan diperbarui via ${sourceLabel}.`, true);
+        } else if (showToastNotice) {
+          showOrderBanner(sbErrorMsg ? `❌ Supabase error: ${sbErrorMsg}` : 'Belum ada data di cloud atau koneksi cloud belum aktif.', false);
         }
       } catch (err) {
         if (showToastNotice) showOrderBanner('Gagal sinkronisasi: ' + err.message, false);
@@ -912,14 +1268,15 @@
       saveTrackedOrders(tracked);
       renderLiveTrackedOrders(tracked);
 
+      const basePayload = buildCurrentPayloadObject();
+      catalogState.rawRemotePayload = basePayload;
+
+      if (hasValidSupabaseConfig()) {
+        await pushPayloadToSupabase(basePayload);
+      }
+
       if (catalogState.gsUrl) {
         try {
-          const basePayload = catalogState.rawRemotePayload && typeof catalogState.rawRemotePayload === 'object'
-            ? { ...catalogState.rawRemotePayload }
-            : {};
-          basePayload.onlineOrders = catalogState.onlineOrders;
-          basePayload.products = catalogState.products;
-
           await fetch(catalogState.gsUrl, {
             method: 'POST',
             redirect: 'follow',
@@ -944,6 +1301,7 @@
     document.addEventListener('DOMContentLoaded', () => {
       loadOrderAppearancePrefs();
       applyKasirEditorAccess();
+      loadSupabaseSettings();
       applyOrderBackgroundStyle();
       hydrateInitialLocalData();
       applyStoreHeaderAndLogo();
