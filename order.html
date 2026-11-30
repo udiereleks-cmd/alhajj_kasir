@@ -1278,7 +1278,7 @@
       }
 
       function getStatusBadgeInfo(status) {
-        const s = String(status || 'processing').toLowerCase();
+        const s = String(status || 'baru').toLowerCase();
         if (s === 'completed' || s === 'selesai' || s === 'paid') {
           return { label: '✅ Selesai / Siap Diambil', cls: 'bg-emerald-500/15 text-emerald-800 border-emerald-500/30' };
         }
@@ -1319,7 +1319,7 @@
 
         listEl.innerHTML = tracked.map(localOrd => {
           const remoteOrd = catalogState.onlineOrders.find(r => r && (r.id === localOrd.id || r.orderCode === localOrd.orderCode));
-          const currentStatus = remoteOrd ? (remoteOrd.status || 'processing') : (localOrd.status || 'processing');
+          const currentStatus = remoteOrd ? (remoteOrd.status || 'baru') : (localOrd.status || 'baru');
 
           if (remoteOrd && localOrd.lastKnownStatus && localOrd.lastKnownStatus !== currentStatus) {
             const info = getStatusBadgeInfo(currentStatus);
@@ -1500,6 +1500,7 @@
             if (fresh) latestPayload = { ...fresh };
           }
 
+          const nowIso = new Date().toISOString();
           const orderCode = 'ORD-' + Math.floor(100000 + Math.random() * 900000);
           const total = orderCart.reduce((acc, i) => acc + (i.price * i.qty), 0);
 
@@ -1509,25 +1510,52 @@
             ? `${custAddressInput || 'Titik GPS Pelanggan'}${gpsLink}${generalNote ? ` | Catatan: ${generalNote}` : ''}`
             : `Ambil di Toko${generalNote ? ` | Catatan: ${generalNote}` : ''}`;
 
+          const formattedItems = orderCart.map(i => ({
+            id: i.id,
+            productId: i.id,
+            name: i.name,
+            price: i.price,
+            sellPrice: i.price,
+            unit: i.unit || 'pcs',
+            qty: i.qty,
+            quantity: i.qty,
+            subtotal: i.price * i.qty,
+            note: i.note || ''
+          }));
+
           const newOrder = {
             id: orderCode,
             orderCode,
+            code: orderCode,
+            source: 'online_catalog',
             customerName: custName,
+            name: custName,
             customerPhone: custPhone,
+            phone: custPhone,
             deliveryMethod: deliveryLabel,
             paymentMethod: selectedPaymentMethod,
             customerGps: customerGpsCoords || '',
             customerAddress: combinedAddress,
-            items: orderCart.map(i => ({ ...i })),
+            address: combinedAddress,
+            note: generalNote,
+            items: formattedItems,
             total,
-            status: 'processing',
+            grandTotal: total,
+            status: 'baru',
+            isRead: false,
+            acknowledged: false,
             isNewOrder: true,
             notifyKasir: true,
-            createdAt: new Date().toISOString()
+            createdAt: nowIso,
+            updatedAt: nowIso
           };
 
           const existingOrders = Array.isArray(latestPayload.onlineOrders) ? latestPayload.onlineOrders : [];
           latestPayload.onlineOrders = [newOrder, ...existingOrders].slice(0, 150);
+          latestPayload.lastOnlineOrderAt = nowIso;
+          latestPayload.lastOnlineOrderId = orderCode;
+          latestPayload.unreadOnlineOrderCount = latestPayload.onlineOrders.filter(o => o && o.status !== 'completed' && o.status !== 'selesai' && o.status !== 'cancelled').length;
+
           if (!Array.isArray(latestPayload.products)) {
             latestPayload.products = catalogState.products;
           }
@@ -1551,8 +1579,8 @@
             customerAddress: combinedAddress,
             items: newOrder.items,
             total,
-            status: 'processing',
-            lastKnownStatus: 'processing',
+            status: 'baru',
+            lastKnownStatus: 'baru',
             timeStr: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
           });
           saveTrackedOrders(tracked);
