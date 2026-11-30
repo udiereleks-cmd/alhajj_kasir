@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Katalog Order Online — Al-HAJJ_kasir.pro</title>
+  <title>Katalog Order Online — Al-HAJJ_kasir.pro (Supabase Cloud)</title>
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -85,16 +85,16 @@
             <div class="inline-flex flex-wrap items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-pink-500/10 text-pink-700 text-[11px] font-extrabold mb-1">
               <span>🛍️</span><span>KATALOG ORDER ONLINE</span>
               <span id="orderAutoRefreshBadge" class="px-1.5 py-0.2 rounded bg-emerald-600 text-white text-[10px] font-black">AUTO 3s</span>
-              <span id="supabaseStatusBadge" class="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[10px] font-black">SB: OFF</span>
+              <span id="supabaseStatusBadge" class="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[10px] font-black">SUPABASE: OFF</span>
             </div>
             <h1 id="orderStoreName" class="text-lg sm:text-xl font-black truncate leading-tight">Al-HAJJ_kasir.pro</h1>
             <p id="orderStoreTagline" class="text-xs text-slate-600 font-semibold truncate">Pesan kebutuhan harian langsung ke kasir</p>
           </div>
         </div>
 
-        <button type="button" onclick="pullOrderCatalogFromSheets(true)"
+        <button type="button" onclick="pullOrderCatalogFromSupabase(true)"
           class="px-3 py-2 rounded-xl order-elevated text-xs font-extrabold text-slate-800 shrink-0 hover:border-pink-400 transition">
-          🔄 Sync
+          🔄 Sync Supabase
         </button>
       </div>
 
@@ -121,7 +121,7 @@
         <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer select-none">
           <input id="orderAutoRefreshToggle" type="checkbox" checked onchange="onOrderAutoRefreshChange()"
             class="w-4 h-4 rounded accent-pink-600" />
-          <span>⚡ Auto Refresh Stok & Status</span>
+          <span>⚡ Auto Refresh Stok & Status (Supabase)</span>
         </label>
 
         <div class="flex items-center gap-2">
@@ -136,14 +136,13 @@
         </div>
       </div>
 
-      <!-- PANEL ADMIN / KASIR (?admin=1 atau ?kasir=1) -->
+      <!-- PANEL ADMIN / KASIR (?admin=1 atau ?kasir=1) — KHUSUS CLOUD SUPABASE -->
       <div id="kasirAppearanceControls" class="hidden pt-3 border-t border-slate-200/80 space-y-3 text-xs">
-        <!-- Setelan Cloud Supabase -->
         <div class="order-elevated p-3 space-y-2.5 border border-indigo-200/80 bg-indigo-50/40">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 font-black text-slate-900">
               <span>☁️</span>
-              <span>[Admin] Setelan Cloud Supabase</span>
+              <span>[Admin] Setelan Cloud Supabase (Tanpa Google Sheets)</span>
             </div>
             <span id="supabaseTestResult" class="text-[11px] font-mono-code font-bold text-slate-500">Belum diuji</span>
           </div>
@@ -173,7 +172,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
             <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer select-none">
               <input id="sbEnabledToggle" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
-              <span>Aktifkan Sinkronisasi Supabase</span>
+              <span>Aktifkan Cloud Supabase</span>
             </label>
 
             <div class="flex flex-wrap items-center gap-1.5">
@@ -183,7 +182,7 @@
               </button>
               <button type="button" onclick="saveSupabaseSettingsFromAdmin(true)"
                 class="px-3 py-1.5 rounded-xl bg-indigo-600 text-white font-extrabold hover:bg-indigo-700 transition">
-                💾 Simpan & Push Cloud
+                💾 Simpan & Push Supabase
               </button>
               <button type="button" onclick="clearSupabaseSettings()"
                 class="px-2.5 py-1.5 rounded-xl bg-rose-500/10 text-rose-700 font-extrabold">
@@ -193,7 +192,6 @@
           </div>
         </div>
 
-        <!-- Setelan Tampilan Katalog -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span class="font-extrabold text-slate-700">🎨 [Mode Kasir] Ganti Logo Toko & Background Katalog</span>
           <div class="flex items-center gap-1.5">
@@ -227,7 +225,7 @@
           <span class="text-lg">🔔</span>
           <div>
             <h2 class="text-sm font-black text-slate-900">Status Pesanan Anda (Live)</h2>
-            <p class="text-[11px] text-slate-500">Otomatis diperbarui dari kasir tanpa perlu chat WA</p>
+            <p class="text-[11px] text-slate-500">Otomatis diperbarui dari kasir melalui Supabase</p>
           </div>
         </div>
         <button type="button" onclick="requestBrowserNotificationPermission()"
@@ -281,7 +279,6 @@
     const ORDER_LOGO_CACHE_KEY = 'alhajj_order_logo_cache_v1';
     const TRACKED_ORDERS_KEY = 'alhajj_customer_tracked_orders_v1';
     const SUPABASE_SETTINGS_KEY = 'alhajj_supabase_cloud_settings_v1';
-    const DEFAULT_GS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzZbYvIuxEeAzOXskz9gxt2_jIoBHjbK4Mf013AfjGkmIZl8BktCEMtOY9S9Zdwzxlo/exec';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
     const DEFAULT_SB_TABLE = 'store_catalog_states';
     const STORE_LOCATION_COORDS = '-3.3246843005516995, 114.69972757135368';
@@ -310,7 +307,6 @@
       storePhone: '',
       storeAddress: 'Jl. Raya Pasar Sembako No. 88',
       appLogoDataUrl: '',
-      gsUrl: urlParams.get('gs_url') || DEFAULT_GS_WEB_APP_URL,
       storeKey: urlParams.get('store') || DEFAULT_STORE_KEY,
       products: [],
       onlineOrders: [],
@@ -400,7 +396,7 @@
       if (tableEl) tableEl.value = supabaseConfig.table || DEFAULT_SB_TABLE;
       if (chkEl) chkEl.checked = Boolean(supabaseConfig.enabled);
 
-      updateSupabaseBadge(hasValidSupabaseConfig() ? 'SB: ON' : 'SB: OFF', hasValidSupabaseConfig() ? 'ok' : 'off');
+      updateSupabaseBadge(hasValidSupabaseConfig() ? 'SUPABASE: ON' : 'SUPABASE: OFF', hasValidSupabaseConfig() ? 'ok' : 'off');
     }
 
     function readSupabaseInputsFromForm() {
@@ -429,14 +425,14 @@
         localStorage.setItem(SUPABASE_SETTINGS_KEY, JSON.stringify(supabaseConfig));
       } catch (_) {}
 
-      updateSupabaseBadge(hasValidSupabaseConfig() ? 'SB: ON' : 'SB: OFF', hasValidSupabaseConfig() ? 'ok' : 'off');
+      updateSupabaseBadge(hasValidSupabaseConfig() ? 'SUPABASE: ON' : 'SUPABASE: OFF', hasValidSupabaseConfig() ? 'ok' : 'off');
       showOrderBanner('Setelan Cloud Supabase disimpan.', true);
 
       if (pushToCloud && hasValidSupabaseConfig()) {
         const payloadToPush = buildCurrentPayloadObject();
         const pushed = await pushPayloadToSupabase(payloadToPush);
         if (pushed) {
-          showOrderBanner('✅ Setelan Supabase tersimpan & data katalog berhasil di-push ke cloud!', true);
+          showOrderBanner('✅ Setelan Supabase tersimpan & data katalog berhasil di-push ke Supabase!', true);
         } else {
           showOrderBanner('⚠️ Setelan tersimpan, namun push ke Supabase gagal. Periksa URL, Anon Key, atau RLS tabel.', false);
         }
@@ -493,11 +489,11 @@
         }
 
         if (resEl) resEl.textContent = 'Terhubung ✅';
-        updateSupabaseBadge(cfg.enabled ? 'SB: ON' : 'SB: READY', cfg.enabled ? 'ok' : 'off');
+        updateSupabaseBadge(cfg.enabled ? 'SUPABASE: ON' : 'SUPABASE: READY', cfg.enabled ? 'ok' : 'off');
         showOrderBanner('✅ Koneksi ke Supabase berhasil!', true);
       } catch (err) {
         if (resEl) resEl.textContent = 'Gagal ❌';
-        updateSupabaseBadge('SB: ERR', 'err');
+        updateSupabaseBadge('SUPABASE: ERR', 'err');
         showOrderBanner('Gagal konek ke Supabase: ' + err.message, false);
       }
     }
@@ -554,10 +550,10 @@
         });
 
         if (!res.ok) return false;
-        updateSupabaseBadge('SB: ON', 'ok');
+        updateSupabaseBadge('SUPABASE: ON', 'ok');
         return true;
       } catch (_) {
-        updateSupabaseBadge('SB: ERR', 'err');
+        updateSupabaseBadge('SUPABASE: ERR', 'err');
         return false;
       }
     }
@@ -581,13 +577,13 @@
 
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const rows = await res.json();
-        updateSupabaseBadge('SB: ON', 'ok');
+        updateSupabaseBadge('SUPABASE: ON', 'ok');
         if (Array.isArray(rows) && rows.length > 0 && rows[0].payload) {
           return rows[0].payload;
         }
         return null;
       } catch (_) {
-        updateSupabaseBadge('SB: ERR', 'err');
+        updateSupabaseBadge('SUPABASE: ERR', 'err');
         return null;
       }
     }
@@ -687,27 +683,12 @@
     }
 
     async function syncOrderAppearanceToCloud() {
-      if (!isKasirEditorMode) return;
+      if (!isKasirEditorMode || !hasValidSupabaseConfig()) return;
       isPushingOrderAppearance = true;
       try {
         const basePayload = buildCurrentPayloadObject();
         catalogState.rawRemotePayload = basePayload;
-
-        if (hasValidSupabaseConfig()) {
-          await pushPayloadToSupabase(basePayload);
-        }
-
-        if (catalogState.gsUrl) {
-          await fetch(catalogState.gsUrl, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              store_key: catalogState.storeKey,
-              payload: basePayload
-            })
-          });
-        }
+        await pushPayloadToSupabase(basePayload);
       } catch (_) {}
       finally {
         isPushingOrderAppearance = false;
@@ -960,7 +941,7 @@
       if (orderAutoRefreshTimer) clearInterval(orderAutoRefreshTimer);
       if (prefs.enabled) {
         orderAutoRefreshTimer = setInterval(() => {
-          if (!document.hidden) pullOrderCatalogFromSheets(false);
+          if (!document.hidden) pullOrderCatalogFromSupabase(false);
         }, prefs.intervalMs);
       }
     }
@@ -970,7 +951,7 @@
       const intervalMs = Number(document.getElementById('orderRefreshIntervalSelect')?.value) || 3000;
       localStorage.setItem(ORDER_PREFS_KEY, JSON.stringify({ enabled, intervalMs }));
       configureOrderAutoRefresh();
-      if (enabled) pullOrderCatalogFromSheets(false);
+      if (enabled) pullOrderCatalogFromSupabase(false);
     }
 
     function hydrateInitialLocalData() {
@@ -1021,31 +1002,16 @@
       }
     }
 
-    async function pullOrderCatalogFromSheets(showToastNotice = false) {
+    async function pullOrderCatalogFromSupabase(showToastNotice = false) {
       if (isPullingOrderCatalog || isPushingOrderAppearance) return;
-      if (!hasValidSupabaseConfig() && !catalogState.gsUrl) return;
+      if (!hasValidSupabaseConfig()) {
+        if (showToastNotice) showOrderBanner('Setelan Cloud Supabase belum aktif. Buka mode ?admin=1 untuk mengatur.', false);
+        return;
+      }
 
       isPullingOrderCatalog = true;
       try {
-        let remotePayload = null;
-        let sourceLabel = '';
-
-        if (hasValidSupabaseConfig()) {
-          remotePayload = await pullPayloadFromSupabase();
-          if (remotePayload) sourceLabel = 'Supabase';
-        }
-
-        if (!remotePayload && catalogState.gsUrl) {
-          const sep = catalogState.gsUrl.includes('?') ? '&' : '?';
-          const endpoint = `${catalogState.gsUrl}${sep}store=${encodeURIComponent(catalogState.storeKey)}&_t=${Date.now()}`;
-          const res = await fetch(endpoint, { method: 'GET', redirect: 'follow', cache: 'no-store' });
-          const json = await res.json();
-          if (json && json.ok && json.payload) {
-            remotePayload = json.payload;
-            sourceLabel = 'Sheets';
-          }
-        }
-
+        const remotePayload = await pullPayloadFromSupabase();
         if (remotePayload) {
           applyRemotePayloadToState(remotePayload);
           applyStoreHeaderAndLogo();
@@ -1054,13 +1020,13 @@
           syncTrackedOrdersWithCloud();
 
           const syncEl = document.getElementById('orderLastSyncText');
-          if (syncEl) syncEl.textContent = `Sync (${sourceLabel}): ${new Date().toLocaleTimeString('id-ID')}`;
-          if (showToastNotice) showOrderBanner(`Katalog, logo & status pesanan diperbarui via ${sourceLabel}.`, true);
+          if (syncEl) syncEl.textContent = `Supabase: ${new Date().toLocaleTimeString('id-ID')}`;
+          if (showToastNotice) showOrderBanner('Katalog, logo & status pesanan diperbarui dari Supabase.', true);
         } else if (showToastNotice) {
-          showOrderBanner('Belum ada data di cloud atau koneksi cloud belum aktif.', false);
+          showOrderBanner('Belum ada data pada store_key ini di Supabase.', false);
         }
       } catch (err) {
-        if (showToastNotice) showOrderBanner('Gagal sinkronisasi: ' + err.message, false);
+        if (showToastNotice) showOrderBanner('Gagal sinkronisasi Supabase: ' + err.message, false);
       } finally {
         isPullingOrderCatalog = false;
       }
@@ -1246,27 +1212,13 @@
         await pushPayloadToSupabase(basePayload);
       }
 
-      if (catalogState.gsUrl) {
-        try {
-          await fetch(catalogState.gsUrl, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({
-              store_key: catalogState.storeKey,
-              payload: basePayload
-            })
-          });
-        } catch (_) {}
-      }
-
       orderCart = [];
       renderOrderCart();
       document.getElementById('orderCustName').value = '';
       document.getElementById('orderCustPhone').value = '';
       document.getElementById('orderCustAddress').value = '';
       playNotificationChime();
-      showOrderBanner('✅ Pesanan terkirim! Pantau status (Diterima / Diproses / Siap Diambil) langsung di kartu atas tanpa perlu chat WA.', true);
+      showOrderBanner('✅ Pesanan terkirim ke Supabase! Pantau status langsung di kartu atas tanpa perlu chat WA.', true);
     }
 
     document.addEventListener('DOMContentLoaded', () => {
@@ -1281,7 +1233,7 @@
       renderOrderCart();
       renderLiveTrackedOrders(getTrackedOrders());
       configureOrderAutoRefresh();
-      pullOrderCatalogFromSheets(false);
+      pullOrderCatalogFromSupabase(false);
     });
   </script>
 </body>
