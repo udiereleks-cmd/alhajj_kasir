@@ -54,9 +54,39 @@
       object-fit: cover;
       display: block;
     }
+    @keyframes kasirPulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 116, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 116, 0); }
+    }
+    .kasir-alarm-pulse {
+      animation: kasirPulseBorder 1.3s infinite;
+    }
   </style>
 </head>
 <body class="min-h-screen">
+
+  <!-- Banner Alarm Pesanan Masuk (Muncul saat ada order baru pada HP Kasir) -->
+  <div id="kasirIncomingOrderModal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="order-card w-full max-w-md p-5 border-4 border-pink-600 kasir-alarm-pulse space-y-4 text-center">
+      <div class="w-16 h-16 mx-auto rounded-full bg-pink-600 text-white flex items-center justify-center text-3xl animate-bounce shadow-lg">
+        🔔
+      </div>
+      <div class="space-y-1">
+        <div class="inline-block px-3 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-black uppercase tracking-wider">
+          PESANAN ONLINE BARU MASUK!
+        </div>
+        <h3 id="alarmOrderCustomer" class="text-xl font-black text-slate-900">Pelanggan Baru</h3>
+        <p id="alarmOrderMeta" class="text-xs font-mono-code font-bold text-pink-600">#ORD-000000 • Rp 0</p>
+      </div>
+      <div id="alarmOrderItemsPreview" class="order-elevated p-3 text-left text-xs font-bold text-slate-800 max-h-36 overflow-y-auto space-y-1"></div>
+      <div class="grid grid-cols-1 gap-2 pt-1">
+        <button type="button" id="btnAcknowledgeAlarm"
+          class="w-full py-3.5 rounded-2xl btn-order-accent text-sm font-black shadow-lg active:scale-95 transition">
+          ✅ TERIMA &amp; MATIKAN ALARM
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- Floating Bottom Cart Bar (Mobile & Desktop UX) -->
   <div id="stickyBottomCartBar"
@@ -106,7 +136,7 @@
   <div id="orderConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3">
     <div class="order-card w-full max-w-md p-4 sm:p-5 space-y-3 text-xs max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black">🔐 Pengaturan Admin & Supabase</h3>
+        <h3 class="text-base font-black">🔐 Pengaturan Admin &amp; Supabase</h3>
         <button type="button" id="btnCloseConfigModal" class="px-2.5 py-1 rounded-lg bg-slate-100 font-extrabold">✕</button>
       </div>
       <p class="text-[11px] text-slate-600 leading-relaxed">
@@ -145,12 +175,57 @@
       </div>
       <div class="flex justify-end gap-2 pt-2">
         <button type="button" id="btnCancelConfigModal" class="px-3.5 py-2 rounded-xl bg-slate-100 font-extrabold">Batal</button>
-        <button type="button" id="btnSaveConfigModal" class="px-4 py-2 rounded-xl btn-order-accent font-extrabold">💾 Simpan & Sync</button>
+        <button type="button" id="btnSaveConfigModal" class="px-4 py-2 rounded-xl btn-order-accent font-extrabold">💾 Simpan &amp; Sync</button>
       </div>
     </div>
   </div>
 
   <div class="max-w-4xl mx-auto px-3.5 pt-3.5 space-y-3.5">
+
+    <!-- PANEL NOTIFIKASI SUARA KASIR (Otomatis muncul di HP Kasir / Mode ?kasir=1) -->
+    <section id="kasirSoundControlBar" class="hidden order-card p-3.5 border-2 border-amber-500/50 bg-amber-50/90 space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="kasirSoundIcon" class="text-xl">🔇</span>
+          <div>
+            <div class="font-black text-slate-900 flex items-center gap-1.5">
+              <span>Mode Kasir &amp; Alarm Pesanan</span>
+              <span id="kasirAudioStatusBadge" class="px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black">
+                SUARA TERKUNCI
+              </span>
+            </div>
+            <p id="kasirAudioHint" class="text-[11px] text-slate-600 font-semibold">
+              Browser HP memblokir suara otomatis sebelum disentuh. Klik tombol <b>Aktifkan Suara</b>!
+            </p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnUnlockKasirSound"
+            class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black shadow-sm active:scale-95 transition">
+            🔊 Aktifkan Suara
+          </button>
+          <button type="button" id="btnTestKasirSound"
+            class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 font-extrabold hover:bg-slate-50 transition">
+            🔔 Tes Bunyi
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-500/20">
+        <label class="inline-flex items-center gap-2 font-extrabold text-slate-800 cursor-pointer select-none">
+          <input id="kasirRepeatAlarmToggle" type="checkbox" checked class="w-4 h-4 rounded accent-pink-600" />
+          <span>🔁 Ulangi bunyi dering sampai pesanan ditekan "Terima"</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <span class="font-bold text-slate-600">Nada:</span>
+          <select id="kasirRingtoneSelect" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-extrabold text-slate-800">
+            <option value="bell" selected>🔔 Lonceng Kasir</option>
+            <option value="siren">🚨 Sirine Pesanan</option>
+            <option value="chime">🎵 Ting-Tong Toko</option>
+          </select>
+        </div>
+      </div>
+    </section>
 
     <!-- Header Toko -->
     <header class="order-card p-4 space-y-3">
@@ -206,7 +281,7 @@
       <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
         <label class="inline-flex items-center gap-2 font-extrabold text-slate-700 cursor-pointer select-none">
           <input id="orderAutoRefreshToggle" type="checkbox" checked class="w-4 h-4 rounded accent-pink-600" />
-          <span>⚡ Auto Refresh Stok & Status</span>
+          <span>⚡ Auto Refresh Stok &amp; Status</span>
         </label>
 
         <div class="flex items-center gap-2">
@@ -224,7 +299,7 @@
       <!-- Mode Kasir (Tampil jika URL memakai ?kasir=1 atau ?admin=1) -->
       <div id="kasirAppearanceControls" class="hidden pt-2.5 border-t border-slate-200/80 space-y-2.5 text-xs">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="font-extrabold text-slate-700">🎨 [Mode Admin] Logo, QRIS & Background Katalog</span>
+          <span class="font-extrabold text-slate-700">🎨 [Mode Admin] Logo, QRIS &amp; Background Katalog</span>
           <div class="flex flex-wrap items-center gap-1.5">
             <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 font-extrabold text-slate-800 cursor-pointer hover:border-pink-400 transition">
               🖼️ Logo
@@ -253,6 +328,21 @@
         </div>
       </div>
     </header>
+
+    <!-- Daftar Pesanan Masuk Live (Khusus HP Kasir ?kasir=1 / ?admin=1) -->
+    <section id="kasirLiveOrdersPanel" class="hidden order-card p-4 border-2 border-indigo-500/30 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📥</span>
+          <div>
+            <h2 class="text-sm font-black text-slate-900">Antrean Pesanan Masuk (HP Kasir)</h2>
+            <p class="text-[11px] text-slate-500">Pesanan baru otomatis membunyikan alarm di HP kasir</p>
+          </div>
+        </div>
+        <span id="kasirOrderTotalBadge" class="px-2.5 py-1 rounded-full bg-indigo-600 text-white text-xs font-black font-mono-code">0 Order</span>
+      </div>
+      <div id="kasirIncomingOrdersList" class="space-y-2 text-xs max-h-80 overflow-y-auto"></div>
+    </section>
 
     <!-- Navigasi Utama 2 Tab: Katalog Barang vs Pembayaran & Status -->
     <nav class="order-card p-1.5 grid grid-cols-2 gap-1.5 sticky top-2 z-30 shadow-md">
@@ -425,6 +515,7 @@
       const ORDER_LOGO_CACHE_KEY = 'alhajj_order_logo_cache_v1';
       const TRACKED_ORDERS_KEY = 'alhajj_customer_tracked_orders_v1';
       const ORDER_SB_CFG_KEY = 'alhajj_order_sb_cfg_v1';
+      const KASIR_SEEN_ORDERS_KEY = 'alhajj_kasir_seen_orders_v1';
 
       const DEFAULT_LOGO_SVG = `
         <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
@@ -481,6 +572,284 @@
       let isPushingAppearance = false;
       let orderLogoProtectUntil = 0;
       let orderAppearance = { bgPreset: 'pastel', bgPhotoDataUrl: '' };
+
+      // =========================================================================
+      // MESIN AUDIO KASIR (WEB AUDIO API + UNLOCK AUTOPLAY MOBILE + ALARM LOOP)
+      // =========================================================================
+      let sharedAudioCtx = null;
+      let isKasirAudioUnlocked = false;
+      let kasirAlarmLoopTimer = null;
+      let hasInitializedSeenOrders = false;
+      let knownKasirOrderIds = new Set();
+
+      function loadSeenOrderIds() {
+        try {
+          const raw = localStorage.getItem(KASIR_SEEN_ORDERS_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          if (Array.isArray(arr)) {
+            knownKasirOrderIds = new Set(arr.map(String));
+          }
+        } catch (_) {}
+      }
+
+      function saveSeenOrderIds() {
+        try {
+          const arr = Array.from(knownKasirOrderIds).slice(-200);
+          localStorage.setItem(KASIR_SEEN_ORDERS_KEY, JSON.stringify(arr));
+        } catch (_) {}
+      }
+
+      function getAudioContext() {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!sharedAudioCtx) {
+          sharedAudioCtx = new AudioCtx();
+        }
+        return sharedAudioCtx;
+      }
+
+      function updateKasirAudioStatusUI() {
+        const iconEl = document.getElementById('kasirSoundIcon');
+        const badgeEl = document.getElementById('kasirAudioStatusBadge');
+        const hintEl = document.getElementById('kasirAudioHint');
+        const btnUnlock = document.getElementById('btnUnlockKasirSound');
+        if (!badgeEl) return;
+
+        if (isKasirAudioUnlocked) {
+          if (iconEl) iconEl.textContent = '🔊';
+          badgeEl.textContent = 'SUARA AKTIF';
+          badgeEl.className = 'px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-black';
+          if (hintEl) hintEl.textContent = 'Siap! HP kasir akan berdering otomatis setiap ada pesanan masuk.';
+          if (btnUnlock) {
+            btnUnlock.textContent = '✅ Suara Siap';
+            btnUnlock.className = 'px-3 py-2 rounded-xl bg-emerald-600/15 text-emerald-800 border border-emerald-600/30 font-black';
+          }
+        } else {
+          if (iconEl) iconEl.textContent = '🔇';
+          badgeEl.textContent = 'SUARA TERKUNCI';
+          badgeEl.className = 'px-2 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-black animate-pulse';
+        }
+      }
+
+      async function unlockKasirAudio(playTestBeep) {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return false;
+          if (ctx.state === 'suspended') {
+            await ctx.resume();
+          }
+          // Putar buffer senyap 1 sampel agar Safari/Chrome HP membuka kunci audio
+          const buffer = ctx.createBuffer(1, 1, 22050);
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.connect(ctx.destination);
+          source.start(0);
+
+          isKasirAudioUnlocked = ctx.state === 'running';
+          updateKasirAudioStatusUI();
+
+          if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission().catch(() => {});
+          }
+
+          if (playTestBeep) {
+            playKasirAlarmTone();
+          }
+          return isKasirAudioUnlocked;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function playKasirAlarmTone() {
+        try {
+          if ('vibrate' in navigator) {
+            navigator.vibrate([350, 150, 350, 150, 500]);
+          }
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+
+          const ringtone = document.getElementById('kasirRingtoneSelect')?.value || 'bell';
+          const now = ctx.currentTime;
+
+          if (ringtone === 'siren') {
+            // Nada Sirine Pesanan Nyaring (2 kali naik-turun)
+            for (let i = 0; i < 2; i++) {
+              const start = now + i * 0.45;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(680, start);
+              osc.frequency.linearRampToValueAtTime(1180, start + 0.22);
+              osc.frequency.linearRampToValueAtTime(680, start + 0.42);
+              gain.gain.setValueAtTime(0.32, start);
+              gain.gain.exponentialRampToValueAtTime(0.01, start + 0.43);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(start);
+              osc.stop(start + 0.44);
+            }
+          } else if (ringtone === 'chime') {
+            // Nada Ting-Tong Toko (3 nada harmonis)
+            const notes = [659.25, 830.61, 987.77, 1318.51];
+            notes.forEach((freq, idx) => {
+              const start = now + idx * 0.16;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, start);
+              gain.gain.setValueAtTime(0.35, start);
+              gain.gain.exponentialRampToValueAtTime(0.005, start + 0.45);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(start);
+              osc.stop(start + 0.46);
+            });
+          } else {
+            // Lonceng Kasir Klasik (Ting-Ting! Ting-Ting!)
+            const pattern = [0, 0.18, 0.5, 0.68];
+            pattern.forEach((offset, idx) => {
+              const start = now + offset;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(idx % 2 === 0 ? 1046.5 : 1318.5, start);
+              gain.gain.setValueAtTime(0.38, start);
+              gain.gain.exponentialRampToValueAtTime(0.003, start + 0.25);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(start);
+              osc.stop(start + 0.26);
+            });
+          }
+        } catch (_) {}
+      }
+
+      function stopKasirAlarmLoop() {
+        if (kasirAlarmLoopTimer) {
+          clearInterval(kasirAlarmLoopTimer);
+          kasirAlarmLoopTimer = null;
+        }
+        document.getElementById('kasirIncomingOrderModal')?.classList.add('hidden');
+      }
+
+      function triggerKasirIncomingOrderAlarm(newOrders) {
+        if (!Array.isArray(newOrders) || newOrders.length === 0) return;
+        const latest = newOrders[0];
+        const code = latest.orderCode || latest.id || 'ORD-BARU';
+        const custName = latest.customerName || latest.name || 'Pelanggan Online';
+        const total = Number(latest.total || latest.grandTotal || 0);
+
+        // Tampilkan popup besar di layar HP kasir
+        const modal = document.getElementById('kasirIncomingOrderModal');
+        const custEl = document.getElementById('alarmOrderCustomer');
+        const metaEl = document.getElementById('alarmOrderMeta');
+        const itemsEl = document.getElementById('alarmOrderItemsPreview');
+
+        if (modal && custEl && metaEl && itemsEl) {
+          custEl.textContent = newOrders.length > 1
+            ? `${custName} (+${newOrders.length - 1} pesanan lainnya)`
+            : custName;
+          metaEl.textContent = `#${code} • ${latest.deliveryMethod || 'Ambil di Toko'} • ${formatRp(total)}`;
+          itemsEl.innerHTML = (latest.items || []).map(it =>
+            `<div>• ${escapeHtml(it.name)} <span class="font-mono-code text-pink-600">x${it.qty || it.quantity || 1}</span></div>`
+          ).join('') || '<div>Detail pesanan tersedia di antrean kasir.</div>';
+          modal.classList.remove('hidden');
+        }
+
+        // Notifikasi Sistem Android/iOS jika browser mendukung
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(`🔔 Pesanan Baru #${code}`, {
+              body: `${custName} • ${formatRp(total)} (${latest.deliveryMethod || 'Online'})`,
+              tag: 'kasir-new-order'
+            });
+          } catch (_) {}
+        }
+
+        // Bunyikan alarm sekarang & ulangi tiap 2.5 detik jika opsi repeat dicentang
+        playKasirAlarmTone();
+        const shouldRepeat = document.getElementById('kasirRepeatAlarmToggle')?.checked !== false;
+        if (shouldRepeat) {
+          if (kasirAlarmLoopTimer) clearInterval(kasirAlarmLoopTimer);
+          kasirAlarmLoopTimer = setInterval(() => {
+            playKasirAlarmTone();
+          }, 2500);
+        }
+      }
+
+      function checkForNewIncomingOrdersForKasir(ordersList) {
+        if (!Array.isArray(ordersList)) return;
+        const validOrders = ordersList.filter(o => o && (o.id || o.orderCode));
+
+        // Pada muatan pertama halaman, catat ID yang sudah ada agar pesanan lama tidak berbunyi
+        if (!hasInitializedSeenOrders) {
+          validOrders.forEach(o => knownKasirOrderIds.add(String(o.id || o.orderCode)));
+          saveSeenOrderIds();
+          hasInitializedSeenOrders = true;
+          return;
+        }
+
+        const newlyArrived = [];
+        validOrders.forEach(o => {
+          const oid = String(o.id || o.orderCode);
+          if (!knownKasirOrderIds.has(oid)) {
+            knownKasirOrderIds.add(oid);
+            newlyArrived.push(o);
+          }
+        });
+
+        if (newlyArrived.length > 0) {
+          saveSeenOrderIds();
+          // Bunyikan alarm jika mode kasir aktif ATAU halaman dibuka tanpa parameter khusus namun ada pesanan masuk
+          if (isKasirEditorMode) {
+            triggerKasirIncomingOrderAlarm(newlyArrived);
+          }
+        }
+      }
+
+      function renderKasirIncomingOrdersList() {
+        if (!isKasirEditorMode) return;
+        const panel = document.getElementById('kasirLiveOrdersPanel');
+        const listEl = document.getElementById('kasirIncomingOrdersList');
+        const badgeEl = document.getElementById('kasirOrderTotalBadge');
+        if (!panel || !listEl || !badgeEl) return;
+
+        panel.classList.remove('hidden');
+        const orders = Array.isArray(catalogState.onlineOrders) ? catalogState.onlineOrders : [];
+        badgeEl.textContent = `${orders.length} Order`;
+
+        if (orders.length === 0) {
+          listEl.innerHTML = `<div class="py-4 text-center text-slate-400 font-bold">Belum ada pesanan online masuk.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = orders.slice(0, 20).map(ord => {
+          const code = ord.orderCode || ord.id || '-';
+          const itemsStr = (ord.items || []).map(i => `${i.name} x${i.qty || i.quantity || 1}`).join(', ');
+          const timeStr = ord.createdAt
+            ? new Date(ord.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })
+            : '';
+          return `
+            <div class="order-elevated p-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-black text-slate-900 truncate">
+                  <span class="font-mono-code text-pink-600">#${escapeHtml(code)}</span> • ${escapeHtml(ord.customerName || 'Pelanggan')}
+                </div>
+                <span class="text-[10px] font-mono-code font-bold text-slate-500 shrink-0">${escapeHtml(timeStr)}</span>
+              </div>
+              <div class="text-[11px] text-slate-700 truncate">${escapeHtml(itemsStr)}</div>
+              <div class="flex items-center justify-between text-[11px] font-extrabold text-slate-600">
+                <span>${escapeHtml(ord.deliveryMethod || 'Ambil di Toko')} • ${escapeHtml(ord.paymentMethod || 'Tunai')}</span>
+                <span class="font-mono-code text-emerald-700">${formatRp(ord.total || ord.grandTotal || 0)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
       // =========================================================================
       // UTILITAS, AUDIO & VALIDASI
@@ -558,9 +927,9 @@
 
       function playClickPickSound() {
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
@@ -577,15 +946,15 @@
 
       function playNotificationChime() {
         try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const ctx = new AudioCtx();
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(660, ctx.currentTime);
           osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
-          gain.gain.setValueAtTime(0.16, ctx.currentTime);
+          gain.gain.setValueAtTime(0.22, ctx.currentTime);
           gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.42);
           osc.connect(gain);
           gain.connect(ctx.destination);
@@ -962,6 +1331,7 @@
 
         if (Array.isArray(payload.onlineOrders)) {
           catalogState.onlineOrders = payload.onlineOrders;
+          checkForNewIncomingOrdersForKasir(payload.onlineOrders);
         }
 
         if (!fromLocalFallback) {
@@ -976,6 +1346,7 @@
         renderCatalogGrid();
         syncCartWithLatestStock();
         renderTrackedOrders();
+        renderKasirIncomingOrdersList();
 
         const syncTimeEl = document.getElementById('orderLastSyncText');
         if (syncTimeEl) {
@@ -999,6 +1370,7 @@
         applyStoreHeaderAndLogo();
         renderCategoryPills();
         renderCatalogGrid();
+        renderKasirIncomingOrdersList();
       }
 
       async function pullLatestCatalogState() {
@@ -1570,6 +1942,10 @@
             await upsertStorePayloadToSupabase(latestPayload);
           }
 
+          // Tandai order buatan sendiri agar tidak memicu alarm jika mode kasir dibuka di perangkat yang sama
+          knownKasirOrderIds.add(String(orderCode));
+          saveSeenOrderIds();
+
           catalogState.onlineOrders = latestPayload.onlineOrders;
           catalogState.rawRemotePayload = latestPayload;
           try {
@@ -1601,6 +1977,7 @@
           renderCatalogGrid();
           renderCart();
           renderTrackedOrders();
+          renderKasirIncomingOrdersList();
           switchMainTab('checkout', true);
           playNotificationChime();
           showOrderBanner(`✅ Pesanan #${orderCode} berhasil dikirim ke kasir! Pantau status di atas atau klik tombol hijau untuk konfirmasi WA.`, true);
@@ -1628,7 +2005,8 @@
 
         const ms = Math.max(2000, Number(sel?.value || 3000));
         orderAutoRefreshTimer = setInterval(() => {
-          if (!document.hidden) pullLatestCatalogState();
+          // Pada mode kasir tetap sinkron meski layar redup agar notifikasi tetap masuk
+          if (!document.hidden || isKasirEditorMode) pullLatestCatalogState();
         }, ms);
       }
 
@@ -1655,6 +2033,27 @@
       }
 
       function bindEvents() {
+        // Buka kunci audio otomatis pada sentuhan pertama layar HP kasir
+        const autoUnlockHandler = () => {
+          if (!isKasirAudioUnlocked) {
+            unlockKasirAudio(false);
+          }
+        };
+        document.addEventListener('pointerdown', autoUnlockHandler, { passive: true });
+        document.addEventListener('keydown', autoUnlockHandler, { passive: true });
+
+        // Tombol Kontrol Suara Kasir
+        document.getElementById('btnUnlockKasirSound')?.addEventListener('click', () => {
+          unlockKasirAudio(true);
+        });
+        document.getElementById('btnTestKasirSound')?.addEventListener('click', async () => {
+          await unlockKasirAudio(false);
+          playKasirAlarmTone();
+        });
+        document.getElementById('btnAcknowledgeAlarm')?.addEventListener('click', () => {
+          stopKasirAlarmLoop();
+        });
+
         // Navigasi 2 Tab Utama
         document.getElementById('tabBtnCatalog')?.addEventListener('click', () => switchMainTab('catalog', false));
         document.getElementById('tabBtnCheckoutStatus')?.addEventListener('click', () => switchMainTab('checkout', false));
@@ -1844,8 +2243,10 @@
           }
         });
 
-        // Mode Kasir: Ganti Logo, QRIS & Background
+        // Mode Kasir: Ganti Logo, QRIS, Background & Panel Alarm Suara
         if (isKasirEditorMode) {
+          document.getElementById('kasirSoundControlBar')?.classList.remove('hidden');
+          document.getElementById('kasirLiveOrdersPanel')?.classList.remove('hidden');
           document.getElementById('kasirAppearanceControls')?.classList.remove('hidden');
 
           document.getElementById('orderLogoFileInput')?.addEventListener('change', async (e) => {
@@ -1903,6 +2304,7 @@
       // INISIALISASI APLIKASI
       // =========================================================================
       function init() {
+        loadSeenOrderIds();
         loadAppearancePrefs();
         applyBackgroundStyle();
 
