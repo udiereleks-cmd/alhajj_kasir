@@ -84,6 +84,8 @@
   <!-- HEADER -->
   <header class="sticky top-0 z-40 bg-[var(--bg-surface)]/95 backdrop-blur border-b border-[var(--border-subtle)] px-3.5 py-2.5">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="dashLogoWrap" class="w-10 h-10 rounded-2xl btn-accent flex items-center justify-center text-lg shrink-0 overflow-hidden">
           📺
         </div>
         <div class="min-w-0">
@@ -327,7 +329,13 @@
     const DEFAULT_ADMIN_PIN = '1234';
     const STATUS_LIST = ['Semua', 'Baru', 'Diterima', 'Diproses', 'Selesai', 'Ditolak'];
 
+    // Nilai bawaan agar link dashboard bisa lebih ringkas
+    const HARDCODED_SUPABASE_URL = 'https://ziftspprwfexikmlkecu.supabase.co';
+    const HARDCODED_SUPABASE_ANON_KEY = 'sb_publishable_eqAWop9h9QG-JUCb23fQsA_rh0A4FqI';
+    const HARDCODED_STORE_KEY = DEFAULT_STORE_KEY;
+
     let sbConfig = { url: '', anonKey: '', storeKey: DEFAULT_STORE_KEY, adminPin: DEFAULT_ADMIN_PIN };
+    let isSavingRemoteConfig = false;
     let storeData = {
       products: [],
       onlineOrders: [],
@@ -345,16 +353,34 @@
     let notaChannel = 'all';
     let supabaseClient = null;
 
-    function formatRp(num) {
-      return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
-    }
-
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
     }
 
     function getActiveAdminPin() {
       return String(storeData.settings?.adminPin || sbConfig.adminPin || DEFAULT_ADMIN_PIN).trim();
+    }
+
+    function applyBranding() {
+      const s = storeData.settings || {};
+      const storeName = s.storeName || 'Al-HAJJ_kasir.pro';
+      document.title = `${storeName} — Live Monitor`;
+      const titleEl = document.getElementById('dashStoreTitle');
+      if (titleEl) titleEl.textContent = `${storeName} — Live Monitor`;
+      const subEl = document.getElementById('dashStoreSub');
+      if (subEl) subEl.textContent = s.storeAddress || s.storeTagline || 'Pembaruan status pesanan real-time via Supabase Cloud';
+      const logoWrap = document.getElementById('dashLogoWrap');
+      if (logoWrap && s.appLogoDataUrl) {
+        logoWrap.innerHTML = `<img src="${escapeHtml(s.appLogoDataUrl)}" alt="Logo Toko" class="w-full h-full object-cover" />`;
+      }
+    }
+
+    function formatRp(num) {
+      return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
     }
 
     function openAdminGate(ev) {
@@ -362,7 +388,10 @@
       const modal = document.getElementById('adminPinModal');
       const input = document.getElementById('adminPinInput');
       if (!modal) return;
-      if (input) input.value = '';
+      if (input) {
+        input.value = '';
+        input.placeholder = 'PIN Admin (Default: 1234)';
+      }
       modal.classList.remove('hidden');
       modal.style.display = 'flex';
       setTimeout(() => { if (input) input.focus(); }, 60);
@@ -377,10 +406,13 @@
 
     function verifyAdminPin(e) {
       if (e) e.preventDefault();
-      const entered = (document.getElementById('adminPinInput')?.value || '').trim();
+      const inputEl = document.getElementById('adminPinInput');
+      const entered = (inputEl?.value || '').trim();
       if (entered !== getActiveAdminPin()) {
-        document.getElementById('adminPinInput').value = '';
-        document.getElementById('adminPinInput').placeholder = 'PIN salah! Coba lagi';
+        if (inputEl) {
+          inputEl.value = '';
+          inputEl.placeholder = 'PIN salah! Coba lagi';
+        }
         return;
       }
       closeAdminPinModal();
@@ -393,59 +425,35 @@
       cfgModal.style.display = 'flex';
     }
 
+    function toggleConfigModal() {
+      const cfgModal = document.getElementById('configModal');
+      if (!cfgModal) return;
+      const isHidden = cfgModal.classList.contains('hidden');
+      if (isHidden) {
+        cfgModal.classList.remove('hidden');
+        cfgModal.style.display = 'flex';
+      } else {
+        cfgModal.classList.add('hidden');
+        cfgModal.style.display = 'none';
+      }
+    }
+
     function initConfig() {
       const params = new URLSearchParams(window.location.search);
       let saved = {};
       try { saved = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || '{}'); } catch (_) {}
 
-      sbConfig.url = (params.get('sb_url') || saved.url || '').trim().replace(/\/+$/, '');
-      sbConfig.anonKey = (params.get('sb_key') || saved.anonKey || '').trim();
-      sbConfig.storeKey = (params.get('store') || saved.storeKey || DEFAULT_STORE_KEY).trim();
-      sbConfig.adminPin = (params.get('admin_pin') || saved.adminPin || DEFAULT_ADMIN_PIN).trim();
+      sbConfig = {
+        ...sbConfig,
+        ...saved,
+        url: (params.get('sb_url') || saved.url || HARDCODED_SUPABASE_URL || '').trim().replace(/\/+$/, ''),
+        anonKey: (params.get('sb_key') || saved.anonKey || HARDCODED_SUPABASE_ANON_KEY || '').trim(),
+        storeKey: (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim(),
+        adminPin: (params.get('admin_pin') || saved.adminPin || DEFAULT_ADMIN_PIN).trim()
+      };
 
-      if (params.get('store_name')) storeData.settings.storeName = params.get('store_name').trim();
-      if (params.get('store_addr')) storeData.settings.storeAddress = params.get('store_addr').trim();
-      if (params.get('logo') && /^data:image\//i.test(params.get('logo').trim())) {
-        storeData.settings.appLogoDataUrl = params.get('logo').trim();
-      }
-
-      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
       applyBranding();
-    }
-
-    function applyBranding() {
-      const s = storeData.settings || {};
-      const name = s.storeName || 'Al-HAJJ_kasir.pro';
-      document.title = `Live Monitor — ${name}`;
-      document.getElementById('dashStoreTitle').textContent = `${name} — Live Monitor`;
-      if (s.storeAddress) document.getElementById('dashStoreSub').textContent = s.storeAddress;
-      if (s.appLogoDataUrl) {
-        document.getElementById('dashLogoWrap').innerHTML = `<img src="${s.appLogoDataUrl}" alt="Logo" class="w-full h-full object-cover" />`;
-      }
-    }
-
-    function toggleConfigModal() {
-      const modal = document.getElementById('configModal');
-      const willOpen = modal.classList.contains('hidden');
-      if (willOpen) {
-        openAdminGate();
-        return;
-      }
-      modal.classList.add('hidden');
-      modal.style.display = 'none';
-    }
-
-    function saveConfigAndReload() {
-      sbConfig.url = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
-      sbConfig.anonKey = document.getElementById('cfgSbKey').value.trim();
-      sbConfig.storeKey = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
-      sbConfig.adminPin = document.getElementById('cfgAdminPin').value.trim() || DEFAULT_ADMIN_PIN;
-      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
-      supabaseClient = null;
-      const modal = document.getElementById('configModal');
-      modal.classList.add('hidden');
-      modal.style.display = 'none';
-      fetchDashboardData(true);
     }
 
     function getClient() {
@@ -458,80 +466,46 @@
       return supabaseClient;
     }
 
-    function isWithinPeriod(dateInput, period) {
-      if (!dateInput) return true;
-      const d = new Date(dateInput);
-      if (Number.isNaN(d.getTime())) return true;
-      const now = new Date();
-      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      if (period === 'daily') {
-        return d >= startToday;
+    function setSyncBadge(text, mode = 'ok') {
+      const badge = document.getElementById('dashSyncBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      if (mode === 'err') {
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700';
+      } else if (mode === 'warn') {
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700';
       }
-      if (period === 'weekly') {
-        const dayOfWeek = (startToday.getDay() + 6) % 7; // Senin = 0
-        const startWeek = new Date(startToday);
-        startWeek.setDate(startToday.getDate() - dayOfWeek);
-        return d >= startWeek;
-      }
-      if (period === 'monthly') {
-        const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-        return d >= startMonth;
-      }
-      return true;
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById('receiptModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
     }
 
     function setReportPeriod(period) {
       reportPeriod = period;
-      const map = { daily: 'repBtnDaily', weekly: 'repBtnWeekly', monthly: 'repBtnMonthly' };
-      Object.entries(map).forEach(([k, id]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.className = k === period
+      ['daily', 'weekly', 'monthly'].forEach(p => {
+        const btn = document.getElementById('repBtn' + p.charAt(0).toUpperCase() + p.slice(1));
+        if (!btn) return;
+        btn.className = p === period
           ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold btn-accent cursor-pointer'
           : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-[var(--text-secondary)] cursor-pointer';
       });
-      renderReports();
+      renderAllSections();
     }
 
-    function renderReports() {
-      const labelMap = { daily: 'Hari Ini', weekly: 'Minggu Ini (Senin–Sekarang)', monthly: 'Bulan Ini' };
-      document.getElementById('reportPeriodLabel').textContent = `Periode: ${labelMap[reportPeriod] || 'Hari Ini'}`;
-
-      const txList = (Array.isArray(storeData.transactions) ? storeData.transactions : [])
-        .filter(t => isWithinPeriod(t.createdAt || t.date || t.timestamp, reportPeriod));
-
-      const onlineOrders = (Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [])
-        .filter(o => o.status !== 'Ditolak' && isWithinPeriod(o.createdAt || o.date, reportPeriod));
-
-      const expenses = (Array.isArray(storeData.expenses) ? storeData.expenses : [])
-        .filter(e => isWithinPeriod(e.createdAt || e.date, reportPeriod));
-
-      const tokoSales = txList.reduce((acc, t) => acc + Number(t.total || t.grandTotal || t.amount || 0), 0);
-      const onlineSales = onlineOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
-      const omzetTotal = tokoSales + onlineSales;
-      const expenseTotal = expenses.reduce((acc, e) => acc + Number(e.amount || e.total || 0), 0);
-      const notaCount = txList.length + onlineOrders.length;
-      const netCash = omzetTotal - expenseTotal;
-
-      document.getElementById('repOmzetTotal').textContent = formatRp(omzetTotal);
-      document.getElementById('repOmzetBreakdown').textContent = `Toko: ${formatRp(tokoSales)} • Online: ${formatRp(onlineSales)}`;
-      document.getElementById('repOnlineTotal').textContent = formatRp(onlineSales);
-      document.getElementById('repOnlineCount').textContent = `${onlineOrders.length} pesanan`;
-      document.getElementById('repExpenseTotal').textContent = formatRp(expenseTotal);
-      document.getElementById('repExpenseCount').textContent = `${expenses.length} pengeluaran`;
-      document.getElementById('repNotaCount').textContent = String(notaCount);
-      document.getElementById('repProfitEst').textContent = `Selisih Kas: ${formatRp(netCash)}`;
-    }
-
-    function switchMonitorTab(tabKey) {
-      activeTab = tabKey;
-      document.querySelectorAll('#monitorTabBar button').forEach(btn => {
-        const isActive = btn.dataset.tab === tabKey;
+    function switchMonitorTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('#monitorTabBar [data-tab]').forEach(btn => {
+        const isActive = btn.getAttribute('data-tab') === tab;
         btn.className = isActive
           ? 'px-3.5 py-2 rounded-xl font-extrabold shrink-0 btn-accent cursor-pointer'
           : 'px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer';
       });
-
       const panels = {
         online: 'panelOnline',
         nota: 'panelNota',
@@ -541,436 +515,460 @@
         keluar: 'panelKeluar',
         pelanggan: 'panelPelanggan'
       };
-      Object.entries(panels).forEach(([k, id]) => {
+      Object.entries(panels).forEach(([key, id]) => {
         const el = document.getElementById(id);
-        if (el) el.classList.toggle('hidden', k !== tabKey);
+        if (el) el.classList.toggle('hidden', key !== tab);
       });
-
-      renderAllSubPanels();
-    }
-
-    function buildCombinedNotes() {
-      const tokoNotes = (Array.isArray(storeData.transactions) ? storeData.transactions : []).map((t, idx) => ({
-        id: t.id || t.invoiceNo || `TOKO-${idx + 1}`,
-        channel: 'toko',
-        channelLabel: 'Kasir Toko',
-        customerName: t.customerName || t.buyerName || 'Pelanggan Toko',
-        paymentMethod: t.paymentMethod || t.method || 'Tunai',
-        total: Number(t.total || t.grandTotal || t.amount || 0),
-        createdAt: t.createdAt || t.date || t.timestamp || '',
-        items: Array.isArray(t.items) ? t.items : (Array.isArray(t.cart) ? t.cart : []),
-        note: t.note || ''
-      }));
-
-      const onlineNotes = (Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : []).map((o, idx) => ({
-        id: o.id || o.orderCode || `ONL-${idx + 1}`,
-        channel: 'online',
-        channelLabel: `Online (${o.status || 'Baru'})`,
-        customerName: o.customerName || 'Pelanggan Online',
-        paymentMethod: o.paymentMethod || 'COD / QRIS',
-        total: Number(o.total || 0),
-        createdAt: o.createdAt || '',
-        items: Array.isArray(o.items) ? o.items : [],
-        note: o.address || o.note || ''
-      }));
-
-      return [...onlineNotes, ...tokoNotes].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
     }
 
     function setNotaChannel(ch) {
       notaChannel = ch;
-      ['all', 'toko', 'online'].forEach(k => {
-        const btn = document.getElementById('notaFilter' + k.charAt(0).toUpperCase() + k.slice(1));
-        if (btn) {
-          btn.className = k === ch
-            ? 'px-2.5 py-1 rounded-full font-extrabold btn-accent cursor-pointer'
-            : 'px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer';
-        }
+      const map = { all: 'notaFilterAll', toko: 'notaFilterToko', online: 'notaFilterOnline' };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = key === ch
+          ? 'px-2.5 py-1 rounded-full font-extrabold btn-accent cursor-pointer'
+          : 'px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer';
       });
-      renderNotas();
+      renderNotaList();
     }
 
-    function openReceiptModal(encodedNota) {
-      try {
-        const nota = JSON.parse(decodeURIComponent(encodedNota));
-        document.getElementById('receiptModalTitle').textContent = `🧾 Nota ${nota.channelLabel} — ${nota.customerName}`;
-        document.getElementById('receiptModalSub').textContent = `No. Nota: ${nota.id} • ${nota.createdAt ? new Date(nota.createdAt).toLocaleString('id-ID') : '-'}`;
-
-        const itemsHtml = (nota.items || []).length
-          ? nota.items.map(it => {
-              const name = it.name || it.productName || 'Item';
-              const qty = Number(it.qty || it.quantity || 1);
-              const price = Number(it.price || it.sellPrice || 0);
-              return `
-                <div class="flex items-center justify-between py-1.5 border-b border-[var(--border-subtle)] last:border-b-0">
-                  <div>
-                    <div class="font-bold">${escapeHtml(name)}</div>
-                    <div class="text-[11px] text-[var(--text-muted)] font-mono-code">${qty} x ${formatRp(price)}</div>
-                  </div>
-                  <div class="font-black font-mono-code">${formatRp(qty * price)}</div>
-                </div>`;
-            }).join('')
-          : `<div class="text-[var(--text-muted)] text-center py-2">Rincian item tidak tercatat pada nota ini.</div>`;
-
-        document.getElementById('receiptModalBody').innerHTML = `
-          <div class="app-elevated p-3 space-y-1">
-            <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Pembayaran</span><span class="font-extrabold">${escapeHtml(nota.paymentMethod)}</span></div>
-            ${nota.note ? `<div class="flex justify-between gap-2"><span class="text-[var(--text-secondary)] shrink-0">Catatan/Alamat</span><span class="font-bold text-right">${escapeHtml(nota.note)}</span></div>` : ''}
-          </div>
-          <div class="app-elevated p-3">${itemsHtml}</div>
-          <div class="flex items-center justify-between pt-1">
-            <span class="font-extrabold text-sm">Total Nota</span>
-            <span class="font-black text-base text-accent font-mono-code">${formatRp(nota.total)}</span>
-          </div>
-        `;
-        const m = document.getElementById('receiptModal');
-        m.classList.remove('hidden');
-        m.style.display = 'flex';
-      } catch (_) {}
+    function isWithinPeriod(dateStr, period) {
+      if (!dateStr) return true;
+      const dt = new Date(dateStr);
+      if (Number.isNaN(dt.getTime())) return true;
+      const now = new Date();
+      const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      if (period === 'daily') return dt >= startToday;
+      if (period === 'weekly') {
+        const startWeek = new Date(startToday);
+        startWeek.setDate(startToday.getDate() - 6);
+        return dt >= startWeek;
+      }
+      if (period === 'monthly') {
+        const startMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+        return dt >= startMonth;
+      }
+      return true;
     }
 
-    function closeReceiptModal() {
-      const m = document.getElementById('receiptModal');
-      m.classList.add('hidden');
-      m.style.display = 'none';
+    function renderAllSections() {
+      const orders = Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [];
+      const txList = Array.isArray(storeData.transactions) ? storeData.transactions : [];
+      const expenses = Array.isArray(storeData.expenses) ? storeData.expenses : [];
+      const products = Array.isArray(storeData.products) ? storeData.products : [];
+
+      const periodLabels = { daily: 'Periode: Hari Ini', weekly: 'Periode: 7 Hari Terakhir', monthly: 'Periode: Bulan Ini' };
+      const repLabel = document.getElementById('reportPeriodLabel');
+      if (repLabel) repLabel.textContent = periodLabels[reportPeriod] || 'Periode: Hari Ini';
+
+      const validOrders = orders.filter(o => o.status !== 'Ditolak' && isWithinPeriod(o.createdAt || o.date, reportPeriod));
+      const validTx = txList.filter(t => isWithinPeriod(t.createdAt || t.date, reportPeriod));
+      const validExp = expenses.filter(e => isWithinPeriod(e.createdAt || e.date, reportPeriod));
+
+      const onlineSum = validOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+      const tokoSum = validTx.reduce((acc, t) => acc + Number(t.total || 0), 0);
+      const omzetSum = onlineSum + tokoSum;
+      const expSum = validExp.reduce((acc, e) => acc + Number(e.amount ?? e.total ?? 0), 0);
+      const notaCount = validOrders.length + validTx.length;
+
+      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setText('repOmzetTotal', formatRp(omzetSum));
+      setText('repOmzetBreakdown', `Toko: ${formatRp(tokoSum)} • Online: ${formatRp(onlineSum)}`);
+      setText('repOnlineTotal', formatRp(onlineSum));
+      setText('repOnlineCount', `${validOrders.length} pesanan`);
+      setText('repExpenseTotal', formatRp(expSum));
+      setText('repExpenseCount', `${validExp.length} pengeluaran`);
+      setText('repNotaCount', String(notaCount));
+      setText('repProfitEst', `Kas Bersih: ${formatRp(omzetSum - expSum)}`);
+
+      setText('kpiBaru', String(orders.filter(o => o.status === 'Baru').length));
+      setText('kpiProses', String(orders.filter(o => o.status === 'Diterima' || o.status === 'Diproses').length));
+      setText('kpiSelesai', String(orders.filter(o => o.status === 'Selesai').length));
+      setText('kpiProduk', String(products.filter(p => Number(p.stock ?? p.qty ?? 0) <= 5).length));
+
+      renderOrdersMonitor();
+      renderNotaList();
+      renderProdukMonitor();
+      renderOpnameList();
+      renderSupplierDebts();
+      renderExpensesList();
+      renderCustomersList();
     }
 
-    function renderNotas() {
-      const allNotes = buildCombinedNotes().filter(n => notaChannel === 'all' || n.channel === notaChannel);
-      const grid = document.getElementById('notaListGrid');
-      if (!allNotes.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada nota transaksi untuk ditampilkan.</div>`;
+    function renderOrdersMonitor() {
+      const pillsEl = document.getElementById('statusFilterPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = STATUS_LIST.map(st => `
+          <button type="button" onclick="selectStatusFilter('${escapeHtml(st)}')"
+            class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 cursor-pointer ${st === activeFilter ? 'btn-accent' : 'app-elevated text-[var(--text-secondary)]'}">
+            ${escapeHtml(st)}
+          </button>`).join('');
+      }
+
+      const grid = document.getElementById('ordersMonitorGrid');
+      if (!grid) return;
+      const orders = (Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [])
+        .filter(o => activeFilter === 'Semua' || o.status === activeFilter);
+
+      if (!orders.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada pesanan online pada filter ini.</div>`;
         return;
       }
 
-      grid.innerHTML = allNotes.slice(0, 60).map(n => {
-        const encoded = encodeURIComponent(JSON.stringify(n));
-        const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
-        const badgeCls = n.channel === 'online' ? 'bg-purple-600 text-white' : 'bg-sky-600 text-white';
+      grid.innerHTML = orders.map(o => {
+        const itemsHtml = (o.items || []).map(i => `<div class="flex justify-between text-[11px]"><span>${escapeHtml(i.qty)}x ${escapeHtml(i.name)}</span><span class="font-mono-code">${formatRp(Number(i.price || 0) * Number(i.qty || 1))}</span></div>`).join('');
+        const nextStatuses = ['Baru', 'Diterima', 'Diproses', 'Selesai', 'Ditolak'].filter(s => s !== o.status);
+        const actionBtns = nextStatuses.map(st => `
+          <button type="button" onclick="updateOrderStatus('${escapeHtml(o.id)}', '${escapeHtml(st)}')"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold app-elevated hover:border-[var(--accent)] cursor-pointer">
+            ${escapeHtml(st)}
+          </button>`).join('');
+
         return `
-          <button type="button" onclick="openReceiptModal('${encoded}')" class="w-full text-left app-elevated p-3.5 space-y-1.5 hover:border-[var(--accent)] transition cursor-pointer">
+          <div class="app-elevated p-3.5 space-y-2.5 text-xs">
             <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-black text-xs sm:text-sm truncate">${escapeHtml(n.customerName)}</div>
-                <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${escapeHtml(String(n.id))} • ${timeStr}</div>
+              <div>
+                <div class="font-black text-sm font-mono-code">${escapeHtml(o.id)}</div>
+                <div class="text-[11px] font-bold">${escapeHtml(o.customerName || 'Pelanggan')} • ${escapeHtml(o.customerPhone || o.phone || '-')}</div>
+                <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(o.address || 'Ambil di Toko')}</div>
               </div>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${badgeCls}">${escapeHtml(n.channelLabel)}</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-black btn-accent">${escapeHtml(o.status || 'Baru')}</span>
             </div>
-            <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
-              <span class="text-[11px] font-bold text-[var(--text-muted)]">${(n.items || []).length} item • ${escapeHtml(n.paymentMethod)}</span>
-              <span class="text-sm font-black text-accent font-mono-code">${formatRp(n.total)}</span>
+            <div class="space-y-1 bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)]">${itemsHtml}</div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] font-bold text-[var(--text-secondary)]">${escapeHtml(o.paymentMethod || 'COD')}</span>
+              <span class="font-black text-sm text-accent font-mono-code">${formatRp(o.total)}</span>
             </div>
-          </button>`;
+            <div class="flex flex-wrap gap-1.5 pt-1 border-t border-[var(--border-subtle)]">${actionBtns}</div>
+          </div>`;
       }).join('');
     }
 
-    function renderProdukLakuDanMenipis() {
-      const products = Array.isArray(storeData.products) ? storeData.products : [];
-      const soldCounter = {};
-
-      const addItemCount = (items) => {
-        (items || []).forEach(it => {
-          const key = String(it.productId || it.id || it.name || '').trim();
-          const qty = Number(it.qty || it.quantity || 1);
-          if (key) soldCounter[key] = (soldCounter[key] || 0) + qty;
-        });
-      };
-
-      (storeData.transactions || []).forEach(t => addItemCount(t.items || t.cart || []));
-      (storeData.onlineOrders || []).filter(o => o.status !== 'Ditolak').forEach(o => addItemCount(o.items || []));
-
-      const ranked = [...products]
-        .map(p => {
-          const soldQty = soldCounter[String(p.id || '')] || soldCounter[String(p.name || '')] || Number(p.soldCount || p.sold || 0);
-          return { ...p, soldQty };
-        })
-        .sort((a, b) => b.soldQty - a.soldQty);
-
-      const topGrid = document.getElementById('topProductsGrid');
-      topGrid.innerHTML = ranked.length
-        ? ranked.slice(0, 9).map((p, idx) => `
-            <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
-              <div class="min-w-0">
-                <div class="font-black truncate">#${idx + 1} ${escapeHtml(p.name)}</div>
-                <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">Harga: ${formatRp(p.price || p.sellPrice || 0)} • Stok: ${Number(p.stock || 0)}</div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-black font-mono-code shrink-0">${p.soldQty} terjual</span>
-            </div>`).join('')
-        : `<div class="col-span-full text-center py-6 text-xs text-[var(--text-muted)] app-elevated">Belum ada data produk.</div>`;
-
-      const lowStock = products.filter(p => {
-        const stock = Number(p.stock ?? p.qty ?? 0);
-        const minStock = Number(p.minStock ?? p.reorderPoint ?? 5);
-        return stock <= minStock;
-      });
-
-      const lowGrid = document.getElementById('lowStockGrid');
-      lowGrid.innerHTML = lowStock.length
-        ? lowStock.map(p => {
-            const stock = Number(p.stock ?? p.qty ?? 0);
-            const isOut = stock <= 0;
-            return `
-              <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs border ${isOut ? 'border-rose-500/50' : 'border-amber-500/40'}">
-                <div class="min-w-0">
-                  <div class="font-black truncate">${escapeHtml(p.name)}</div>
-                  <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(p.category || 'Umum')}</div>
-                </div>
-                <span class="px-2.5 py-1 rounded-full text-[11px] font-black font-mono-code shrink-0 ${isOut ? 'bg-rose-600 text-white' : 'bg-amber-500 text-slate-950'}">
-                  ${isOut ? 'HABIS (0)' : `Sisa ${stock}`}
-                </span>
-              </div>`;
-          }).join('')
-        : `<div class="col-span-full text-center py-6 text-xs text-emerald-700 font-bold app-elevated">Semua stok produk masih aman.</div>`;
+    function selectStatusFilter(st) {
+      activeFilter = st;
+      renderOrdersMonitor();
     }
 
-    function renderOpname() {
-      const list = Array.isArray(storeData.stockOpnames) ? storeData.stockOpnames : [];
-      document.getElementById('opnameCountBadge').textContent = `${list.length} catatan`;
-      const grid = document.getElementById('opnameListGrid');
-      if (!list.length) {
-        grid.innerHTML = `<div class="text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada catatan opname IN / OUT.</div>`;
+    async function updateOrderStatus(orderId, newStatus) {
+      const client = getClient();
+      if (!client) return;
+      try {
+        const { data: row, error: readErr } = await client
+          .from('kasir_cloud_state')
+          .select('payload')
+          .eq('store_key', sbConfig.storeKey)
+          .maybeSingle();
+        if (readErr) throw readErr;
+
+        const payload = (row && row.payload) ? row.payload : storeData;
+        const orders = Array.isArray(payload.onlineOrders) ? payload.onlineOrders : [];
+        const updatedOrders = orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+        const updatedPayload = { ...payload, onlineOrders: updatedOrders };
+
+        const { error: writeErr } = await client
+          .from('kasir_cloud_state')
+          .upsert({
+            store_key: sbConfig.storeKey,
+            payload: updatedPayload,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'store_key' });
+        if (writeErr) throw writeErr;
+
+        storeData = { ...storeData, ...updatedPayload };
+        renderAllSections();
+      } catch (err) {
+        setSyncBadge('Gagal Update', 'err');
+      }
+    }
+
+    function renderNotaList() {
+      const grid = document.getElementById('notaListGrid');
+      if (!grid) return;
+
+      const onlineNotes = (Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : []).map(o => ({
+        channel: 'online',
+        id: o.id,
+        date: o.createdAt || o.date || '',
+        party: o.customerName || 'Pelanggan Online',
+        payment: o.paymentMethod || 'Online',
+        total: Number(o.total || 0),
+        items: o.items || [],
+        raw: o
+      }));
+
+      const tokoNotes = (Array.isArray(storeData.transactions) ? storeData.transactions : []).map(t => ({
+        channel: 'toko',
+        id: t.id || t.receiptNo || 'TRX-TOKO',
+        date: t.createdAt || t.date || '',
+        party: t.customerName || 'Kasir Toko',
+        payment: t.paymentMethod || t.payment || 'Tunai',
+        total: Number(t.total || 0),
+        items: t.items || [],
+        raw: t
+      }));
+
+      const combined = [...onlineNotes, ...tokoNotes]
+        .filter(n => notaChannel === 'all' || n.channel === notaChannel)
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+      if (!combined.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada nota transaksi.</div>`;
         return;
       }
 
-      grid.innerHTML = [...list].reverse().slice(0, 50).map(op => {
-        const rawType = String(op.type || op.direction || op.mode || '').toUpperCase();
-        const isIn = rawType.includes('IN') || rawType.includes('MASUK') || Number(op.diff || op.change || 0) > 0;
-        const qtyVal = Math.abs(Number(op.qty ?? op.diff ?? op.change ?? 0));
-        const timeStr = op.createdAt || op.date ? new Date(op.createdAt || op.date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+      grid.innerHTML = combined.map((n, idx) => `
+        <button type="button" onclick="openNotaDetail(${idx})" class="app-elevated p-3 text-left space-y-1.5 hover:border-[var(--accent)] cursor-pointer">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-xs font-mono-code">${escapeHtml(n.id)}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${n.channel === 'online' ? 'bg-accent-soft text-accent' : 'bg-sky-500/15 text-sky-700'}">${n.channel === 'online' ? 'ONLINE' : 'TOKO'}</span>
+          </div>
+          <div class="text-xs font-bold truncate">${escapeHtml(n.party)} • <span class="text-[var(--text-secondary)] font-normal">${escapeHtml(n.payment)}</span></div>
+          <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
+            <span class="text-[10px] text-[var(--text-muted)] font-mono-code">${escapeHtml(n.date ? new Date(n.date).toLocaleString('id-ID') : '-')}</span>
+            <span class="font-black text-xs text-emerald-600 font-mono-code">${formatRp(n.total)}</span>
+          </div>
+        </button>`).join('');
+
+      window.__currentRenderedNotas = combined;
+    }
+
+    function openNotaDetail(idx) {
+      const list = window.__currentRenderedNotas || [];
+      const nota = list[idx];
+      if (!nota) return;
+      const modal = document.getElementById('receiptModal');
+      document.getElementById('receiptModalTitle').textContent = `🧾 Nota ${nota.channel === 'online' ? 'Pembelian Online' : 'Kasir Toko'}`;
+      document.getElementById('receiptModalSub').textContent = `${nota.id} • ${nota.date ? new Date(nota.date).toLocaleString('id-ID') : '-'}`;
+      const itemsRows = (nota.items || []).map(i => `
+        <div class="flex justify-between py-1 border-b border-[var(--border-subtle)]">
+          <span>${escapeHtml(i.qty)}x ${escapeHtml(i.name)}</span>
+          <span class="font-mono-code font-bold">${formatRp(Number(i.price || 0) * Number(i.qty || 1))}</span>
+        </div>`).join('') || `<div class="text-[var(--text-muted)]">Tidak ada rincian item.</div>`;
+
+      document.getElementById('receiptModalBody').innerHTML = `
+        <div class="app-elevated p-3 space-y-1">
+          <div><b>Pelanggan:</b> ${escapeHtml(nota.party)}</div>
+          <div><b>Pembayaran:</b> ${escapeHtml(nota.payment)}</div>
+        </div>
+        <div class="app-elevated p-3 space-y-1">${itemsRows}</div>
+        <div class="flex justify-between items-center pt-1 text-sm font-black">
+          <span>Total Nota</span>
+          <span class="text-accent font-mono-code">${formatRp(nota.total)}</span>
+        </div>`;
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    function renderProdukMonitor() {
+      const products = Array.isArray(storeData.products) ? [...storeData.products] : [];
+      const soldCounter = {};
+      [...(storeData.transactions || []), ...(storeData.onlineOrders || [])].forEach(rec => {
+        (rec.items || []).forEach(item => {
+          const key = String(item.id || item.name || '').toLowerCase();
+          if (!key) return;
+          soldCounter[key] = (soldCounter[key] || 0) + Number(item.qty || 0);
+        });
+      });
+
+      const ranked = products
+        .map(p => {
+          const key = String(p.id || p.name || '').toLowerCase();
+          return { ...p, soldQty: soldCounter[key] || Number(p.soldCount || 0), stockVal: Number(p.stock ?? p.qty ?? 0) };
+        })
+        .sort((a, b) => b.soldQty - a.soldQty)
+        .slice(0, 6);
+
+      const topEl = document.getElementById('topProductsGrid');
+      if (topEl) {
+        topEl.innerHTML = ranked.length ? ranked.map(p => `
+          <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
+              <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">Stok: ${p.stockVal}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 font-black font-mono-code shrink-0">Laku ${p.soldQty}</span>
+          </div>`).join('') : `<div class="col-span-full text-xs text-[var(--text-muted)]">Belum ada data produk.</div>`;
+      }
+
+      const lowStock = products.filter(p => Number(p.stock ?? p.qty ?? 0) <= 5);
+      const lowEl = document.getElementById('lowStockGrid');
+      if (lowEl) {
+        lowEl.innerHTML = lowStock.length ? lowStock.map(p => {
+          const st = Number(p.stock ?? p.qty ?? 0);
+          return `
+            <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs border border-rose-500/25">
+              <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-black font-mono-code ${st <= 0 ? 'bg-rose-600 text-white' : 'bg-amber-500/20 text-amber-800'}">${st <= 0 ? 'Habis' : `Sisa ${st}`}</span>
+            </div>`;
+        }).join('') : `<div class="col-span-full text-xs text-emerald-700 font-bold">Semua stok produk aman.</div>`;
+      }
+    }
+
+    function renderOpnameList() {
+      const list = Array.isArray(storeData.stockOpnames) ? storeData.stockOpnames : [];
+      const badge = document.getElementById('opnameCountBadge');
+      if (badge) badge.textContent = `${list.length} catatan`;
+      const grid = document.getElementById('opnameListGrid');
+      if (!grid) return;
+      grid.innerHTML = list.length ? list.slice(0, 30).map(item => {
+        const type = String(item.type || item.mode || 'IN').toUpperCase();
+        const isOut = type === 'OUT' || type === 'KELUAR';
         return `
           <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
-              <div class="font-black truncate">${escapeHtml(op.productName || op.name || op.itemName || 'Produk')}</div>
-              <div class="text-[11px] text-[var(--text-secondary)] truncate">${escapeHtml(op.note || op.reason || '-')} • <span class="font-mono-code">${timeStr}</span></div>
+              <div class="font-extrabold truncate">${escapeHtml(item.productName || item.name || 'Barang')}</div>
+              <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(item.note || item.reason || '-')} • <span class="font-mono-code">${escapeHtml(item.date ? new Date(item.date).toLocaleString('id-ID') : '-')}</span></div>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-[11px] font-black font-mono-code shrink-0 ${isIn ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
-              ${isIn ? 'IN +' : 'OUT -'}${qtyVal}
-            </span>
+            <span class="px-2.5 py-1 rounded-full font-black font-mono-code shrink-0 ${isOut ? 'bg-rose-500/15 text-rose-700' : 'bg-emerald-500/15 text-emerald-700'}">${isOut ? 'OUT' : 'IN'} ${escapeHtml(item.qty ?? 0)}</span>
           </div>`;
-      }).join('');
+      }).join('') : `<div class="text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Belum ada data opname stok.</div>`;
     }
 
     function renderSupplierDebts() {
       const debts = Array.isArray(storeData.supplierDebts) ? storeData.supplierDebts : [];
-      const suppliers = Array.isArray(storeData.suppliers) ? storeData.suppliers : [];
-
-      const rows = debts.length
-        ? debts.map(d => ({
-            name: d.supplierName || d.name || 'Supplier',
-            phone: d.phone || d.contact || '',
-            amount: Number(d.remaining ?? d.amount ?? d.debt ?? 0),
-            status: d.status || (Number(d.remaining ?? d.amount ?? 0) > 0 ? 'Belum Lunas' : 'Lunas'),
-            note: d.note || d.invoiceNo || ''
-          }))
-        : suppliers
-            .filter(s => Number(s.debt || s.balance || 0) > 0)
-            .map(s => ({
-              name: s.name || 'Supplier',
-              phone: s.phone || '',
-              amount: Number(s.debt || s.balance || 0),
-              status: 'Belum Lunas',
-              note: s.address || ''
-            }));
-
-      const totalDebt = rows.reduce((sum, r) => sum + (r.status === 'Lunas' ? 0 : r.amount), 0);
-      document.getElementById('totalSupplierDebtText').textContent = formatRp(totalDebt);
+      const totalDebt = debts.reduce((sum, d) => sum + Number(d.remaining ?? d.amount ?? d.debt ?? 0), 0);
+      const totalEl = document.getElementById('totalSupplierDebtText');
+      if (totalEl) totalEl.textContent = formatRp(totalDebt);
 
       const grid = document.getElementById('supplierDebtGrid');
-      if (!rows.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-emerald-700 font-bold app-elevated">Tidak ada utang supplier aktif.</div>`;
-        return;
-      }
-
-      grid.innerHTML = rows.map(r => `
-        <div class="app-elevated p-3.5 space-y-1.5 text-xs">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="font-black text-sm">${escapeHtml(r.name)}</div>
-              <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(r.phone || r.note || '-')}</div>
-            </div>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${r.status === 'Lunas' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${escapeHtml(r.status)}</span>
+      if (!grid) return;
+      grid.innerHTML = debts.length ? debts.map(d => `
+        <div class="app-elevated p-3 space-y-1 text-xs">
+          <div class="flex justify-between font-extrabold">
+            <span>${escapeHtml(d.supplierName || d.name || 'Supplier')}</span>
+            <span class="text-rose-600 font-mono-code">${formatRp(d.remaining ?? d.amount ?? d.debt ?? 0)}</span>
           </div>
-          <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
-            <span class="text-[11px] font-bold text-[var(--text-muted)]">Sisa Tagihan</span>
-            <span class="text-sm font-black text-rose-600 font-mono-code">${formatRp(r.amount)}</span>
-          </div>
-        </div>`).join('');
+          <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(d.note || d.invoice || '-')}</div>
+        </div>`).join('') : `<div class="col-span-full text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Tidak ada utang supplier tercatat.</div>`;
     }
 
-    function renderExpenses() {
-      const list = Array.isArray(storeData.expenses) ? storeData.expenses : [];
-      const total = list.reduce((sum, e) => sum + Number(e.amount || e.total || 0), 0);
-      document.getElementById('totalExpensesBadge').textContent = formatRp(total);
+    function renderExpensesList() {
+      const expenses = Array.isArray(storeData.expenses) ? storeData.expenses : [];
+      const totalExp = expenses.reduce((sum, e) => sum + Number(e.amount ?? e.total ?? 0), 0);
+      const badge = document.getElementById('totalExpensesBadge');
+      if (badge) badge.textContent = formatRp(totalExp);
 
       const grid = document.getElementById('expensesListGrid');
-      if (!list.length) {
-        grid.innerHTML = `<div class="text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada catatan uang keluar.</div>`;
-        return;
-      }
-
-      grid.innerHTML = [...list].reverse().slice(0, 50).map(e => {
-        const timeStr = e.createdAt || e.date ? new Date(e.createdAt || e.date).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
-        return `
-          <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
-            <div class="min-w-0">
-              <div class="font-black truncate">${escapeHtml(e.title || e.category || e.note || 'Pengeluaran Toko')}</div>
-              <div class="text-[11px] text-[var(--text-secondary)] truncate">${escapeHtml(e.note || e.category || '-')} • <span class="font-mono-code">${timeStr}</span></div>
-            </div>
-            <span class="text-sm font-black text-rose-600 font-mono-code shrink-0">-${formatRp(e.amount || e.total || 0)}</span>
-          </div>`;
-      }).join('');
+      if (!grid) return;
+      grid.innerHTML = expenses.length ? expenses.slice(0, 30).map(e => `
+        <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${escapeHtml(e.title || e.category || e.note || 'Pengeluaran')}</div>
+            <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${escapeHtml(e.date ? new Date(e.date).toLocaleString('id-ID') : '-')}</div>
+          </div>
+          <span class="font-black text-rose-600 font-mono-code shrink-0">-${formatRp(e.amount ?? e.total ?? 0)}</span>
+        </div>`).join('') : `<div class="text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Belum ada catatan uang keluar.</div>`;
     }
 
-    function renderCustomers() {
-      const list = Array.isArray(storeData.customers) ? storeData.customers : [];
-      document.getElementById('totalCustomersBadge').textContent = `${list.length} pelanggan`;
+    function renderCustomersList() {
+      const customers = Array.isArray(storeData.customers) ? storeData.customers : [];
+      const badge = document.getElementById('totalCustomersBadge');
+      if (badge) badge.textContent = `${customers.length} pelanggan`;
+
       const grid = document.getElementById('customersListGrid');
-      if (!list.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada data pelanggan & poin.</div>`;
-        return;
-      }
-
-      grid.innerHTML = [...list]
-        .sort((a, b) => Number(b.points || b.poin || 0) - Number(a.points || a.poin || 0))
-        .map(c => {
-          const pts = Number(c.points ?? c.poin ?? 0);
-          const tier = c.tier || c.status || (pts >= 500 ? 'VIP Gold' : pts >= 100 ? 'Member Silver' : 'Reguler');
-          return `
-            <div class="app-elevated p-3.5 space-y-1.5 text-xs">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="font-black text-sm truncate">${escapeHtml(c.name || 'Pelanggan')}</div>
-                  <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${escapeHtml(c.phone || '-')}</div>
-                </div>
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-accent-soft text-accent shrink-0">${escapeHtml(tier)}</span>
-              </div>
-              <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
-                <span class="text-[11px] font-bold text-[var(--text-muted)]">Total Poin</span>
-                <span class="text-sm font-black text-emerald-600 font-mono-code">⭐ ${pts.toLocaleString('id-ID')} pts</span>
-              </div>
-            </div>`;
-        }).join('');
+      if (!grid) return;
+      grid.innerHTML = customers.length ? customers.map(c => `
+        <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${escapeHtml(c.name || 'Pelanggan')}</div>
+            <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${escapeHtml(c.phone || '-')}</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-accent-soft text-accent font-black font-mono-code shrink-0">${Number(c.points ?? c.point ?? 0)} Poin</span>
+        </div>`).join('') : `<div class="col-span-full text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Belum ada data pelanggan & poin.</div>`;
     }
 
-    function renderAllSubPanels() {
-      renderReports();
-      renderNotas();
-      renderProdukLakuDanMenipis();
-      renderOpname();
-      renderSupplierDebts();
-      renderExpenses();
-      renderCustomers();
-    }
+    async function saveConfigAndReload() {
+      const url = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
+      const anonKey = document.getElementById('cfgSbKey').value.trim();
+      const storeKey = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
+      const adminPin = document.getElementById('cfgAdminPin').value.trim() || DEFAULT_ADMIN_PIN;
+      if (!url || !anonKey) return;
 
-    async function fetchDashboardData() {
+      sbConfig = { url, anonKey, storeKey, adminPin };
+      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+      supabaseClient = null;
+      toggleConfigModal();
+      await fetchDashboardData(true);
+
       const client = getClient();
-      const badge = document.getElementById('dashSyncBadge');
+      if (client && !isSavingRemoteConfig) {
+        isSavingRemoteConfig = true;
+        try {
+          const { data: row } = await client
+            .from('kasir_cloud_state')
+            .select('payload')
+            .eq('store_key', sbConfig.storeKey)
+            .maybeSingle();
+          const currentPayload = (row && row.payload) ? row.payload : storeData;
+          const nextPayload = {
+            ...currentPayload,
+            settings: {
+              ...(currentPayload.settings || {}),
+              adminPin,
+              dashboardConfig: { url, anonKey, storeKey, adminPin }
+            }
+          };
+          await client
+            .from('kasir_cloud_state')
+            .upsert({
+              store_key: sbConfig.storeKey,
+              payload: nextPayload,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'store_key' });
+        } catch (_) {}
+        isSavingRemoteConfig = false;
+      }
+    }
 
+    async function fetchDashboardData(manual = false) {
+      const client = getClient();
       if (!client) {
-        badge.textContent = 'Belum Terhubung';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700';
-        document.getElementById('ordersMonitorGrid').innerHTML = `
-          <div class="col-span-full text-center py-6 px-3 text-xs app-elevated">
-            Klik ikon 🔒 di kanan atas untuk memasukkan PIN Admin & koneksi Supabase toko Anda.
-          </div>`;
+        setSyncBadge('Perlu Koneksi (🔒)', 'warn');
+        renderAllSections();
         return;
       }
-
       try {
         const { data, error } = await client
           .from('kasir_cloud_state')
           .select('payload, updated_at')
           .eq('store_key', sbConfig.storeKey)
           .maybeSingle();
-
         if (error) throw error;
 
         if (data && data.payload) {
+          const remoteCfg = data.payload.settings?.dashboardConfig;
+          if (remoteCfg && remoteCfg.url && remoteCfg.anonKey && manual) {
+            sbConfig = {
+              ...sbConfig,
+              url: String(remoteCfg.url).trim().replace(/\/+$/, ''),
+              anonKey: String(remoteCfg.anonKey).trim(),
+              storeKey: String(remoteCfg.storeKey || sbConfig.storeKey).trim(),
+              adminPin: String(remoteCfg.adminPin || sbConfig.adminPin).trim()
+            };
+            try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+          }
           storeData = {
             ...storeData,
             ...data.payload,
-            settings: { ...storeData.settings, ...(data.payload.settings || {}) }
+            settings: { ...(storeData.settings || {}), ...(data.payload.settings || {}) }
           };
           applyBranding();
-          renderDashboard();
-          renderAllSubPanels();
-          badge.textContent = 'Live • Terhubung';
-          badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700';
-          document.getElementById('lastUpdateText').textContent = `Update: ${new Date().toLocaleTimeString('id-ID')}`;
+          renderAllSections();
         }
+        const updEl = document.getElementById('lastUpdateText');
+        if (updEl) updEl.textContent = 'Update: ' + new Date().toLocaleTimeString('id-ID');
+        setSyncBadge('Live Cloud', 'ok');
       } catch (err) {
-        badge.textContent = 'Gagal Sync';
-        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700';
+        setSyncBadge('Error Konek', 'err');
       }
-    }
-
-    function setFilter(status) {
-      activeFilter = status;
-      renderDashboard();
-    }
-
-    function getStatusBadgeStyle(status) {
-      if (status === 'Baru') return 'bg-rose-600 text-white';
-      if (status === 'Diterima') return 'bg-sky-600 text-white';
-      if (status === 'Diproses') return 'bg-amber-500 text-slate-950';
-      if (status === 'Selesai') return 'bg-emerald-600 text-white';
-      return 'bg-slate-500 text-white';
-    }
-
-    function renderDashboard() {
-      const orders = Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [];
-      const products = Array.isArray(storeData.products) ? storeData.products : [];
-      const lowCount = products.filter(p => Number(p.stock ?? p.qty ?? 0) <= Number(p.minStock ?? 5)).length;
-
-      document.getElementById('kpiBaru').textContent = orders.filter(o => o.status === 'Baru').length;
-      document.getElementById('kpiProses').textContent = orders.filter(o => o.status === 'Diterima' || o.status === 'Diproses').length;
-      document.getElementById('kpiSelesai').textContent = orders.filter(o => o.status === 'Selesai').length;
-      document.getElementById('kpiProduk').textContent = lowCount;
-
-      document.getElementById('statusFilterPills').innerHTML = STATUS_LIST.map(st => `
-        <button type="button" onclick="setFilter('${st}')"
-          class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 cursor-pointer ${st === activeFilter ? 'btn-accent' : 'app-elevated text-[var(--text-secondary)]'}">
-          ${st}
-        </button>
-      `).join('');
-
-      const filtered = orders.filter(o => activeFilter === 'Semua' || o.status === activeFilter);
-      const grid = document.getElementById('ordersMonitorGrid');
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Tidak ada pesanan pada kategori "${escapeHtml(activeFilter)}".</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(o => {
-        const itemsSummary = (o.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
-        const timeStr = o.createdAt ? new Date(o.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
-        return `
-          <div class="app-elevated p-3.5 space-y-2 text-xs">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="font-black text-sm truncate">🛍️ ${escapeHtml(o.customerName)}</div>
-                <div class="text-[11px] text-[var(--text-secondary)] truncate">${escapeHtml(o.address || 'Ambil di Toko')} • <span class="font-mono-code">${timeStr}</span></div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-black shrink-0 ${getStatusBadgeStyle(o.status)}">${escapeHtml(o.status)}</span>
-            </div>
-            <div class="bg-[var(--bg-surface)] p-2.5 rounded-xl border border-[var(--border-subtle)] font-semibold">
-              ${escapeHtml(itemsSummary)}
-            </div>
-            <div class="flex items-center justify-between pt-0.5">
-              <span class="text-[11px] font-bold text-[var(--text-muted)]">${escapeHtml(o.paymentMethod || 'COD / QRIS')}</span>
-              <span class="text-sm font-black text-accent font-mono-code">${formatRp(o.total)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
     }
 
     window.addEventListener('DOMContentLoaded', () => {
       initConfig();
-      renderAllSubPanels();
-      fetchDashboardData();
-      setInterval(fetchDashboardData, 10000);
+      fetchDashboardData(false);
+      setInterval(() => fetchDashboardData(false), 10000);
     });
   </script>
 </body>
