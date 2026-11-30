@@ -399,16 +399,51 @@
       </div>
 
       <form onsubmit="submitOrderToSupabase(event)" class="space-y-3 pt-1 text-xs">
-        <!-- Alamat + Tombol GPS Pelanggan (Di-minimize agar ringkas) -->
-        <div class="app-elevated p-2.5 space-y-1.5">
+        <!-- NAMA PEMBELI & NO HP WA -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="custNameInput" class="block font-extrabold mb-1">Nama Pembeli *</label>
+            <input id="custNameInput" type="text" required placeholder="Contoh: Ibu Siti / Ahmad"
+              class="w-full app-input px-3 py-2.5 text-xs sm:text-sm font-bold" />
+          </div>
+          <div>
+            <label for="custWaInput" class="block font-extrabold mb-1">No. HP / WhatsApp *</label>
+            <input id="custWaInput" type="tel" required placeholder="Contoh: 081234567890"
+              class="w-full app-input px-3 py-2.5 text-xs sm:text-sm font-mono-code font-bold" />
+          </div>
+        </div>
+
+        <!-- CATATAN / AMBIL DI TOKO (BISA LANGSUNG KLIK ATAU DITULIS) -->
+        <div class="app-elevated p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <label class="font-extrabold text-xs">Alamat / Catatan Pengantaran *</label>
+            <label for="custAddressInput" class="font-extrabold text-xs">Catatan / Ambil di Toko *</label>
             <button type="button" onclick="toggleDeliveryDetails()" id="toggleDeliveryBtn"
               class="text-[11px] font-extrabold text-accent bg-[var(--bg-surface)] px-2.5 py-1 rounded-lg border border-[var(--border-subtle)] cursor-pointer">
               ▸ Opsi Alamat & GPS
             </button>
           </div>
-          <input id="custAddressInput" type="text" required value="Ambil di Toko" placeholder="Ambil di Toko atau isi alamat..."
+
+          <!-- Tombol Cepat Sekali Klik -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="applyQuickNote('Ambil di Toko')"
+              class="px-2.5 py-1 rounded-full text-[11px] font-extrabold btn-accent cursor-pointer">
+              🏪 Ambil di Toko
+            </button>
+            <button type="button" onclick="applyQuickNote('Ambil di Toko (Siang ini)')"
+              class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
+              ☀️ Ambil Siang
+            </button>
+            <button type="button" onclick="applyQuickNote('Ambil di Toko (Sore ini)')"
+              class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
+              🌆 Ambil Sore
+            </button>
+            <button type="button" onclick="applyQuickNote('Tolong pisahkan / plastikkan rapi')"
+              class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
+              🛍️ Plastikkan Rapi
+            </button>
+          </div>
+
+          <input id="custAddressInput" type="text" required value="Ambil di Toko" placeholder="Klik tombol di atas atau tulis catatan / alamat..."
             class="w-full app-input bg-white px-3 py-2 text-xs sm:text-sm font-semibold" />
 
           <div id="deliveryExtraPanel" class="hidden pt-1 space-y-1.5">
@@ -479,6 +514,7 @@
     // =========================================================================
     const LOCAL_CFG_KEY = 'alhajj_order_admin_locked_cfg_v2';
     const MY_ORDERS_KEY = 'alhajj_my_online_orders_v1';
+    const BUYER_PROFILE_KEY = 'alhajj_buyer_profile_v1';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
     const DEFAULT_ADMIN_PIN = '1234';
 
@@ -664,6 +700,32 @@
     }
 
     // =========================================================================
+    // PROFIL PEMBELI & CATATAN CEPAT
+    // =========================================================================
+    function restoreBuyerProfile() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(BUYER_PROFILE_KEY) || '{}');
+        const nameEl = document.getElementById('custNameInput');
+        const waEl = document.getElementById('custWaInput');
+        if (nameEl && saved.name) nameEl.value = saved.name;
+        if (waEl && saved.wa) waEl.value = saved.wa;
+      } catch (_) {}
+    }
+
+    function saveBuyerProfile(name, wa) {
+      try {
+        localStorage.setItem(BUYER_PROFILE_KEY, JSON.stringify({ name: name || '', wa: wa || '' }));
+      } catch (_) {}
+    }
+
+    function applyQuickNote(text) {
+      const input = document.getElementById('custAddressInput');
+      if (!input) return;
+      input.value = text;
+      input.focus();
+    }
+
+    // =========================================================================
     // KONTROL AKSES ADMIN (PIN KASIR)
     // =========================================================================
     function getActiveAdminPin() {
@@ -727,6 +789,7 @@
     window.handleBgUpload = handleBgUpload;
     window.clearCustomBgImage = clearCustomBgImage;
     window.toggleDeliveryDetails = toggleDeliveryDetails;
+    window.applyQuickNote = applyQuickNote;
 
     function toggleDeliveryDetails() {
       const panel = document.getElementById('deliveryExtraPanel');
@@ -1135,9 +1198,10 @@
           `Halo ${storePayload.settings?.storeName || 'Admin Toko'}, saya ingin konfirmasi pesanan:\n` +
           `ID Pesanan: ${o.id}\n` +
           `Nama: ${o.customerName}\n` +
+          `No. HP/WA: ${o.customerPhone || '-'}\n` +
           `Status Saat Ini: ${o.status}\n` +
           `Pembayaran: ${o.paymentMethod || '-'}\n` +
-          `Pengantaran: ${o.address || 'Ambil di Toko'}\n` +
+          `Catatan/Ambil: ${o.address || 'Ambil di Toko'}\n` +
           `Rincian:\n${itemsText}\n` +
           `Total: ${formatRp(o.total)}`
         );
@@ -1153,7 +1217,7 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="font-black text-sm font-mono-code">${escapeHtml(o.id)}</div>
-                <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(o.customerName)} • ${escapeHtml(o.paymentMethod || '-')}</div>
+                <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(o.customerName)} • ${escapeHtml(o.customerPhone || '-')} • ${escapeHtml(o.paymentMethod || '-')}</div>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[11px] font-black btn-accent">${escapeHtml(o.status || 'Baru')}</span>
             </div>
@@ -1446,6 +1510,13 @@
         return;
       }
 
+      const custName = (document.getElementById('custNameInput')?.value || '').trim();
+      const custWa = (document.getElementById('custWaInput')?.value || '').trim();
+      if (!custName || !custWa) {
+        showToast('⚠️ Data Pembeli', 'Isi Nama Pembeli dan No. HP / WhatsApp terlebih dahulu.', true);
+        return;
+      }
+
       const addrInput = (document.getElementById('custAddressInput')?.value || 'Ambil di Toko').trim();
       const fullAddress = customerGpsLink ? `${addrInput} (${customerGpsLink})` : addrInput;
       const total = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
@@ -1453,7 +1524,9 @@
 
       const newOrder = {
         id: orderId,
-        customerName: 'Pelanggan Online',
+        customerName: custName,
+        customerPhone: custWa,
+        phone: custWa,
         address: fullAddress,
         paymentMethod: selectedPaymentMethod,
         status: 'Baru',
@@ -1492,13 +1565,14 @@
         if (writeErr) throw writeErr;
 
         storePayload = { ...storePayload, ...updatedPayload };
+        saveBuyerProfile(custName, custWa);
         lastKnownOrderStatuses[orderId] = 'Baru';
         saveMyOrderId(orderId);
         clearCart();
         clearCustomerGps();
         renderMyOrders();
         playStatusUpdateChime();
-        showToast('🎉 Pesanan Terkirim', `Nomor pesanan ${orderId} berhasil dikirim ke kasir.`);
+        showToast('🎉 Pesanan Terkirim', `Nomor pesanan ${orderId} atas nama ${custName} berhasil dikirim.`);
       } catch (err) {
         showToast('❌ Gagal Kirim Pesanan', err.message || 'Terjadi kesalahan saat menyimpan ke Supabase.', true);
       } finally {
@@ -1512,6 +1586,7 @@
         lockBtn.addEventListener('click', openAdminGate);
       }
       initConfiguration();
+      restoreBuyerProfile();
       renderCart();
       loadStoreDataFromSupabase(false);
       document.addEventListener('pointerdown', ensureAudioContext, { once: true });
