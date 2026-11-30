@@ -1063,6 +1063,449 @@
       return supabaseClient;
     }
 
+    function setConnectionBadge(stateText, mode = 'warn') {
+      const badge = document.getElementById('cloudConnBadge');
+      if (!badge) return;
+      badge.textContent = stateText;
+      if (mode === 'ok') {
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700';
+      } else if (mode === 'err') {
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700';
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700';
+      }
+    }
+
+    function getMyOrderIds() {
+      try {
+        const list = JSON.parse(localStorage.getItem(MY_ORDERS_KEY) || '[]');
+        return Array.isArray(list) ? list : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveMyOrderId(orderId) {
+      if (!orderId) return;
+      const list = getMyOrderIds();
+      if (!list.includes(orderId)) {
+        list.unshift(orderId);
+        localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(list.slice(0, 20)));
+      }
+    }
+
+    function checkOrderStatusUpdates(orders) {
+      const myIds = getMyOrderIds();
+      if (!myIds.length) return;
+      let changed = false;
+      orders.forEach(o => {
+        if (!o || !o.id || !myIds.includes(o.id)) return;
+        const prev = lastKnownOrderStatuses[o.id];
+        if (prev && prev !== o.status) {
+          changed = true;
+          showToast('🔔 Status Pesanan Diperbarui', `Pesanan ${o.id} kini berstatus: ${o.status}`);
+        }
+        lastKnownOrderStatuses[o.id] = o.status;
+      });
+      if (changed) playStatusUpdateChime();
+    }
+
+    function renderMyOrders() {
+      const section = document.getElementById('myOrdersSection');
+      const container = document.getElementById('myOrdersList');
+      if (!section || !container) return;
+
+      const myIds = getMyOrderIds();
+      const allOrders = Array.isArray(storePayload.onlineOrders) ? storePayload.onlineOrders : [];
+      const mine = allOrders.filter(o => myIds.includes(o.id));
+
+      if (!mine.length) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      const steps = ['Baru', 'Diterima', 'Diproses', 'Selesai'];
+
+      container.innerHTML = mine.map(o => {
+        const currentStepIdx = steps.indexOf(o.status);
+        const waNum = normalizeWaNumber(sbConfig.storeWaNumber || storePayload.settings?.storePhone || '');
+        const itemsText = (o.items || []).map(i => `- ${i.qty}x ${i.name} (${formatRp(Number(i.price || 0) * Number(i.qty || 1))})`).join('\n');
+        const waMessage = encodeURIComponent(
+          `Halo ${storePayload.settings?.storeName || 'Admin Toko'}, saya ingin konfirmasi pesanan:\n` +
+          `ID Pesanan: ${o.id}\n` +
+          `Nama: ${o.customerName}\n` +
+          `Status Saat Ini: ${o.status}\n` +
+          `Pembayaran: ${o.paymentMethod || '-'}\n` +
+          `Pengantaran: ${o.address || 'Ambil di Toko'}\n` +
+          `Rincian:\n${itemsText}\n` +
+          `Total: ${formatRp(o.total)}`
+        );
+        const waHref = waNum ? `https://wa.me/${waNum}?text=${waMessage}` : '#';
+
+        const stepsHtml = steps.map((st, idx) => {
+          const active = currentStepIdx >= 0 && idx <= currentStepIdx;
+          return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black ${active ? 'step-dot-active' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]'}">${st}</span>`;
+        }).join('');
+
+        return `
+          <div class="app-elevated p-3.5 space-y-2.5 text-xs">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="font-black text-sm font-mono-code">${escapeHtml(o.id)}</div>
+                <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(o.customerName)} • ${escapeHtml(o.paymentMethod || '-')}</div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-black btn-accent">${escapeHtml(o.status || 'Baru')}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1">${stepsHtml}</div>
+            <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
+              <span class="font-black text-sm text-accent font-mono-code">${formatRp(o.total)}</span>
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer"
+                class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold ${waNum ? '' : 'opacity-50 pointer-events-none'}">
+                💬 Konfirmasi WA Toko
+              </a>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderCatalog() {
+      const products = Array.isArray(storePayload.products) ? storePayload.products : [];
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      const categories = ['Semua', ...new Set(products.map(p => (p.category || 'Umum').trim()).filter(Boolean))];
+      const pillsEl = document.getElementById('categoryPills');
+      if (pillsEl) {
+        pillsEl.innerHTML = categories.map(cat => `
+          <button type="button" onclick="selectCategory('${escapeHtml(cat)}')"
+            class="px-3 py-1 rounded-full text-xs font-extrabold shrink-0 cursor-pointer ${cat === selectedCategory ? 'btn-accent' : 'app-elevated text-[var(--text-secondary)]'}">
+            ${escapeHtml(cat)}
+          </button>`).join('');
+      }
+
+      const filtered = products.filter(p => {
+        const matchCat = selectedCategory === 'Semua' || (p.category || 'Umum') === selectedCategory;
+        const matchQuery = !query || String(p.name || '').toLowerCase().includes(query) || String(p.category || '').toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      const grid = document.getElementById('catalogGrid');
+      if (!grid) return;
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Tidak ada produk yang cocok.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const stock = Number(p.stock ?? p.qty ?? 0);
+        const price = Number(p.price ?? p.sellPrice ?? 0);
+        const isOut = stock <= 0;
+        const imgSrc = p.imageDataUrl || p.image || `https://placehold.co/400x300/f3f1fa/4b5563?text=${encodeURIComponent((p.name || 'Produk').slice(0, 14))}`;
+        const safeId = escapeHtml(String(p.id || p.name));
+
+        return `
+          <div class="app-elevated overflow-hidden flex flex-col justify-between text-xs">
+            <div onclick="handlePhotoClick('${safeId}')" class="product-photo-clickable cursor-pointer relative bg-white">
+              <img src="${imgSrc}" alt="${escapeHtml(p.name)}" onerror="this.src='https://placehold.co/400x300/f3f1fa/4b5563?text=Produk'" class="product-photo" />
+              <span class="absolute top-1.5 right-1.5 px-2 py-0.5 rounded-full text-[10px] font-black font-mono-code ${isOut ? 'bg-rose-600 text-white' : 'bg-black/65 text-white'}">
+                ${isOut ? 'Habis' : `Stok ${stock}`}
+              </span>
+            </div>
+            <div class="p-2.5 space-y-1.5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="font-extrabold text-xs leading-snug line-clamp-2">${escapeHtml(p.name)}</div>
+                <div class="text-[10px] text-[var(--text-muted)]">${escapeHtml(p.category || 'Umum')}</div>
+              </div>
+              <div class="flex items-center justify-between gap-1 pt-1">
+                <span class="font-black text-xs sm:text-sm text-accent font-mono-code">${formatRp(price)}</span>
+                <button type="button" ${isOut ? 'disabled' : ''} onclick="addToCart('${safeId}')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-black ${isOut ? 'bg-slate-300 text-slate-600 cursor-not-allowed' : 'btn-accent cursor-pointer'}">
+                  + Keranjang
+                </button>
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      renderCatalog();
+    }
+
+    function findProductById(id) {
+      const products = Array.isArray(storePayload.products) ? storePayload.products : [];
+      return products.find(p => String(p.id || p.name) === String(id)) || null;
+    }
+
+    function addToCart(productId, playSound = false) {
+      const prod = findProductById(productId);
+      if (!prod) return;
+      const stock = Number(prod.stock ?? prod.qty ?? 0);
+      if (stock <= 0) {
+        showToast('⚠️ Stok Habis', `${prod.name} sedang kosong.`, true);
+        return;
+      }
+
+      const id = String(prod.id || prod.name);
+      const price = Number(prod.price ?? prod.sellPrice ?? 0);
+      const existing = cart.find(item => item.id === id);
+
+      if (existing) {
+        if (existing.qty >= stock) {
+          showToast('⚠️ Batas Stok', `Maksimal ${stock} ${prod.name}.`, true);
+          return;
+        }
+        existing.qty += 1;
+      } else {
+        cart.push({ id, name: prod.name, price, qty: 1, stock });
+      }
+
+      if (playSound) playAddCartSound();
+      const totalQtyInCart = (cart.find(item => item.id === id)?.qty) || 1;
+      showFloatingProductAdded(prod.name, totalQtyInCart);
+      renderCart();
+    }
+
+    function handlePhotoClick(productId) {
+      addToCart(productId, true);
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = cart.findIndex(item => item.id === String(productId));
+      if (idx === -1) return;
+      const nextQty = cart[idx].qty + delta;
+      if (nextQty <= 0) {
+        cart.splice(idx, 1);
+      } else if (nextQty > cart[idx].stock) {
+        showToast('⚠️ Batas Stok', `Stok tersedia hanya ${cart[idx].stock}.`, true);
+        return;
+      } else {
+        cart[idx].qty = nextQty;
+      }
+      renderCart();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+    }
+
+    function renderCart() {
+      const listEl = document.getElementById('cartList');
+      const totalEl = document.getElementById('cartTotalText');
+      const floatBar = document.getElementById('floatingCartBar');
+      const floatCount = document.getElementById('floatingCartCount');
+      const floatTotal = document.getElementById('floatingCartTotal');
+
+      const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
+      const totalPrice = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
+
+      if (totalEl) totalEl.textContent = formatRp(totalPrice);
+
+      if (!cart.length) {
+        if (listEl) {
+          listEl.innerHTML = `<div class="text-center py-5 text-xs text-[var(--text-muted)] app-elevated">Keranjang masih kosong. Ketuk foto barang di katalog untuk menambahkan.</div>`;
+        }
+        if (floatBar) floatBar.classList.add('hidden');
+        return;
+      }
+
+      if (listEl) {
+        listEl.innerHTML = cart.map(item => `
+          <div class="app-elevated p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">${escapeHtml(item.name)}</div>
+              <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${formatRp(item.price)} / item</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateCartQty('${escapeHtml(item.id)}', -1)" class="w-7 h-7 rounded-lg bg-[var(--bg-surface)] font-black cursor-pointer">-</button>
+              <span class="w-6 text-center font-black font-mono-code">${item.qty}</span>
+              <button type="button" onclick="updateCartQty('${escapeHtml(item.id)}', 1)" class="w-7 h-7 rounded-lg btn-accent font-black cursor-pointer">+</button>
+            </div>
+          </div>`).join('');
+      }
+
+      if (floatBar) {
+        floatBar.classList.remove('hidden');
+        if (floatCount) floatCount.textContent = `🛒 ${totalQty} Item di Keranjang`;
+        if (floatTotal) floatTotal.textContent = `${formatRp(totalPrice)} • Lanjut Pesan →`;
+      }
+    }
+
+    function scrollToCheckout() {
+      const el = document.getElementById('checkoutSection');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      const btnCod = document.getElementById('payBtnCod');
+      const btnQris = document.getElementById('payBtnQris');
+      const qrisPanel = document.getElementById('qrisPaymentPanel');
+
+      if (method === 'QRIS') {
+        btnQris.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition';
+        btnCod.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition';
+        qrisPanel.classList.remove('hidden');
+      } else {
+        btnCod.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition';
+        btnQris.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition';
+        qrisPanel.classList.add('hidden');
+      }
+    }
+
+    function attachCustomerGps() {
+      if (!navigator.geolocation) {
+        showToast('⚠️ GPS Tidak Tersedia', 'Perangkat tidak mendukung GPS.', true);
+        return;
+      }
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lng = pos.coords.longitude.toFixed(6);
+          customerGpsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+          document.getElementById('custGpsText').textContent = `📍 GPS: ${lat}, ${lng}`;
+          document.getElementById('custGpsBadge').classList.remove('hidden');
+        },
+        (err) => {
+          showToast('❌ Gagal Ambil GPS', err.message || 'Izin lokasi ditolak.', true);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    function clearCustomerGps() {
+      customerGpsLink = '';
+      document.getElementById('custGpsBadge').classList.add('hidden');
+    }
+
+    async function loadStoreDataFromSupabase(showFeedback = false) {
+      const client = getClient();
+      if (!client) {
+        setConnectionBadge('Atur Supabase (🔒)', 'warn');
+        if (showFeedback) {
+          showToast('⚠️ Supabase Belum Diatur', 'Klik tombol 🔒 di kanan atas untuk memasukkan URL & Key Supabase.', true);
+        }
+        renderCatalog();
+        return;
+      }
+
+      try {
+        const { data, error } = await client
+          .from('kasir_cloud_state')
+          .select('payload, updated_at')
+          .eq('store_key', sbConfig.storeKey)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data && data.payload) {
+          const incomingOrders = Array.isArray(data.payload.onlineOrders) ? data.payload.onlineOrders : [];
+          checkOrderStatusUpdates(incomingOrders);
+
+          storePayload = {
+            ...storePayload,
+            ...data.payload,
+            onlineOrders: incomingOrders,
+            settings: {
+              ...storePayload.settings,
+              ...(data.payload.settings || {})
+            }
+          };
+
+          applyStoreBranding();
+          applyThemeAppearance();
+          renderCatalog();
+          renderMyOrders();
+          setConnectionBadge('Terhubung Cloud', 'ok');
+          if (showFeedback) showToast('✅ Tersinkron', 'Katalog & status pesanan diperbarui.');
+        } else {
+          setConnectionBadge('Store Kosong', 'warn');
+          renderCatalog();
+        }
+      } catch (err) {
+        setConnectionBadge('Gagal Konek', 'err');
+        if (showFeedback) {
+          showToast('❌ Koneksi Gagal', err.message || 'Periksa URL, Key, dan kebijakan tabel Supabase.', true);
+        }
+      }
+    }
+
+    async function submitOrderToSupabase(e) {
+      e.preventDefault();
+      if (!cart.length) {
+        showToast('⚠️ Keranjang Kosong', 'Pilih minimal 1 produk sebelum mengirim pesanan.', true);
+        return;
+      }
+
+      const client = getClient();
+      if (!client) {
+        showToast('⚠️ Belum Terhubung', 'Hubungkan Supabase terlebih dahulu melalui tombol 🔒.', true);
+        return;
+      }
+
+      const addrInput = (document.getElementById('custAddressInput')?.value || 'Ambil di Toko').trim();
+      const fullAddress = customerGpsLink ? `${addrInput} (${customerGpsLink})` : addrInput;
+      const total = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
+      const orderId = 'ORD-' + Date.now().toString().slice(-6);
+
+      const newOrder = {
+        id: orderId,
+        customerName: 'Pelanggan Online',
+        address: fullAddress,
+        paymentMethod: selectedPaymentMethod,
+        status: 'Baru',
+        total,
+        createdAt: new Date().toISOString(),
+        items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price }))
+      };
+
+      const btn = document.getElementById('submitOrderBtn');
+      if (btn) btn.disabled = true;
+
+      try {
+        const { data: latestRow, error: readErr } = await client
+          .from('kasir_cloud_state')
+          .select('payload')
+          .eq('store_key', sbConfig.storeKey)
+          .maybeSingle();
+
+        if (readErr) throw readErr;
+
+        const basePayload = (latestRow && latestRow.payload) ? latestRow.payload : storePayload;
+        const currentOrders = Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : [];
+        const updatedPayload = {
+          ...basePayload,
+          onlineOrders: [newOrder, ...currentOrders]
+        };
+
+        const { error: writeErr } = await client
+          .from('kasir_cloud_state')
+          .upsert({
+            store_key: sbConfig.storeKey,
+            payload: updatedPayload,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'store_key' });
+
+        if (writeErr) throw writeErr;
+
+        storePayload = { ...storePayload, ...updatedPayload };
+        lastKnownOrderStatuses[orderId] = 'Baru';
+        saveMyOrderId(orderId);
+        clearCart();
+        clearCustomerGps();
+        renderMyOrders();
+        playStatusUpdateChime();
+        showToast('🎉 Pesanan Terkirim', `Nomor pesanan ${orderId} berhasil dikirim ke kasir.`);
+      } catch (err) {
+        showToast('❌ Gagal Kirim Pesanan', err.message || 'Terjadi kesalahan saat menyimpan ke Supabase.', true);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       const lockBtn = document.getElementById('adminLockBtn');
       if (lockBtn) {
