@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id" data-theme="pastel-rose">
 <head>
@@ -127,11 +128,11 @@
   </header>
 
   <!-- MESSAGE BOX / TOAST NON-BLOCKING -->
-  <div id="toastBanner" style="position: fixed; top: 14px; right: 12px; z-index: 9999; max-width: min(340px, calc(100vw - 24px));" class="hidden app-card p-3 border-2 border-[var(--border-strong)] shadow-xl">
+  <div id="toastBanner" style="position: fixed; top: 14px; right: 12px; z-index: 9999; max-width: min(360px, calc(100vw - 24px));" class="hidden app-card p-3 border-2 border-[var(--border-strong)] shadow-xl">
     <div class="flex items-start justify-between gap-2">
       <div class="min-w-0">
         <div id="toastTitle" class="text-[11px] font-black text-emerald-600">✅ Informasi</div>
-        <div id="toastMessage" class="text-xs font-bold mt-0.5 leading-snug">Pesan sistem</div>
+        <div id="toastMessage" class="text-xs font-bold mt-0.5 leading-snug break-words">Pesan sistem</div>
       </div>
       <button type="button" onclick="hideToast()" class="text-xs font-extrabold text-[var(--text-muted)] px-1">✕</button>
     </div>
@@ -141,6 +142,30 @@
   <div id="floatingProductBanner" class="hidden floating-top-pill btn-accent px-4 py-2.5 rounded-full shadow-2xl border border-white/30 flex items-center gap-2 text-xs sm:text-sm font-black">
     <span>🛍️</span>
     <span id="floatingProductText" class="truncate">Produk masuk keranjang</span>
+  </div>
+
+  <!-- MODAL NOTA PESANAN PELANGGAN (LIHAT & SIMPAN) -->
+  <div id="customerReceiptModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.62);" class="hidden flex items-center justify-center p-3 overflow-y-auto">
+    <div class="app-card w-full max-w-md p-4 space-y-3 text-xs my-auto max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
+        <div>
+          <h2 class="text-sm font-black">🧾 Nota Pesanan Pelanggan</h2>
+          <p id="receiptModalMeta" class="text-[11px] text-[var(--text-secondary)] font-mono-code">-</p>
+        </div>
+        <button type="button" onclick="closeCustomerReceiptModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
+      </div>
+
+      <div id="receiptPaperContent" class="app-elevated p-3.5 space-y-2.5 rounded-2xl border border-[var(--border-strong)]"></div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button type="button" onclick="downloadCustomerReceiptTxt()" class="py-2.5 px-3 rounded-xl app-elevated font-extrabold border border-[var(--border-subtle)] cursor-pointer flex items-center justify-center gap-1.5">
+          <span>💾</span><span>Simpan Nota (.TXT)</span>
+        </button>
+        <button type="button" onclick="printCustomerReceipt()" class="py-2.5 px-3 rounded-xl btn-accent font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+          <span>🖨️</span><span>Cetak / Simpan PDF</span>
+        </button>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL PIN ADMIN KASIR -->
@@ -311,6 +336,20 @@
   <!-- MAIN CONTENT -->
   <main class="max-w-4xl mx-auto px-3.5 pt-4 space-y-4">
 
+    <!-- PEMBERITAHUAN PESANAN SELESAI & POIN BERTAMBAH -->
+    <section id="completedPointsNoticeBanner" class="hidden app-card p-3.5 border-2 border-emerald-500/45 bg-emerald-500/10">
+      <div class="flex items-start justify-between gap-2.5">
+        <div class="flex items-start gap-2.5 min-w-0">
+          <span class="text-xl leading-none mt-0.5">🎉</span>
+          <div class="min-w-0">
+            <div id="completedNoticeTitle" class="text-xs sm:text-sm font-black text-emerald-800">Pesanan Selesai & Poin Bertambah!</div>
+            <p id="completedNoticeDesc" class="text-xs font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">-</p>
+          </div>
+        </div>
+        <button type="button" onclick="dismissCompletedNotice()" class="text-xs font-extrabold text-[var(--text-secondary)] px-1.5 py-0.5 cursor-pointer">✕</button>
+      </div>
+    </section>
+
     <!-- KARTU INFO LOKASI GPS TOKO, CATATAN TOKO & KONTAK WA -->
     <section class="app-card p-3.5 space-y-2.5">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -345,6 +384,26 @@
           </p>
         </div>
       </div>
+
+      <!-- STATUS POIN LOYALITAS PELANGGAN (BERDASARKAN NO. HP) -->
+      <div id="memberPointBanner" class="hidden app-elevated p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="min-w-0">
+          <div class="font-black text-emerald-700">⭐ Member Terdaftar di Kasir</div>
+          <div id="memberPointDetail" class="text-[11px] font-bold text-[var(--text-primary)] mt-0.5">-</div>
+        </div>
+        <span id="memberPointBadge" class="px-3 py-1 rounded-full btn-accent font-mono-code font-black text-xs shrink-0">0 Poin</span>
+      </div>
+
+      <!-- PEMBERITAHUAN BILA NO. TELEPON BELUM TERDAFTAR DI APLIKASI KASIR -->
+      <div id="unregisteredPhoneNotice" class="hidden app-elevated p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 flex items-start gap-2.5 text-xs">
+        <span class="text-base leading-none mt-0.5">ℹ️</span>
+        <div class="min-w-0 flex-1">
+          <div id="unregisteredPhoneTitle" class="font-black text-amber-800">No. Telepon Belum Terdaftar di Aplikasi Kasir</div>
+          <p id="unregisteredPhoneDesc" class="text-[11px] font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">
+            Silahkan daftar ke kasir nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.
+          </p>
+        </div>
+      </div>
     </section>
 
     <!-- RIWAYAT & STATUS PESANAN SAYA (LIVE TRACKING + AUTO REFRESH + BUNYI NOTIFIKASI) -->
@@ -352,7 +411,7 @@
       <div class="flex items-center justify-between gap-2">
         <div>
           <div class="flex items-center gap-2">
-            <h3 class="text-sm sm:text-base font-black">📦 Status Pesanan Anda</h3>
+            <h3 class="text-sm sm:text-base font-black">📦 Status Pesanan & Nota Anda</h3>
             <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-extrabold">Auto-Sync 8d</span>
           </div>
           <p class="text-[11px] text-[var(--text-secondary)]">Otomatis diperbarui & berbunyi saat kasir memproses pesanan</p>
@@ -397,21 +456,28 @@
         <span class="text-sm font-extrabold">Total Pembayaran</span>
         <span id="cartTotalText" class="text-xl font-black text-accent font-mono-code">Rp 0</span>
       </div>
+      <div class="flex justify-between items-center text-[11px] font-bold text-emerald-700">
+        <span>⭐ Poin Member Kasir (Masuk saat Selesai)</span>
+        <span id="cartEstimatedPointsText" class="font-mono-code">+0 Poin</span>
+      </div>
 
       <form onsubmit="submitOrderToSupabase(event)" class="space-y-3 pt-1 text-xs">
         <!-- NAMA PEMBELI & NO HP WA -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label for="custNameInput" class="block font-extrabold mb-1">Nama Pembeli *</label>
-            <input id="custNameInput" type="text" required placeholder="Contoh: Ibu Siti / Ahmad"
+            <input id="custNameInput" type="text" required oninput="syncMemberLookupByPhone()" placeholder="Contoh: Ibu Siti / Ahmad"
               class="w-full app-input px-3 py-2.5 text-xs sm:text-sm font-bold" />
           </div>
           <div>
             <label for="custWaInput" class="block font-extrabold mb-1">No. HP / WhatsApp *</label>
-            <input id="custWaInput" type="tel" required placeholder="Contoh: 081234567890"
+            <input id="custWaInput" type="tel" required oninput="syncMemberLookupByPhone()" placeholder="Contoh: 081234567890"
               class="w-full app-input px-3 py-2.5 text-xs sm:text-sm font-mono-code font-bold" />
           </div>
         </div>
+        <p id="phoneMemberHint" class="text-[11px] text-[var(--text-secondary)] m-0 leading-snug">
+          Silahkan daftar ke kasir nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.
+        </p>
 
         <!-- CATATAN / AMBIL DI TOKO (BISA LANGSUNG KLIK ATAU DITULIS) -->
         <div class="app-elevated p-2.5 space-y-2">
@@ -517,10 +583,10 @@
     const BUYER_PROFILE_KEY = 'alhajj_buyer_profile_v1';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
     const DEFAULT_ADMIN_PIN = '1234';
+    const UNREGISTERED_POINT_MSG = 'Silahkan daftar ke kasir nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.';
 
-    // Opsional: Isi default jika ingin hardcode kredensial sebelum upload ke GitHub
-    const HARDCODED_SUPABASE_URL = '';
-    const HARDCODED_SUPABASE_ANON_KEY = '';
+    const HARDCODED_SUPABASE_URL = 'https://ziftspprwfexikmlkecu.supabase.co';
+    const HARDCODED_SUPABASE_ANON_KEY = 'sb_publishable_eqAWop9h9QG-JUCb23fQsA_rh0A4FqI';
     const HARDCODED_STORE_KEY = DEFAULT_STORE_KEY;
 
     let sbConfig = {
@@ -541,6 +607,8 @@
     let storePayload = {
       products: [],
       onlineOrders: [],
+      orders: [],
+      customers: [],
       settings: {
         storeName: 'Al-HAJJ_kasir.pro',
         storeTagline: 'POS Toko Sembako & Supabase Cloud',
@@ -603,10 +671,58 @@
     let tempBgPreset = 'pastel-rose';
     let lastKnownOrderStatuses = {};
     let audioCtx = null;
+    let activeReceiptOrder = null;
 
-    // =========================================================================
-    // HELPER EKSTRAKSI & KOMPRESI FOTO PRODUK / GAMBAR
-    // =========================================================================
+    function unwrapCloudPayload(rawPayload) {
+      if (!rawPayload) return {};
+      let obj = rawPayload;
+      if (typeof obj === 'string') {
+        try { obj = JSON.parse(obj); } catch (_) { return {}; }
+      }
+      if (!obj || typeof obj !== 'object') return {};
+      const nested = obj.state || obj.cloudState || obj.storeData || obj.payload || obj.data;
+      if (nested && typeof nested === 'object' && !Array.isArray(nested)) {
+        return { ...obj, ...nested };
+      }
+      return obj;
+    }
+
+    function extractProductsFromPayload(rawPayload) {
+      const payload = unwrapCloudPayload(rawPayload);
+      if (!payload || typeof payload !== 'object') return [];
+      const candidates = [
+        payload.products,
+        payload.items,
+        payload.catalog,
+        payload.inventory,
+        payload.goods,
+        payload.produk,
+        payload.barang
+      ];
+      for (const arr of candidates) {
+        if (Array.isArray(arr) && arr.length > 0) return arr;
+      }
+      return Array.isArray(payload.products) ? payload.products : [];
+    }
+
+    function extractAllOrdersFromPayload(rawPayload) {
+      const payload = unwrapCloudPayload(rawPayload);
+      if (!payload || typeof payload !== 'object') return [];
+      const primary = Array.isArray(payload.onlineOrders) ? payload.onlineOrders : [];
+      const secondary = Array.isArray(payload.orders) ? payload.orders : [];
+      const tertiary = Array.isArray(payload.incomingOrders) ? payload.incomingOrders : [];
+      const seen = new Set();
+      const merged = [];
+      [...primary, ...secondary, ...tertiary].forEach(o => {
+        if (!o || typeof o !== 'object') return;
+        const oid = String(o.id || o.orderId || o.code || '').trim();
+        if (!oid || seen.has(oid)) return;
+        seen.add(oid);
+        merged.push({ ...o, id: oid });
+      });
+      return merged;
+    }
+
     function extractProductPhotoSrc(product) {
       if (!product || typeof product !== 'object') return '';
       const candidates = [
@@ -637,7 +753,6 @@
         if (val.startsWith('data:image/') || val.startsWith('http://') || val.startsWith('https://') || val.startsWith('blob:') || val.startsWith('/')) {
           return val;
         }
-        // Jika string base64 mentah tanpa prefix data:image
         if (/^[A-Za-z0-9+/=]{120,}$/.test(val.replace(/\s+/g, ''))) {
           return 'data:image/jpeg;base64,' + val.replace(/\s+/g, '');
         }
@@ -675,9 +790,6 @@
       });
     }
 
-    // =========================================================================
-    // EFEK SUARA (KLIK PRODUK & NOTIFIKASI PERUBAHAN STATUS PESANAN)
-    // =========================================================================
     function ensureAudioContext() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -711,7 +823,7 @@
       try {
         const ctx = ensureAudioContext();
         if (!ctx) return;
-        const notes = [587.33, 783.99, 1046.50]; // D5 - G5 - C6
+        const notes = [587.33, 783.99, 1046.50];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -755,6 +867,97 @@
       return digits;
     }
 
+    function calculateEarnedPoints(totalAmount) {
+      const amount = Math.max(0, Number(totalAmount) || 0);
+      const step = Math.max(1000, Number(storePayload.settings?.pointStepAmount || storePayload.settings?.pointPerAmount || 10000));
+      const perStep = Math.max(1, Number(storePayload.settings?.pointsPerStep || 1));
+      return Math.floor(amount / step) * perStep;
+    }
+
+    function findRegisteredCustomerByPhone(phone) {
+      const target = normalizeWaNumber(phone);
+      if (!target) return null;
+      const list = Array.isArray(storePayload.customers) ? storePayload.customers : [];
+      return list.find(c => {
+        const cPhone = normalizeWaNumber(c.phone || c.wa || c.hp || c.mobile || c.tel || '');
+        return cPhone && cPhone === target;
+      }) || null;
+    }
+
+    function showCompletedPointsNotice(orderId, customerName, earnedPoints, totalPoints, isMemberRegistered = true) {
+      const banner = document.getElementById('completedPointsNoticeBanner');
+      const titleEl = document.getElementById('completedNoticeTitle');
+      const descEl = document.getElementById('completedNoticeDesc');
+      if (!banner || !descEl) return;
+
+      if (!isMemberRegistered) {
+        if (titleEl) titleEl.textContent = `✅ Pesanan ${orderId} Selesai (Poin Belum Otomatis Masuk)`;
+        descEl.textContent = `Terima kasih ${customerName || 'Pelanggan'}. ${UNREGISTERED_POINT_MSG}`;
+        banner.classList.remove('hidden');
+        return;
+      }
+
+      const ptsText = Number(earnedPoints || 0) > 0
+        ? `Poin bertambah +${Number(earnedPoints)} poin${Number.isFinite(Number(totalPoints)) ? ` (Total poin: ${Number(totalPoints)} poin)` : ''}.`
+        : 'Pesanan telah dinyatakan selesai oleh kasir.';
+
+      if (titleEl) titleEl.textContent = `🎉 Pesanan ${orderId} Selesai & Poin Bertambah!`;
+      descEl.textContent = `Terima kasih ${customerName || 'Pelanggan'}. ${ptsText}`;
+      banner.classList.remove('hidden');
+    }
+
+    function dismissCompletedNotice() {
+      const banner = document.getElementById('completedPointsNoticeBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function syncMemberLookupByPhone() {
+      const phoneInput = document.getElementById('custWaInput');
+      const nameInput = document.getElementById('custNameInput');
+      const banner = document.getElementById('memberPointBanner');
+      const unregBox = document.getElementById('unregisteredPhoneNotice');
+      const unregDesc = document.getElementById('unregisteredPhoneDesc');
+      const detailEl = document.getElementById('memberPointDetail');
+      const badgeEl = document.getElementById('memberPointBadge');
+      const hintEl = document.getElementById('phoneMemberHint');
+      const ptsEstEl = document.getElementById('cartEstimatedPointsText');
+
+      const rawPhone = (phoneInput?.value || '').trim();
+      const matched = findRegisteredCustomerByPhone(rawPhone);
+      const typedName = (nameInput?.value || '').trim();
+      const cartTotal = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
+      const bonusPts = calculateEarnedPoints(cartTotal);
+
+      if (matched) {
+        const kasirName = String(matched.name || matched.customerName || matched.fullName || typedName || 'Pelanggan').trim();
+        const currentPts = Number(matched.points ?? matched.point ?? matched.loyaltyPoints ?? 0);
+
+        if (banner) banner.classList.remove('hidden');
+        if (unregBox) unregBox.classList.add('hidden');
+        if (detailEl) {
+          const nameDiffNote = typedName && typedName.toLowerCase() !== kasirName.toLowerCase()
+            ? ` (Nama di kasir: "${kasirName}" akan dipakai otomatis)`
+            : ` (${kasirName})`;
+          detailEl.textContent = `No. HP cocok dengan data kasir${nameDiffNote}. Estimasi +${bonusPts} poin masuk saat pesanan Selesai.`;
+        }
+        if (badgeEl) badgeEl.textContent = `${currentPts} Poin (Selesai: +${bonusPts})`;
+        if (hintEl) hintEl.textContent = `Terhubung ke member kasir: ${kasirName} • Poin saat ini: ${currentPts} (bertambah saat Selesai)`;
+        if (ptsEstEl) ptsEstEl.textContent = `+${bonusPts} Poin`;
+      } else {
+        if (banner) banner.classList.add('hidden');
+        if (ptsEstEl) ptsEstEl.textContent = `0 Poin (Belum terdaftar)`;
+
+        if (rawPhone.length >= 6) {
+          if (unregBox) unregBox.classList.remove('hidden');
+          if (unregDesc) unregDesc.textContent = UNREGISTERED_POINT_MSG;
+          if (hintEl) hintEl.textContent = UNREGISTERED_POINT_MSG;
+        } else {
+          if (unregBox) unregBox.classList.add('hidden');
+          if (hintEl) hintEl.textContent = UNREGISTERED_POINT_MSG;
+        }
+      }
+    }
+
     function showToast(title, msg, isError = false) {
       const box = document.getElementById('toastBanner');
       const titleEl = document.getElementById('toastTitle');
@@ -763,16 +966,13 @@
       titleEl.className = isError ? 'text-[11px] font-black text-rose-600' : 'text-[11px] font-black text-emerald-600';
       box.classList.remove('hidden');
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add('hidden'), 4200);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 6000);
     }
 
     function hideToast() {
       document.getElementById('toastBanner').classList.add('hidden');
     }
 
-    // =========================================================================
-    // PROFIL PEMBELI & CATATAN CEPAT
-    // =========================================================================
     function restoreBuyerProfile() {
       try {
         const saved = JSON.parse(localStorage.getItem(BUYER_PROFILE_KEY) || '{}');
@@ -781,6 +981,7 @@
         if (nameEl && saved.name) nameEl.value = saved.name;
         if (waEl && saved.wa) waEl.value = saved.wa;
       } catch (_) {}
+      syncMemberLookupByPhone();
     }
 
     function saveBuyerProfile(name, wa) {
@@ -796,9 +997,178 @@
       input.focus();
     }
 
-    // =========================================================================
-    // KONTROL AKSES ADMIN (PIN KASIR)
-    // =========================================================================
+    function openCustomerReceiptModal(orderId) {
+      const allOrders = extractAllOrdersFromPayload(storePayload);
+      const order = allOrders.find(o => o.id === orderId);
+      if (!order) return;
+
+      activeReceiptOrder = order;
+      const modal = document.getElementById('customerReceiptModal');
+      const metaEl = document.getElementById('receiptModalMeta');
+      const bodyEl = document.getElementById('receiptPaperContent');
+      if (!modal || !bodyEl) return;
+
+      const storeName = storePayload.settings?.storeName || 'Al-HAJJ_kasir.pro';
+      const storeAddr = storePayload.settings?.storeAddress || '';
+      const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-';
+      const itemsHtml = (order.items || []).map(i => `
+        <div class="flex justify-between items-start gap-2 py-1 border-b border-dashed border-[var(--border-subtle)]">
+          <div class="min-w-0">
+            <div class="font-extrabold">${escapeHtml(i.name)}</div>
+            <div class="text-[11px] text-[var(--text-secondary)] font-mono-code">${escapeHtml(i.qty)} x ${formatRp(i.price)}</div>
+          </div>
+          <span class="font-mono-code font-black shrink-0">${formatRp(Number(i.price || 0) * Number(i.qty || 1))}</span>
+        </div>`).join('');
+
+      const isCompleted = String(order.status || '') === 'Selesai';
+      const isRejected = String(order.status || '') === 'Ditolak';
+      const matchedCust = findRegisteredCustomerByPhone(order.customerPhone || order.phone || '');
+      const isRegistered = Boolean(matchedCust || order.isRegisteredMember === true);
+      const earnedPts = isRegistered ? Number(order.pointsEarned ?? calculateEarnedPoints(order.total || 0)) : 0;
+      const liveCustPts = matchedCust ? Number(matchedCust.points ?? matchedCust.point ?? matchedCust.loyaltyPoints ?? 0) : null;
+
+      const pointSummaryText = isRejected
+        ? '❌ Pesanan Ditolak (0 Poin)'
+        : !isRegistered
+          ? `ℹ️ Belum terdaftar di kasir (${UNREGISTERED_POINT_MSG})`
+          : isCompleted
+            ? `⭐ Poin Bertambah: +${earnedPts} Poin`
+            : `⏳ Estimasi +${earnedPts} Poin (Masuk saat Selesai)`;
+
+      if (metaEl) metaEl.textContent = `${order.id} • ${dateText}`;
+      bodyEl.innerHTML = `
+        <div class="text-center border-b border-dashed border-[var(--border-subtle)] pb-2">
+          <div class="text-sm font-black">${escapeHtml(storeName)}</div>
+          ${storeAddr ? `<div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(storeAddr)}</div>` : ''}
+          <div class="text-[11px] font-mono-code mt-0.5">No. Nota: <b>${escapeHtml(order.id)}</b> • Status: <b>${escapeHtml(order.status || 'Baru')}</b></div>
+        </div>
+        <div class="space-y-1 text-[11px]">
+          <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Pembeli:</span><span class="font-extrabold">${escapeHtml(order.customerName || '-')}</span></div>
+          <div class="flex justify-between"><span class="text-[var(--text-secondary)]">No. HP/WA:</span><span class="font-mono-code font-bold">${escapeHtml(order.customerPhone || order.phone || '-')}</span></div>
+          <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Pembayaran:</span><span class="font-bold">${escapeHtml(order.paymentMethod || 'COD')}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-[var(--text-secondary)] shrink-0">Catatan/Ambil:</span><span class="font-bold text-right">${escapeHtml(order.address || 'Ambil di Toko')}</span></div>
+        </div>
+        <div class="pt-1">${itemsHtml}</div>
+        <div class="flex justify-between items-center pt-1 text-sm font-black">
+          <span>TOTAL</span>
+          <span class="text-accent font-mono-code">${formatRp(order.total)}</span>
+        </div>
+        <div class="app-card p-2.5 text-[11px] flex items-center justify-between gap-2">
+          <span class="font-bold ${isRejected ? 'text-rose-600' : (!isRegistered ? 'text-amber-800' : 'text-emerald-700')}">${pointSummaryText}</span>
+          ${liveCustPts !== null ? `<span class="font-mono-code font-black shrink-0">Saldo: ${liveCustPts} Poin</span>` : ''}
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+      modal.style.display = 'flex';
+    }
+
+    function closeCustomerReceiptModal() {
+      const modal = document.getElementById('customerReceiptModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.style.display = 'none';
+    }
+
+    function buildReceiptPlainText(order) {
+      const storeName = storePayload.settings?.storeName || 'Al-HAJJ_kasir.pro';
+      const storeAddr = storePayload.settings?.storeAddress || '';
+      const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-';
+      const lines = [
+        '========================================',
+        storeName,
+        ...(storeAddr ? [storeAddr] : []),
+        '----------------------------------------',
+        `No. Nota   : ${order.id}`,
+        `Tanggal    : ${dateText}`,
+        `Status     : ${order.status || 'Baru'}`,
+        `Pembeli    : ${order.customerName || '-'}`,
+        `No. HP/WA  : ${order.customerPhone || order.phone || '-'}`,
+        `Pembayaran : ${order.paymentMethod || 'COD'}`,
+        `Catatan    : ${order.address || 'Ambil di Toko'}`,
+        '----------------------------------------',
+        'RINCIAN BARANG:'
+      ];
+
+      (order.items || []).forEach(i => {
+        const sub = Number(i.price || 0) * Number(i.qty || 1);
+        lines.push(`- ${i.name} (${i.qty} x ${formatRp(i.price)}) = ${formatRp(sub)}`);
+      });
+
+      const isCompleted = String(order.status || '') === 'Selesai';
+      const isRejected = String(order.status || '') === 'Ditolak';
+      const matchedCust = findRegisteredCustomerByPhone(order.customerPhone || order.phone || '');
+      const isRegistered = Boolean(matchedCust || order.isRegisteredMember === true);
+      const earnedPts = (!isRegistered || isRejected) ? 0 : Number(order.pointsEarned ?? calculateEarnedPoints(order.total || 0));
+      lines.push('----------------------------------------');
+      lines.push(`TOTAL BAYAR: ${formatRp(order.total)}`);
+      lines.push(
+        isRejected
+          ? 'POIN DIDAPAT: 0 Poin (Ditolak)'
+          : !isRegistered
+            ? `POIN: Belum terdaftar. ${UNREGISTERED_POINT_MSG}`
+            : isCompleted
+              ? `POIN BERTAMBAH: +${earnedPts} Poin`
+              : `ESTIMASI POIN: +${earnedPts} Poin (Saat Selesai)`
+      );
+      if (matchedCust) {
+        lines.push(`SALDO POIN : ${Number(matchedCust.points ?? matchedCust.point ?? 0)} Poin`);
+      }
+      lines.push('========================================');
+      lines.push('Terima kasih telah berbelanja!');
+      return lines.join('\n');
+    }
+
+    function downloadCustomerReceiptTxt() {
+      if (!activeReceiptOrder) return;
+      const text = buildReceiptPlainText(activeReceiptOrder);
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Nota-${activeReceiptOrder.id}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('💾 Nota Disimpan', `File Nota-${activeReceiptOrder.id}.txt berhasil diunduh.`);
+    }
+
+    function printCustomerReceipt() {
+      if (!activeReceiptOrder) return;
+      const bodyHtml = document.getElementById('receiptPaperContent')?.innerHTML || '';
+      const win = window.open('', '_blank', 'width=420,height=640');
+      if (!win) {
+        window.print();
+        return;
+      }
+      win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <meta charset="UTF-8" />
+          <title>Nota ${escapeHtml(activeReceiptOrder.id)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 16px; color: #111; font-size: 13px; }
+            .flex { display: flex; justify-content: space-between; gap: 8px; }
+            .text-center { text-align: center; }
+            .font-bold, .font-extrabold, .font-black { font-weight: 700; }
+            .py-1 { padding: 4px 0; }
+            .pt-1, .pt-2 { padding-top: 8px; }
+            .pb-2 { padding-bottom: 8px; }
+            .border-b { border-bottom: 1px dashed #aaa; }
+          </style>
+        </head>
+        <body>${bodyHtml}</body>
+        </html>
+      `);
+      win.document.close();
+      win.focus();
+      setTimeout(() => {
+        win.print();
+      }, 150);
+    }
+
     function getActiveAdminPin() {
       return String(storePayload.settings?.adminPin || sbConfig.adminPin || DEFAULT_ADMIN_PIN).trim();
     }
@@ -861,6 +1231,12 @@
     window.clearCustomBgImage = clearCustomBgImage;
     window.toggleDeliveryDetails = toggleDeliveryDetails;
     window.applyQuickNote = applyQuickNote;
+    window.openCustomerReceiptModal = openCustomerReceiptModal;
+    window.closeCustomerReceiptModal = closeCustomerReceiptModal;
+    window.downloadCustomerReceiptTxt = downloadCustomerReceiptTxt;
+    window.printCustomerReceipt = printCustomerReceipt;
+    window.syncMemberLookupByPhone = syncMemberLookupByPhone;
+    window.dismissCompletedNotice = dismissCompletedNotice;
 
     function toggleDeliveryDetails() {
       const panel = document.getElementById('deliveryExtraPanel');
@@ -1222,6 +1598,81 @@
       }
     }
 
+    async function reconcileCompletedOrderPoints(orders, customers, client, activeStoreKey, rawBasePayload) {
+      const currentOrders = Array.isArray(orders) ? [...orders] : [];
+      const currentCustomers = Array.isArray(customers) ? [...customers] : [];
+      let mutated = false;
+
+      for (let idx = 0; idx < currentOrders.length; idx++) {
+        const ord = currentOrders[idx];
+        if (!ord || typeof ord !== 'object') continue;
+        const st = String(ord.status || '');
+        if (st !== 'Selesai') continue;
+        if (ord.pointsApplied === true) continue;
+
+        const earnedPts = Number(ord.pointsEarned ?? calculateEarnedPoints(ord.total || 0));
+        const normalizedWa = normalizeWaNumber(ord.customerPhone || ord.phone || ord.wa || '');
+        let finalPtsAfter = ord.customerPointsAfter ?? null;
+        let isMemberMatched = false;
+
+        if (normalizedWa) {
+          const cIdx = currentCustomers.findIndex(c => {
+            const cPhone = normalizeWaNumber(c.phone || c.wa || c.hp || c.mobile || c.tel || '');
+            return cPhone && cPhone === normalizedWa;
+          });
+          if (cIdx !== -1) {
+            isMemberMatched = true;
+            const cust = currentCustomers[cIdx];
+            const kasirName = String(cust.name || cust.customerName || cust.fullName || ord.customerName || 'Pelanggan').trim();
+            const prevPts = Number(cust.points ?? cust.point ?? cust.loyaltyPoints ?? 0);
+            const nextPts = prevPts + Math.max(0, earnedPts);
+            currentCustomers[cIdx] = {
+              ...cust,
+              name: kasirName,
+              points: nextPts,
+              point: nextPts,
+              lastOrderAt: new Date().toISOString()
+            };
+            finalPtsAfter = nextPts;
+            ord.customerName = kasirName;
+            ord.customer = kasirName;
+          }
+        }
+
+        currentOrders[idx] = {
+          ...ord,
+          isRegisteredMember: isMemberMatched,
+          pointsEarned: isMemberMatched ? earnedPts : 0,
+          customerPointsAfter: isMemberMatched ? finalPtsAfter : null,
+          pointsApplied: true,
+          pointsAppliedAt: new Date().toISOString()
+        };
+        mutated = true;
+      }
+
+      if (mutated && client) {
+        try {
+          const nextPayload = {
+            ...rawBasePayload,
+            customers: currentCustomers,
+            onlineOrders: currentOrders,
+            orders: Array.isArray(rawBasePayload.orders) ? currentOrders : rawBasePayload.orders
+          };
+          await client
+            .from('kasir_cloud_state')
+            .upsert({
+              store_key: activeStoreKey,
+              payload: nextPayload,
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'store_key' });
+        } catch (err) {
+          console.warn('Gagal sinkronisasi poin pesanan selesai:', err);
+        }
+      }
+
+      return { orders: currentOrders, customers: currentCustomers, mutated };
+    }
+
     function checkOrderStatusUpdates(orders) {
       const myIds = getMyOrderIds();
       if (!myIds.length) return;
@@ -1231,7 +1682,31 @@
         const prev = lastKnownOrderStatuses[o.id];
         if (prev && prev !== o.status) {
           changed = true;
-          showToast('🔔 Status Pesanan Diperbarui', `Pesanan ${o.id} kini berstatus: ${o.status}`);
+          if (o.status === 'Selesai') {
+            const matchedCust = findRegisteredCustomerByPhone(o.customerPhone || o.phone || '');
+            const isRegistered = Boolean(matchedCust || o.isRegisteredMember === true);
+            const earned = isRegistered ? Number(o.pointsEarned ?? calculateEarnedPoints(o.total || 0)) : 0;
+            const totalPts = matchedCust
+              ? Number(matchedCust.points ?? matchedCust.point ?? matchedCust.loyaltyPoints ?? 0)
+              : o.customerPointsAfter;
+
+            showCompletedPointsNotice(o.id, o.customerName || 'Pelanggan', earned, totalPts, isRegistered);
+            if (isRegistered) {
+              showToast(
+                '🎉 Pesanan Selesai & Poin Bertambah',
+                `Pesanan ${o.id} sudah Selesai! +${earned} poin ditambahkan${Number.isFinite(Number(totalPts)) ? ` (Total: ${Number(totalPts)} poin)` : ''}.`
+              );
+            } else {
+              showToast(
+                '✅ Pesanan Selesai',
+                `Pesanan ${o.id} selesai. ${UNREGISTERED_POINT_MSG}`
+              );
+            }
+          } else if (o.status === 'Ditolak') {
+            showToast('❌ Pesanan Ditolak', `Pesanan ${o.id} ditolak oleh kasir (poin tidak ditambahkan).`, true);
+          } else {
+            showToast('🔔 Status Pesanan Diperbarui', `Pesanan ${o.id} kini berstatus: ${o.status}`);
+          }
         }
         lastKnownOrderStatuses[o.id] = o.status;
       });
@@ -1244,7 +1719,7 @@
       if (!section || !container) return;
 
       const myIds = getMyOrderIds();
-      const allOrders = Array.isArray(storePayload.onlineOrders) ? storePayload.onlineOrders : [];
+      const allOrders = extractAllOrdersFromPayload(storePayload);
       const mine = allOrders.filter(o => myIds.includes(o.id));
 
       if (!mine.length) {
@@ -1257,6 +1732,11 @@
 
       container.innerHTML = mine.map(o => {
         const currentStepIdx = steps.indexOf(o.status);
+        const isCompleted = String(o.status || '') === 'Selesai';
+        const isRejected = String(o.status || '') === 'Ditolak';
+        const matchedCust = findRegisteredCustomerByPhone(o.customerPhone || o.phone || '');
+        const isRegistered = Boolean(matchedCust || o.isRegisteredMember === true);
+        const earnedPts = isRegistered ? Number(o.pointsEarned ?? calculateEarnedPoints(o.total || 0)) : 0;
         const waNum = normalizeWaNumber(sbConfig.storeWaNumber || storePayload.settings?.storePhone || '');
         const itemsText = (o.items || []).map(i => `- ${i.qty}x ${i.name} (${formatRp(Number(i.price || 0) * Number(i.qty || 1))})`).join('\n');
         const waMessage = encodeURIComponent(
@@ -1277,6 +1757,14 @@
           return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black ${active ? 'step-dot-active' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]'}">${st}</span>`;
         }).join('');
 
+        const pointNoticeBadge = isRejected
+          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/15 text-rose-700">0 Poin (Ditolak)</span>`
+          : !isRegistered
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-800">Belum Terdaftar di Kasir</span>`
+            : isCompleted
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700">⭐ +${earnedPts} Poin Bertambah</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-800">⏳ +${earnedPts} Poin saat Selesai</span>`;
+
         return `
           <div class="app-elevated p-3.5 space-y-2.5 text-xs">
             <div class="flex items-start justify-between gap-2">
@@ -1286,13 +1774,20 @@
               </div>
               <span class="px-2.5 py-1 rounded-full text-[11px] font-black btn-accent">${escapeHtml(o.status || 'Baru')}</span>
             </div>
-            <div class="flex flex-wrap items-center gap-1">${stepsHtml}</div>
-            <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
+            <div class="flex flex-wrap items-center gap-1">${stepsHtml} ${pointNoticeBadge}</div>
+            ${!isRegistered && !isRejected ? `<div class="text-[11px] font-bold text-amber-800 bg-amber-500/10 px-2.5 py-1.5 rounded-lg">${escapeHtml(UNREGISTERED_POINT_MSG)}</div>` : ''}
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border-subtle)]">
               <span class="font-black text-sm text-accent font-mono-code">${formatRp(o.total)}</span>
-              <a href="${waHref}" target="_blank" rel="noopener noreferrer"
-                class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold ${waNum ? '' : 'opacity-50 pointer-events-none'}">
-                💬 Konfirmasi WA Toko
-              </a>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openCustomerReceiptModal('${escapeHtml(o.id)}')"
+                  class="px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[11px] font-extrabold cursor-pointer">
+                  🧾 Lihat & Simpan Nota
+                </button>
+                <a href="${waHref}" target="_blank" rel="noopener noreferrer"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-[11px] font-extrabold ${waNum ? '' : 'opacity-50 pointer-events-none'}">
+                  💬 WA Toko
+                </a>
+              </div>
             </div>
           </div>`;
       }).join('');
@@ -1434,6 +1929,7 @@
       const totalPrice = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
 
       if (totalEl) totalEl.textContent = formatRp(totalPrice);
+      syncMemberLookupByPhone();
 
       if (!cart.length) {
         if (listEl) {
@@ -1524,25 +2020,73 @@
       }
 
       try {
-        const { data, error } = await client
+        let activeStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
+        let { data, error } = await client
           .from('kasir_cloud_state')
-          .select('payload, updated_at')
-          .eq('store_key', sbConfig.storeKey)
+          .select('*')
+          .eq('store_key', activeStoreKey)
           .maybeSingle();
 
         if (error) throw error;
 
-        if (data && data.payload) {
-          const incomingOrders = Array.isArray(data.payload.onlineOrders) ? data.payload.onlineOrders : [];
+        let normalizedPayload = data ? unwrapCloudPayload(data.payload ?? data) : null;
+        const hasProductsInRow = normalizedPayload && extractProductsFromPayload(normalizedPayload).length > 0;
+
+        if (!data || !normalizedPayload || !hasProductsInRow) {
+          const { data: allRows, error: listErr } = await client
+            .from('kasir_cloud_state')
+            .select('*')
+            .limit(15);
+
+          if (!listErr && Array.isArray(allRows) && allRows.length > 0) {
+            const bestRow =
+              allRows.find(r => r && extractProductsFromPayload(r.payload ?? r).length > 0) ||
+              allRows.find(r => r && (r.payload || r.products)) ||
+              allRows[0];
+
+            if (bestRow) {
+              data = bestRow;
+              normalizedPayload = unwrapCloudPayload(bestRow.payload ?? bestRow);
+              if (bestRow.store_key) {
+                activeStoreKey = String(bestRow.store_key).trim();
+                if (sbConfig.storeKey !== activeStoreKey) {
+                  sbConfig.storeKey = activeStoreKey;
+                  try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+                }
+              }
+            }
+          }
+        }
+
+        if (data && normalizedPayload) {
+          const rawOrders = extractAllOrdersFromPayload(normalizedPayload);
+          const incomingProducts = extractProductsFromPayload(normalizedPayload);
+          const rawCustomers = Array.isArray(normalizedPayload.customers)
+            ? normalizedPayload.customers
+            : (Array.isArray(normalizedPayload.members) ? normalizedPayload.members : (storePayload.customers || []));
+
+          const reconciled = await reconcileCompletedOrderPoints(
+            rawOrders,
+            rawCustomers,
+            client,
+            activeStoreKey,
+            normalizedPayload
+          );
+          const incomingOrders = reconciled.orders;
+          const incomingCustomers = reconciled.customers;
+
           checkOrderStatusUpdates(incomingOrders);
 
           storePayload = {
             ...storePayload,
-            ...data.payload,
+            ...normalizedPayload,
+            products: incomingProducts,
+            customers: incomingCustomers,
             onlineOrders: incomingOrders,
+            orders: Array.isArray(normalizedPayload.orders) ? incomingOrders : incomingOrders,
             settings: {
               ...storePayload.settings,
-              ...(data.payload.settings || {})
+              ...(normalizedPayload.settings || {})
             }
           };
 
@@ -1550,18 +2094,55 @@
           applyThemeAppearance();
           renderCatalog();
           renderMyOrders();
-          setConnectionBadge('Terhubung Cloud', 'ok');
-          if (showFeedback) showToast('✅ Tersinkron', 'Katalog & status pesanan diperbarui.');
+          syncMemberLookupByPhone();
+          setConnectionBadge(`Cloud: ${activeStoreKey} (${incomingProducts.length})`, 'ok');
+          if (showFeedback) showToast('✅ Tersinkron', `Terhubung ke "${activeStoreKey}" (${incomingProducts.length} produk).`);
         } else {
-          setConnectionBadge('Store Kosong', 'warn');
+          setConnectionBadge(`Kosong (${activeStoreKey})`, 'warn');
+          if (showFeedback) {
+            showToast('⚠️ Data Kosong', `Baris "${activeStoreKey}" belum punya data di kasir_cloud_state. Klik Sync di aplikasi kasir dulu.`, true);
+          }
           renderCatalog();
         }
       } catch (err) {
+        console.error('Supabase load error:', err);
+        const detail = [err?.message, err?.details, err?.hint].filter(Boolean).join(' — ');
         setConnectionBadge('Gagal Konek', 'err');
         if (showFeedback) {
-          showToast('❌ Koneksi Gagal', err.message || 'Periksa URL, Key, dan kebijakan tabel Supabase.', true);
+          showToast('❌ Koneksi Gagal', detail || 'Periksa URL, Key, dan kebijakan tabel Supabase.', true);
+        }
+        renderCatalog();
+      }
+    }
+
+    function resolveCustomerNameAtOrderTime(basePayload, custNameInput, custWa, totalAmount) {
+      const earnedPoints = calculateEarnedPoints(totalAmount);
+      const normalizedWa = normalizeWaNumber(custWa);
+      const customers = Array.isArray(basePayload.customers) ? [...basePayload.customers] : [];
+
+      if (normalizedWa) {
+        const matched = customers.find(c => {
+          const cPhone = normalizeWaNumber(c.phone || c.wa || c.hp || c.mobile || c.tel || '');
+          return cPhone && cPhone === normalizedWa;
+        });
+        if (matched) {
+          const kasirName = String(matched.name || matched.customerName || matched.fullName || custNameInput || 'Pelanggan').trim();
+          const currentPts = Number(matched.points ?? matched.point ?? matched.loyaltyPoints ?? 0);
+          return {
+            finalCustomerName: kasirName,
+            matchedKasirName: true,
+            earnedPoints,
+            currentPts
+          };
         }
       }
+
+      return {
+        finalCustomerName: custNameInput,
+        matchedKasirName: false,
+        earnedPoints: 0,
+        currentPts: null
+      };
     }
 
     async function submitOrderToSupabase(e) {
@@ -1577,9 +2158,9 @@
         return;
       }
 
-      const custName = (document.getElementById('custNameInput')?.value || '').trim();
+      const typedName = (document.getElementById('custNameInput')?.value || '').trim();
       const custWa = (document.getElementById('custWaInput')?.value || '').trim();
-      if (!custName || !custWa) {
+      if (!typedName || !custWa) {
         showToast('⚠️ Data Pembeli', 'Isi Nama Pembeli dan No. HP / WhatsApp terlebih dahulu.', true);
         return;
       }
@@ -1588,60 +2169,141 @@
       const fullAddress = customerGpsLink ? `${addrInput} (${customerGpsLink})` : addrInput;
       const total = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
       const orderId = 'ORD-' + Date.now().toString().slice(-6);
-
-      const newOrder = {
-        id: orderId,
-        customerName: custName,
-        customerPhone: custWa,
-        phone: custWa,
-        address: fullAddress,
-        paymentMethod: selectedPaymentMethod,
-        status: 'Baru',
-        total,
-        createdAt: new Date().toISOString(),
-        items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price }))
-      };
+      const nowIso = new Date().toISOString();
 
       const btn = document.getElementById('submitOrderBtn');
       if (btn) btn.disabled = true;
 
       try {
-        const { data: latestRow, error: readErr } = await client
+        let targetStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
+        let { data: latestRow, error: readErr } = await client
           .from('kasir_cloud_state')
-          .select('payload')
-          .eq('store_key', sbConfig.storeKey)
+          .select('*')
+          .eq('store_key', targetStoreKey)
           .maybeSingle();
 
         if (readErr) throw readErr;
 
-        const basePayload = (latestRow && latestRow.payload) ? latestRow.payload : storePayload;
-        const currentOrders = Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : [];
-        const updatedPayload = {
-          ...basePayload,
-          onlineOrders: [newOrder, ...currentOrders]
+        if (!latestRow || (!latestRow.payload && !latestRow.products)) {
+          const { data: fallbackRows } = await client
+            .from('kasir_cloud_state')
+            .select('*')
+            .limit(10);
+          if (Array.isArray(fallbackRows) && fallbackRows.length > 0) {
+            const matchedRow =
+              fallbackRows.find(r => r && extractProductsFromPayload(r.payload ?? r).length > 0) ||
+              fallbackRows.find(r => r && (r.payload || r.products)) ||
+              fallbackRows[0];
+            if (matchedRow) {
+              latestRow = matchedRow;
+              if (matchedRow.store_key) {
+                targetStoreKey = String(matchedRow.store_key).trim();
+                sbConfig.storeKey = targetStoreKey;
+                try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+              }
+            }
+          }
+        }
+
+        const unwrappedExisting = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
+        const basePayload = (unwrappedExisting && typeof unwrappedExisting === 'object')
+          ? unwrappedExisting
+          : storePayload;
+        const existingOnlineOrders = Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : [];
+        const existingAltOrders = Array.isArray(basePayload.orders) ? basePayload.orders : [];
+        const existingIncomingOrders = Array.isArray(basePayload.incomingOrders) ? basePayload.incomingOrders : [];
+        const memberInfo = resolveCustomerNameAtOrderTime(basePayload, typedName, custWa, total);
+
+        const orderItems = cart.map(i => ({
+          id: i.id,
+          productId: i.id,
+          name: i.name,
+          productName: i.name,
+          qty: Number(i.qty || 1),
+          quantity: Number(i.qty || 1),
+          price: Number(i.price || 0),
+          subtotal: Number(i.price || 0) * Number(i.qty || 1)
+        }));
+
+        const newOrder = {
+          id: orderId,
+          orderId: orderId,
+          source: 'online',
+          channel: 'online',
+          customerName: memberInfo.finalCustomerName,
+          customer: memberInfo.finalCustomerName,
+          inputCustomerName: typedName,
+          customerPhone: custWa,
+          phone: custWa,
+          wa: custWa,
+          address: fullAddress,
+          note: fullAddress,
+          notes: fullAddress,
+          paymentMethod: selectedPaymentMethod,
+          payment: selectedPaymentMethod,
+          status: 'Baru',
+          total: total,
+          grandTotal: total,
+          isRegisteredMember: memberInfo.matchedKasirName,
+          pointsEarned: memberInfo.earnedPoints,
+          pointsApplied: false,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+          items: orderItems
         };
 
-        const { error: writeErr } = await client
+        const updatedOnlineOrders = [newOrder, ...existingOnlineOrders.filter(o => (o.id || o.orderId) !== orderId)];
+        const updatedAltOrders = Array.isArray(basePayload.orders)
+          ? [newOrder, ...existingAltOrders.filter(o => (o.id || o.orderId) !== orderId)]
+          : updatedOnlineOrders;
+        const updatedIncomingOrders = Array.isArray(basePayload.incomingOrders)
+          ? [newOrder, ...existingIncomingOrders.filter(o => (o.id || o.orderId) !== orderId)]
+          : updatedOnlineOrders;
+
+        const updatedPayload = {
+          ...basePayload,
+          onlineOrders: updatedOnlineOrders,
+          orders: updatedAltOrders,
+          incomingOrders: updatedIncomingOrders
+        };
+
+        const { data: savedRow, error: writeErr } = await client
           .from('kasir_cloud_state')
           .upsert({
-            store_key: sbConfig.storeKey,
+            store_key: targetStoreKey,
             payload: updatedPayload,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'store_key' });
+            updated_at: nowIso
+          }, { onConflict: 'store_key' })
+          .select('store_key')
+          .maybeSingle();
 
         if (writeErr) throw writeErr;
+        if (!savedRow) {
+          throw new Error('Supabase menolak penyimpanan (periksa kebijakan RLS INSERT/UPDATE pada tabel kasir_cloud_state).');
+        }
 
         storePayload = { ...storePayload, ...updatedPayload };
-        saveBuyerProfile(custName, custWa);
+        const nameInputEl = document.getElementById('custNameInput');
+        if (nameInputEl) nameInputEl.value = memberInfo.finalCustomerName;
+        saveBuyerProfile(memberInfo.finalCustomerName, custWa);
         lastKnownOrderStatuses[orderId] = 'Baru';
         saveMyOrderId(orderId);
         clearCart();
         clearCustomerGps();
         renderMyOrders();
+        syncMemberLookupByPhone();
         playStatusUpdateChime();
-        showToast('🎉 Pesanan Terkirim', `Nomor pesanan ${orderId} atas nama ${custName} berhasil dikirim.`);
+
+        const ptsMsg = memberInfo.matchedKasirName
+          ? ` Nama kasir "${memberInfo.finalCustomerName}" dipakai otomatis; +${memberInfo.earnedPoints} poin akan masuk saat status pesanan Selesai.`
+          : ` ${UNREGISTERED_POINT_MSG}`;
+
+        showToast('🎉 Pesanan Masuk ke Kasir', `Nota ${orderId} tersimpan ke "${targetStoreKey}".${ptsMsg}`);
+        openCustomerReceiptModal(orderId);
       } catch (err) {
-        showToast('❌ Gagal Kirim Pesanan', err.message || 'Terjadi kesalahan saat menyimpan ke Supabase.', true);
+        console.error('Supabase order submit error:', err);
+        const detail = [err?.message, err?.details, err?.hint].filter(Boolean).join(' — ');
+        showToast('❌ Pesanan Gagal Tersimpan', detail || 'Periksa izin RLS UPDATE/INSERT tabel kasir_cloud_state di Supabase.', true);
       } finally {
         if (btn) btn.disabled = false;
       }
@@ -1662,3 +2324,4 @@
   </script>
 </body>
 </html>
+```
