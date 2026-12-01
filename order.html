@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id" data-theme="pastel-rose">
 <head>
@@ -133,7 +134,7 @@
         <div id="toastTitle" class="text-[11px] font-black text-emerald-600">✅ Informasi</div>
         <div id="toastMessage" class="text-xs font-bold mt-0.5 leading-snug break-words">Pesan sistem</div>
       </div>
-      <button type="button" onclick="hideToast()" class="text-xs font-extrabold text-[var(--text-muted)] px-1">✕</button>
+      <button type="button" onclick="hideToast()" class="text-xs font-extrabold text-[var(--text-muted)] px-1 cursor-pointer">✕</button>
     </div>
   </div>
 
@@ -172,7 +173,7 @@
     <div class="app-card w-full max-w-xs p-4 space-y-3 text-xs">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-black">🔐 Verifikasi Admin Kasir</h2>
-        <button type="button" onclick="closeAdminPinModal()" class="text-sm font-extrabold px-2">✕</button>
+        <button type="button" onclick="closeAdminPinModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
       <p class="text-[11px] text-[var(--text-secondary)] m-0 leading-relaxed">
         Pengaturan Supabase, QRIS, WhatsApp & GPS Toko hanya dapat diubah oleh Admin Kasir.
@@ -180,19 +181,19 @@
       <form onsubmit="verifyAdminPin(event)" class="space-y-2.5">
         <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="Masukkan PIN Admin (Default: 1234)" class="w-full app-input px-3 py-2.5 text-center text-sm font-mono-code font-black tracking-widest" />
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="closeAdminPinModal()" class="px-3 py-2 rounded-xl app-elevated font-extrabold">Batal</button>
-          <button type="submit" class="px-4 py-2 rounded-xl btn-accent font-extrabold">Buka Pengaturan</button>
+          <button type="button" onclick="closeAdminPinModal()" class="px-3 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">Buka Pengaturan</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL KONFIGURASI ADMIN (SUPA, GPS TOKO, WA, QRIS) -->
+  <!-- MODAL KONFIGURASI ADMIN (SUPA, GPS TOKO, WA, QRIS, POIN) -->
   <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3 overflow-y-auto">
     <div class="app-card w-full max-w-lg p-4 space-y-3 text-xs my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <h2 class="text-sm font-black">⚙️ Pengaturan Toko & Koneksi (Admin)</h2>
-        <button type="button" onclick="closeConfigDrawer()" class="text-sm font-extrabold px-2">✕</button>
+        <button type="button" onclick="closeConfigDrawer()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
 
       <div class="space-y-2.5">
@@ -242,7 +243,7 @@
             <label class="block font-bold mb-1">Link Google Maps / Koordinat GPS Toko</label>
             <div class="flex gap-1.5">
               <input id="cfgStoreGps" type="text" placeholder="https://maps.google.com/?q=-3.3194,114.5908" class="flex-1 app-input bg-white px-3 py-2 font-mono-code" />
-              <button type="button" onclick="captureStoreGpsLocation()" class="px-3 py-2 rounded-xl btn-accent font-extrabold shrink-0">📍 GPS Saya</button>
+              <button type="button" onclick="captureStoreGpsLocation()" class="px-3 py-2 rounded-xl btn-accent font-extrabold shrink-0 cursor-pointer">📍 GPS Saya</button>
             </div>
           </div>
         </div>
@@ -262,6 +263,20 @@
           </div>
         </div>
 
+        <div class="app-elevated p-3 space-y-2">
+          <div class="font-black text-accent">3b. Fitur Poin Pelanggan (ON / OFF)</div>
+          <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
+            <div class="min-w-0">
+              <div class="font-extrabold">Status Sistem Poin</div>
+              <div class="text-[11px] text-[var(--text-secondary)]">Jika OFF, semua info, cek poin, dan perolehan poin dimatikan</div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="cfgPointsEnabledLabel" class="font-black text-emerald-700">ON</span>
+              <input id="cfgPointsEnabled" type="checkbox" checked class="w-4 h-4 accent-[var(--accent)] cursor-pointer" />
+            </div>
+          </label>
+        </div>
+
         <div class="app-elevated p-3 space-y-2.5">
           <div class="font-black text-accent">4. Logo Toko & Background Halaman (Sekali Klik)</div>
 
@@ -273,7 +288,7 @@
               </div>
               <div class="flex-1 space-y-1">
                 <input id="cfgLogoFile" type="file" accept="image/*" onchange="handleLogoUpload(event)" class="w-full text-[11px]" />
-                <button type="button" onclick="resetAdminLogo()" class="text-[11px] font-extrabold text-rose-600">Reset Logo Default</button>
+                <button type="button" onclick="resetAdminLogo()" class="text-[11px] font-extrabold text-rose-600 cursor-pointer">Reset Logo Default</button>
               </div>
             </div>
           </div>
@@ -319,15 +334,15 @@
             <input id="cfgBgFile" type="file" accept="image/*" onchange="handleBgUpload(event)" class="w-full text-[11px]" />
             <div id="cfgBgPreviewWrap" class="hidden pt-1.5 flex items-center gap-2">
               <img id="cfgBgPreviewImg" src="" alt="Preview Background" class="w-20 h-12 object-cover rounded-lg border border-[var(--border-subtle)]" />
-              <button type="button" onclick="clearCustomBgImage()" class="text-[11px] font-extrabold text-rose-600">Hapus Gambar BG</button>
+              <button type="button" onclick="clearCustomBgImage()" class="text-[11px] font-extrabold text-rose-600 cursor-pointer">Hapus Gambar BG</button>
             </div>
           </div>
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="closeConfigDrawer()" class="px-3.5 py-2 rounded-xl app-elevated font-extrabold">Tutup</button>
-        <button type="button" onclick="saveManualSupabaseConfig()" class="px-4 py-2 rounded-xl btn-accent font-extrabold">💾 Simpan & Kunci Pengaturan</button>
+        <button type="button" onclick="closeConfigDrawer()" class="px-3.5 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Tutup</button>
+        <button type="button" onclick="saveManualSupabaseConfig()" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">💾 Simpan & Kunci Pengaturan</button>
       </div>
     </div>
   </div>
@@ -379,7 +394,7 @@
         <div class="min-w-0 flex-1">
           <div class="text-[11px] font-black text-accent uppercase tracking-wide">Catatan & Info Toko</div>
           <p id="storeNoteDisplay" class="text-xs font-bold text-[var(--text-primary)] leading-relaxed m-0 mt-0.5">
-            Selamat berbelanja! Klik foto produk untuk langsung menambahkan ke keranjang.
+            Selamat berbelanja! Ketuk foto produk untuk langsung menambahkan ke keranjang.
           </p>
         </div>
       </div>
@@ -387,6 +402,12 @@
       <!-- STATUS POIN LOYALITAS PELANGGAN (BERDASARKAN NO. HP) -->
       <div id="memberPointBanner" class="hidden app-elevated p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="min-w-0">
+          <div class="font-black text-emerald-800">⭐ Info Poin Member</div>
+          <p id="memberPointDetail" class="text-[11px] font-bold text-[var(--text-primary)] m-0 mt-0.5"></p>
+        </div>
+        <span id="memberPointBadge" class="px-2.5 py-1 rounded-full btn-accent font-mono-code font-black text-[11px] shrink-0">0 Poin</span>
+      </div>
+
       <!-- KOLOM CEK POIN PELANGGAN DENGAN NO. TELEPON (BISA DIMINIMIZE / BUKA) -->
       <div id="pointCheckBox" class="app-elevated p-3 rounded-xl border border-[var(--border-subtle)] space-y-2 text-xs">
         <div class="flex items-center justify-between gap-2">
@@ -438,7 +459,7 @@
           </div>
           <p class="text-[11px] text-[var(--text-secondary)]">Otomatis diperbarui & berbunyi saat kasir memproses pesanan</p>
         </div>
-        <button type="button" onclick="loadStoreDataFromSupabase(true)" class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-black">🔄 Cek Status</button>
+        <button type="button" onclick="loadStoreDataFromSupabase(true)" class="px-3 py-1.5 rounded-xl bg-accent-soft text-accent text-xs font-black cursor-pointer">🔄 Cek Status</button>
       </div>
       <div id="myOrdersList" class="space-y-3"></div>
     </section>
@@ -450,7 +471,7 @@
           <h2 class="text-base font-black">🛍️ Katalog Barang Kebutuhan</h2>
           <p class="text-[11px] font-semibold text-[var(--text-secondary)]">Ketuk foto barang untuk tambah ke keranjang • Stok tersinkron kasir</p>
         </div>
-        <button type="button" onclick="loadStoreDataFromSupabase(true)" class="px-3 py-1.5 rounded-xl app-elevated text-xs font-extrabold flex items-center gap-1">
+        <button type="button" onclick="loadStoreDataFromSupabase(true)" class="px-3 py-1.5 rounded-xl app-elevated text-xs font-extrabold flex items-center gap-1 cursor-pointer">
           <span>🔄</span><span>Segarkan</span>
         </button>
       </div>
@@ -469,7 +490,7 @@
     <section id="checkoutSection" class="app-card p-4 space-y-3.5 scroll-mt-16">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">🧺 Keranjang & Checkout Pesanan</h2>
-        <button type="button" onclick="clearCart()" class="text-xs font-extrabold text-rose-600 px-2.5 py-1 rounded-xl app-elevated">Kosongkan</button>
+        <button type="button" onclick="clearCart()" class="text-xs font-extrabold text-rose-600 px-2.5 py-1 rounded-xl app-elevated cursor-pointer">Kosongkan</button>
       </div>
 
       <div id="cartList" class="space-y-2"></div>
@@ -479,7 +500,7 @@
         <span id="cartTotalText" class="text-xl font-black text-accent font-mono-code">Rp 0</span>
       </div>
       <div class="flex justify-between items-center text-[11px] font-bold text-emerald-700">
-        <span>⭐ Poin Belanja (Masuk saat Selesai)</span>
+        <span id="cartPointsRowLabel">⭐ Poin Belanja (Masuk saat Selesai)</span>
         <span id="cartEstimatedPointsText" class="font-mono-code">+0 Poin</span>
       </div>
 
@@ -553,12 +574,12 @@
           <label class="block font-extrabold">Metode Pembayaran *</label>
           <div class="grid grid-cols-2 gap-2.5">
             <button type="button" id="payBtnCod" onclick="selectPaymentMethod('COD / Bayar di Tempat')"
-              class="p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition">
+              class="p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer">
               <div class="text-sm font-black">💵 COD / Tunai</div>
               <div class="text-[11px] text-[var(--text-secondary)]">Bayar saat barang tiba / di toko</div>
             </button>
             <button type="button" id="payBtnQris" onclick="selectPaymentMethod('QRIS')"
-              class="p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition">
+              class="p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer">
               <div class="text-sm font-black">📱 QRIS Instan</div>
               <div class="text-[11px] text-[var(--text-secondary)]">Scan kode QRIS toko sekarang</div>
             </button>
@@ -580,7 +601,7 @@
           </div>
         </div>
 
-        <button id="submitOrderBtn" type="submit" class="w-full py-3.5 rounded-2xl btn-accent text-sm font-black tracking-wide shadow-md flex items-center justify-center gap-2">
+        <button id="submitOrderBtn" type="submit" class="w-full py-3.5 rounded-2xl btn-accent text-sm font-black tracking-wide shadow-md flex items-center justify-center gap-2 cursor-pointer">
           <span>🚀</span><span>KIRIM PESANAN KE KASIR TOKO</span>
         </button>
       </form>
@@ -590,7 +611,7 @@
 
   <!-- FLOATING CART BAR DI BAWAH LAYAR -->
   <div id="floatingCartBar" style="position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 900;" class="hidden max-w-4xl mx-auto">
-    <button type="button" onclick="scrollToCheckout()" class="w-full py-3 px-4 rounded-2xl btn-accent shadow-2xl flex items-center justify-between text-xs sm:text-sm font-black">
+    <button type="button" onclick="scrollToCheckout()" class="w-full py-3 px-4 rounded-2xl btn-accent shadow-2xl flex items-center justify-between text-xs sm:text-sm font-black cursor-pointer">
       <span id="floatingCartCount">🛒 0 Item di Keranjang</span>
       <span id="floatingCartTotal" class="font-mono-code">Rp 0 • Lanjut Pesan →</span>
     </button>
@@ -623,7 +644,8 @@
       qrisImageDataUrl: '',
       logoDataUrl: '',
       bgPreset: 'pastel-rose',
-      bgImageDataUrl: ''
+      bgImageDataUrl: '',
+      pointsEnabled: true
     };
 
     let storePayload = {
@@ -643,7 +665,8 @@
         adminPin: DEFAULT_ADMIN_PIN,
         appLogoDataUrl: '',
         bgPreset: 'pastel-rose',
-        bgImageDataUrl: ''
+        bgImageDataUrl: '',
+        pointsEnabled: true
       }
     };
 
@@ -694,6 +717,15 @@
     let lastKnownOrderStatuses = {};
     let audioCtx = null;
     let activeReceiptOrder = null;
+
+    function safeCall(fnName, fn) {
+      try {
+        return fn();
+      } catch (err) {
+        console.error(`[${fnName}] error:`, err);
+        return null;
+      }
+    }
 
     function unwrapCloudPayload(rawPayload) {
       if (!rawPayload) return {};
@@ -865,6 +897,7 @@
     function showFloatingProductAdded(productName, qtyInCart) {
       const banner = document.getElementById('floatingProductBanner');
       const textEl = document.getElementById('floatingProductText');
+      if (!banner || !textEl) return;
       textEl.textContent = `+1 ${productName} (Total: ${qtyInCart} di keranjang)`;
       banner.classList.remove('hidden');
       if (floatingProductTimer) clearTimeout(floatingProductTimer);
@@ -889,7 +922,40 @@
       return digits;
     }
 
+    function isPointsFeatureEnabled() {
+      const s = storePayload.settings || {};
+      if (typeof sbConfig.pointsEnabled === 'boolean') return sbConfig.pointsEnabled;
+      if (typeof s.pointsEnabled === 'boolean') return s.pointsEnabled;
+      if (typeof s.enablePoints === 'boolean') return s.enablePoints;
+      return true;
+    }
+
+    function applyPointsFeatureVisibility() {
+      const enabled = isPointsFeatureEnabled();
+      const pointCheckBox = document.getElementById('pointCheckBox');
+      const memberPointBanner = document.getElementById('memberPointBanner');
+      const unregBox = document.getElementById('unregisteredPhoneNotice');
+      const completedBanner = document.getElementById('completedPointsNoticeBanner');
+      const ptsRowLabel = document.getElementById('cartPointsRowLabel');
+      const ptsEstEl = document.getElementById('cartEstimatedPointsText');
+      const hintEl = document.getElementById('phoneMemberHint');
+
+      if (!enabled) {
+        if (pointCheckBox) pointCheckBox.classList.add('hidden');
+        if (memberPointBanner) memberPointBanner.classList.add('hidden');
+        if (unregBox) unregBox.classList.add('hidden');
+        if (completedBanner) completedBanner.classList.add('hidden');
+        if (ptsRowLabel && ptsRowLabel.parentElement) ptsRowLabel.parentElement.classList.add('hidden');
+        if (ptsEstEl) ptsEstEl.textContent = '';
+        if (hintEl) hintEl.textContent = 'Fitur poin pelanggan sedang dinonaktifkan oleh admin.';
+      } else {
+        if (pointCheckBox) pointCheckBox.classList.remove('hidden');
+        if (ptsRowLabel && ptsRowLabel.parentElement) ptsRowLabel.parentElement.classList.remove('hidden');
+      }
+    }
+
     function calculateEarnedPoints(totalAmount) {
+      if (!isPointsFeatureEnabled()) return 0;
       const amount = Math.max(0, Number(totalAmount) || 0);
       const step = Math.max(1000, Number(storePayload.settings?.pointStepAmount || storePayload.settings?.pointPerAmount || 10000));
       const perStep = Math.max(1, Number(storePayload.settings?.pointsPerStep || 1));
@@ -897,6 +963,7 @@
     }
 
     function togglePointCheckBox() {
+      if (!isPointsFeatureEnabled()) return;
       const bodyEl = document.getElementById('pointCheckBody');
       const btnEl = document.getElementById('togglePointCheckBtn');
       const badgeEl = document.getElementById('pointCheckSummaryBadge');
@@ -927,13 +994,13 @@
     }
 
     function checkCustomerPointsByPhone(showAlertToast = false) {
+      if (!isPointsFeatureEnabled()) return;
       const inputEl = document.getElementById('checkPointPhoneInput');
       const resultEl = document.getElementById('checkPointResult');
       const badgeEl = document.getElementById('pointCheckSummaryBadge');
       if (!inputEl || !resultEl) return;
 
       const rawPhone = inputEl.value.trim();
-
       if (!rawPhone) {
         resultEl.classList.add('hidden');
         if (badgeEl) badgeEl.classList.add('hidden');
@@ -997,6 +1064,7 @@
     }
 
     function showCompletedPointsNotice(orderId, customerName, earnedPoints, totalPoints, isMemberRegistered = true) {
+      if (!isPointsFeatureEnabled()) return;
       const banner = document.getElementById('completedPointsNoticeBanner');
       const titleEl = document.getElementById('completedNoticeTitle');
       const descEl = document.getElementById('completedNoticeDesc');
@@ -1024,6 +1092,9 @@
     }
 
     function syncMemberLookupByPhone() {
+      applyPointsFeatureVisibility();
+      if (!isPointsFeatureEnabled()) return;
+
       const phoneInput = document.getElementById('custWaInput');
       const nameInput = document.getElementById('custNameInput');
       const banner = document.getElementById('memberPointBanner');
@@ -1081,7 +1152,9 @@
     function showToast(title, msg, isError = false) {
       const box = document.getElementById('toastBanner');
       const titleEl = document.getElementById('toastTitle');
-      document.getElementById('toastMessage').textContent = msg;
+      const msgEl = document.getElementById('toastMessage');
+      if (!box || !titleEl || !msgEl) return;
+      msgEl.textContent = msg;
       titleEl.textContent = title;
       titleEl.className = isError ? 'text-[11px] font-black text-rose-600' : 'text-[11px] font-black text-emerald-600';
       box.classList.remove('hidden');
@@ -1090,7 +1163,8 @@
     }
 
     function hideToast() {
-      document.getElementById('toastBanner').classList.add('hidden');
+      const box = document.getElementById('toastBanner');
+      if (box) box.classList.add('hidden');
     }
 
     function restoreBuyerProfile() {
@@ -1140,12 +1214,13 @@
           <span class="font-mono-code font-black shrink-0">${formatRp(Number(i.price || 0) * Number(i.qty || 1))}</span>
         </div>`).join('');
 
+      const ptsActive = isPointsFeatureEnabled();
       const isCompleted = String(order.status || '') === 'Selesai';
       const isRejected = String(order.status || '') === 'Ditolak';
       const matchedCust = findRegisteredCustomerByPhone(order.customerPhone || order.phone || '');
       const isRegistered = Boolean(matchedCust || order.isRegisteredMember === true);
-      const earnedPts = Number(order.pointsEarned ?? calculateEarnedPoints(order.total || 0));
-      const liveCustPts = matchedCust ? Number(matchedCust.points ?? matchedCust.point ?? matchedCust.loyaltyPoints ?? 0) : null;
+      const earnedPts = ptsActive ? Number(order.pointsEarned ?? calculateEarnedPoints(order.total || 0)) : 0;
+      const liveCustPts = ptsActive && matchedCust ? Number(matchedCust.points ?? matchedCust.point ?? matchedCust.loyaltyPoints ?? 0) : null;
 
       const pointSummaryText = isRejected
         ? '❌ Pesanan Ditolak (0 Poin)'
@@ -1173,10 +1248,11 @@
           <span>TOTAL</span>
           <span class="text-accent font-mono-code">${formatRp(order.total)}</span>
         </div>
+        ${ptsActive ? `
         <div class="app-card p-2.5 text-[11px] flex items-center justify-between gap-2">
           <span class="font-bold ${isRejected ? 'text-rose-600' : (!isRegistered ? 'text-amber-800' : 'text-emerald-700')}">${pointSummaryText}</span>
           ${isRegistered && liveCustPts !== null ? `<span class="font-mono-code font-black shrink-0">Total Poin: ${liveCustPts}</span>` : ''}
-        </div>
+        </div>` : ''}
       `;
 
       modal.classList.remove('hidden');
@@ -1215,22 +1291,25 @@
         lines.push(`- ${i.name} (${i.qty} x ${formatRp(i.price)}) = ${formatRp(sub)}`);
       });
 
+      const ptsActive = isPointsFeatureEnabled();
       const isCompleted = String(order.status || '') === 'Selesai';
       const isRejected = String(order.status || '') === 'Ditolak';
       const matchedCust = findRegisteredCustomerByPhone(order.customerPhone || order.phone || '');
       const isRegistered = Boolean(matchedCust || order.isRegisteredMember === true);
-      const earnedPts = isRejected ? 0 : Number(order.pointsEarned ?? calculateEarnedPoints(order.total || 0));
+      const earnedPts = (!ptsActive || isRejected) ? 0 : Number(order.pointsEarned ?? calculateEarnedPoints(order.total || 0));
       lines.push('----------------------------------------');
       lines.push(`TOTAL BAYAR: ${formatRp(order.total)}`);
-      lines.push(
-        isRejected
-          ? 'POIN DIDAPAT: 0 Poin (Ditolak)'
-          : !isRegistered
-            ? `POIN BELANJA: +${earnedPts} Poin (Belum terdaftar. ${UNREGISTERED_POINT_MSG})`
-            : `POIN DIDAPAT: +${earnedPts} Poin (${isCompleted ? 'Sudah Masuk' : 'Masuk saat Selesai'})`
-      );
-      if (isRegistered && matchedCust) {
-        lines.push(`TOTAL POIN : ${Number(matchedCust.points ?? matchedCust.point ?? 0)} Poin`);
+      if (ptsActive) {
+        lines.push(
+          isRejected
+            ? 'POIN DIDAPAT: 0 Poin (Ditolak)'
+            : !isRegistered
+              ? `POIN BELANJA: +${earnedPts} Poin (Belum terdaftar. ${UNREGISTERED_POINT_MSG})`
+              : `POIN DIDAPAT: +${earnedPts} Poin (${isCompleted ? 'Sudah Masuk' : 'Masuk saat Selesai'})`
+        );
+        if (isRegistered && matchedCust) {
+          lines.push(`TOTAL POIN : ${Number(matchedCust.points ?? matchedCust.point ?? 0)} Poin`);
+        }
       }
       lines.push('========================================');
       lines.push('Terima kasih telah berbelanja!');
@@ -1398,10 +1477,16 @@
       if (params.get('bg_img') && /^data:image\//i.test(params.get('bg_img').trim())) {
         sbConfig.bgImageDataUrl = params.get('bg_img').trim();
       }
+      if (params.get('points') === '0' || params.get('points') === 'off' || params.get('points') === 'false') {
+        sbConfig.pointsEnabled = false;
+      } else if (params.get('points') === '1' || params.get('points') === 'on' || params.get('points') === 'true') {
+        sbConfig.pointsEnabled = true;
+      }
 
-      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
       applyStoreBranding();
       applyThemeAppearance();
+      applyPointsFeatureVisibility();
     }
 
     function populateAdminConfigForm() {
@@ -1416,6 +1501,15 @@
       document.getElementById('cfgStoreNote').value = sbConfig.storeNote || s.storeNote || s.announcement || s.receiptFooter || '';
       document.getElementById('cfgStoreGps').value = sbConfig.storeGpsUrl || s.storeGpsUrl || '';
       document.getElementById('cfgQrisName').value = sbConfig.qrisMerchant || s.qrisMerchant || s.storeName || '';
+
+      const ptsEnabled = isPointsFeatureEnabled();
+      const ptsChk = document.getElementById('cfgPointsEnabled');
+      const ptsLbl = document.getElementById('cfgPointsEnabledLabel');
+      if (ptsChk) ptsChk.checked = ptsEnabled;
+      if (ptsLbl) {
+        ptsLbl.textContent = ptsEnabled ? 'ON' : 'OFF';
+        ptsLbl.className = ptsEnabled ? 'font-black text-emerald-700' : 'font-black text-rose-600';
+      }
 
       tempUploadedQrisDataUrl = sbConfig.qrisImageDataUrl || s.qrisImageDataUrl || '';
       const qrisWrap = document.getElementById('cfgQrisPreviewWrap');
@@ -1579,6 +1673,7 @@
       const storeNote = document.getElementById('cfgStoreNote').value.trim();
       const storeGps = document.getElementById('cfgStoreGps').value.trim();
       const qrisMerchant = document.getElementById('cfgQrisName').value.trim();
+      const pointsEnabled = Boolean(document.getElementById('cfgPointsEnabled')?.checked ?? true);
 
       if (!url || !anonKey) {
         showToast('⚠️ Data Belum Lengkap', 'Isi URL dan Anon Key Supabase terlebih dahulu.', true);
@@ -1598,7 +1693,8 @@
         qrisImageDataUrl: tempUploadedQrisDataUrl,
         logoDataUrl: tempUploadedLogoDataUrl,
         bgPreset: tempBgPreset,
-        bgImageDataUrl: tempUploadedBgDataUrl
+        bgImageDataUrl: tempUploadedBgDataUrl,
+        pointsEnabled
       };
 
       storePayload.settings = {
@@ -1613,14 +1709,16 @@
         appLogoDataUrl: tempUploadedLogoDataUrl,
         bgPreset: tempBgPreset,
         bgImageDataUrl: tempUploadedBgDataUrl,
-        adminPin
+        adminPin,
+        pointsEnabled
       };
 
-      localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
       supabaseClient = null;
       closeConfigDrawer();
       applyStoreBranding();
       applyThemeAppearance();
+      applyPointsFeatureVisibility();
       loadStoreDataFromSupabase(true);
     }
 
@@ -1714,13 +1812,16 @@
       const list = getMyOrderIds();
       if (!list.includes(orderId)) {
         list.unshift(orderId);
-        localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(list.slice(0, 20)));
+        try { localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(list.slice(0, 20))); } catch (_) {}
       }
     }
 
     async function reconcileCompletedOrderPoints(orders, customers, client, activeStoreKey, rawBasePayload) {
       const currentOrders = Array.isArray(orders) ? [...orders] : [];
       const currentCustomers = Array.isArray(customers) ? [...customers] : [];
+      if (!isPointsFeatureEnabled()) {
+        return { orders: currentOrders, customers: currentCustomers, mutated: false };
+      }
       let mutated = false;
 
       for (let idx = 0; idx < currentOrders.length; idx++) {
@@ -1796,6 +1897,7 @@
     function checkOrderStatusUpdates(orders) {
       const myIds = getMyOrderIds();
       if (!myIds.length) return;
+      const ptsActive = isPointsFeatureEnabled();
       let changed = false;
       orders.forEach(o => {
         if (!o || !o.id || !myIds.includes(o.id)) return;
@@ -1810,20 +1912,24 @@
               ? Number(matchedCust.points ?? matchedCust.point ?? matchedCust.loyaltyPoints ?? 0)
               : o.customerPointsAfter;
 
-            showCompletedPointsNotice(o.id, o.customerName || 'Pelanggan', earned, totalPts, isRegistered);
-            if (isRegistered) {
-              showToast(
-                '🎉 Pesanan Selesai & Poin Bertambah',
-                `Pesanan ${o.id} sudah Selesai! +${earned} poin ditambahkan${Number.isFinite(Number(totalPts)) ? ` (Total: ${Number(totalPts)} poin)` : ''}.`
-              );
+            if (ptsActive) {
+              showCompletedPointsNotice(o.id, o.customerName || 'Pelanggan', earned, totalPts, isRegistered);
+              if (isRegistered) {
+                showToast(
+                  '🎉 Pesanan Selesai & Poin Bertambah',
+                  `Pesanan ${o.id} sudah Selesai! +${earned} poin ditambahkan${Number.isFinite(Number(totalPts)) ? ` (Total: ${Number(totalPts)} poin)` : ''}.`
+                );
+              } else {
+                showToast(
+                  '✅ Pesanan Selesai',
+                  `Pesanan ${o.id} selesai. ${UNREGISTERED_POINT_MSG}`
+                );
+              }
             } else {
-              showToast(
-                '✅ Pesanan Selesai',
-                `Pesanan ${o.id} selesai. ${UNREGISTERED_POINT_MSG}`
-              );
+              showToast('✅ Pesanan Selesai', `Pesanan ${o.id} telah dinyatakan selesai oleh kasir.`);
             }
           } else if (o.status === 'Ditolak') {
-            showToast('❌ Pesanan Ditolak', `Pesanan ${o.id} ditolak oleh kasir (poin tidak ditambahkan).`, true);
+            showToast('❌ Pesanan Ditolak', ptsActive ? `Pesanan ${o.id} ditolak oleh kasir (poin tidak ditambahkan).` : `Pesanan ${o.id} ditolak oleh kasir.`, true);
           } else {
             showToast('🔔 Status Pesanan Diperbarui', `Pesanan ${o.id} kini berstatus: ${o.status}`);
           }
@@ -1849,15 +1955,16 @@
 
       section.classList.remove('hidden');
       const steps = ['Baru', 'Diterima', 'Diproses', 'Selesai'];
+      const ptsActive = isPointsFeatureEnabled();
 
       container.innerHTML = mine.map(o => {
         const currentStepIdx = steps.indexOf(o.status);
         const isCompleted = String(o.status || '') === 'Selesai';
-      const isRejected = String(o.status || '') === 'Ditolak';
-      const matchedCust = findRegisteredCustomerByPhone(o.customerPhone || o.phone || '');
-      const isRegistered = Boolean(matchedCust || o.isRegisteredMember === true);
-      const earnedPts = Number(o.pointsEarned ?? calculateEarnedPoints(o.total || 0));
-      const waNum = normalizeWaNumber(sbConfig.storeWaNumber || storePayload.settings?.storePhone || '');
+        const isRejected = String(o.status || '') === 'Ditolak';
+        const matchedCust = findRegisteredCustomerByPhone(o.customerPhone || o.phone || '');
+        const isRegistered = Boolean(matchedCust || o.isRegisteredMember === true);
+        const earnedPts = Number(o.pointsEarned ?? calculateEarnedPoints(o.total || 0));
+        const waNum = normalizeWaNumber(sbConfig.storeWaNumber || storePayload.settings?.storePhone || '');
         const itemsText = (o.items || []).map(i => `- ${i.qty}x ${i.name} (${formatRp(Number(i.price || 0) * Number(i.qty || 1))})`).join('\n');
         const waMessage = encodeURIComponent(
           `Halo ${storePayload.settings?.storeName || 'Admin Toko'}, saya ingin konfirmasi pesanan:\n` +
@@ -1877,13 +1984,15 @@
           return `<span class="px-2 py-0.5 rounded-full text-[10px] font-black ${active ? 'step-dot-active' : 'bg-[var(--bg-surface)] text-[var(--text-muted)] border border-[var(--border-subtle)]'}">${st}</span>`;
         }).join('');
 
-        const pointNoticeBadge = isRejected
-          ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/15 text-rose-700">0 Poin (Ditolak)</span>`
-          : !isRegistered
-            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-800">+${earnedPts} Poin Belanja (Belum Terdaftar)</span>`
-            : isCompleted
-              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700">⭐ +${earnedPts} Poin Bertambah</span>`
-              : `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-800">⏳ +${earnedPts} Poin saat Selesai</span>`;
+        const pointNoticeBadge = !ptsActive
+          ? ''
+          : isRejected
+            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500/15 text-rose-700">0 Poin (Ditolak)</span>`
+            : !isRegistered
+              ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-800">+${earnedPts} Poin Belanja (Belum Terdaftar)</span>`
+              : isCompleted
+                ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/15 text-emerald-700">⭐ +${earnedPts} Poin Bertambah</span>`
+                : `<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/15 text-amber-800">⏳ +${earnedPts} Poin saat Selesai</span>`;
 
         return `
           <div class="app-elevated p-3.5 space-y-2.5 text-xs">
@@ -1895,7 +2004,7 @@
               <span class="px-2.5 py-1 rounded-full text-[11px] font-black btn-accent">${escapeHtml(o.status || 'Baru')}</span>
             </div>
             <div class="flex flex-wrap items-center gap-1">${stepsHtml} ${pointNoticeBadge}</div>
-            ${!isRegistered && !isRejected ? `<div class="text-[11px] font-bold text-amber-800 bg-amber-500/10 px-2.5 py-1.5 rounded-lg">${escapeHtml(UNREGISTERED_POINT_MSG)}</div>` : ''}
+            ${ptsActive && !isRegistered && !isRejected ? `<div class="text-[11px] font-bold text-amber-800 bg-amber-500/10 px-2.5 py-1.5 rounded-lg">${escapeHtml(UNREGISTERED_POINT_MSG)}</div>` : ''}
             <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border-subtle)]">
               <span class="font-black text-sm text-accent font-mono-code">${formatRp(o.total)}</span>
               <div class="flex items-center gap-1.5">
@@ -2093,12 +2202,12 @@
       const qrisPanel = document.getElementById('qrisPaymentPanel');
 
       if (method === 'QRIS') {
-        btnQris.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition';
-        btnCod.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition';
+        btnQris.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer';
+        btnCod.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer';
         qrisPanel.classList.remove('hidden');
       } else {
-        btnCod.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition';
-        btnQris.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition';
+        btnCod.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer';
+        btnQris.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer';
         qrisPanel.classList.add('hidden');
       }
     }
@@ -2212,6 +2321,7 @@
 
           applyStoreBranding();
           applyThemeAppearance();
+          applyPointsFeatureVisibility();
           renderCatalog();
           renderMyOrders();
           syncMemberLookupByPhone();
@@ -2236,6 +2346,14 @@
     }
 
     function resolveCustomerNameAtOrderTime(basePayload, custNameInput, custWa, totalAmount) {
+      if (!isPointsFeatureEnabled()) {
+        return {
+          finalCustomerName: custNameInput,
+          matchedKasirName: false,
+          earnedPoints: 0,
+          currentPts: null
+        };
+      }
       const earnedPoints = calculateEarnedPoints(totalAmount);
       const normalizedWa = normalizeWaNumber(custWa);
       const customers = Array.isArray(basePayload.customers) ? [...basePayload.customers] : [];
@@ -2332,6 +2450,7 @@
         const existingOnlineOrders = Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : [];
         const existingAltOrders = Array.isArray(basePayload.orders) ? basePayload.orders : [];
         const existingIncomingOrders = Array.isArray(basePayload.incomingOrders) ? basePayload.incomingOrders : [];
+        const ptsActive = isPointsFeatureEnabled();
         const memberInfo = resolveCustomerNameAtOrderTime(basePayload, typedName, custWa, total);
         const shoppingPoints = calculateEarnedPoints(total);
 
@@ -2365,9 +2484,9 @@
           status: 'Baru',
           total: total,
           grandTotal: total,
-          isRegisteredMember: memberInfo.matchedKasirName,
-          pointsEarned: memberInfo.matchedKasirName ? memberInfo.earnedPoints : shoppingPoints,
-          pointsApplied: false,
+          isRegisteredMember: ptsActive ? memberInfo.matchedKasirName : false,
+          pointsEarned: ptsActive ? (memberInfo.matchedKasirName ? memberInfo.earnedPoints : shoppingPoints) : 0,
+          pointsApplied: !ptsActive,
           createdAt: nowIso,
           updatedAt: nowIso,
           items: orderItems
@@ -2415,9 +2534,11 @@
         syncMemberLookupByPhone();
         playStatusUpdateChime();
 
-        const ptsMsg = memberInfo.matchedKasirName
-          ? ` Nama kasir "${memberInfo.finalCustomerName}" dipakai otomatis; +${memberInfo.earnedPoints} poin akan masuk saat status pesanan Selesai.`
-          : ` Poin belanja: +${shoppingPoints} poin. ${UNREGISTERED_POINT_MSG}`;
+        const ptsMsg = (!ptsActive)
+          ? ''
+          : memberInfo.matchedKasirName
+            ? ` Nama kasir "${memberInfo.finalCustomerName}" dipakai otomatis; +${memberInfo.earnedPoints} poin akan masuk saat status pesanan Selesai.`
+            : ` Poin belanja: +${shoppingPoints} poin. ${UNREGISTERED_POINT_MSG}`;
 
         showToast('🎉 Pesanan Masuk ke Kasir', `Nota ${orderId} tersimpan ke "${targetStoreKey}".${ptsMsg}`);
         openCustomerReceiptModal(orderId);
@@ -2430,28 +2551,65 @@
       }
     }
 
+    window.addEventListener('error', (event) => {
+      console.error('Global error:', event?.error || event?.message);
+    });
+
+    window.addEventListener('unhandledrejection', (event) => {
+      console.error('Unhandled promise rejection:', event?.reason);
+    });
+
     window.addEventListener('DOMContentLoaded', () => {
-      const lockBtn = document.getElementById('adminLockBtn');
-      if (lockBtn) {
-        lockBtn.addEventListener('click', openAdminGate);
-      }
-      const checkPhoneInput = document.getElementById('checkPointPhoneInput');
-      if (checkPhoneInput) {
-        checkPhoneInput.addEventListener('input', () => {
-          checkPhoneInput.dataset.manualEdit = '1';
-          if (!checkPhoneInput.value.trim()) {
-            const resEl = document.getElementById('checkPointResult');
-            if (resEl) resEl.classList.add('hidden');
-          }
+      safeCall('adminLockBtn', () => {
+        const lockBtn = document.getElementById('adminLockBtn');
+        if (lockBtn) {
+          lockBtn.addEventListener('click', openAdminGate);
+        }
+      });
+
+      safeCall('cfgPointsEnabled', () => {
+        const ptsChk = document.getElementById('cfgPointsEnabled');
+        const ptsLbl = document.getElementById('cfgPointsEnabledLabel');
+        if (ptsChk && ptsLbl) {
+          ptsChk.addEventListener('change', () => {
+            ptsLbl.textContent = ptsChk.checked ? 'ON' : 'OFF';
+            ptsLbl.className = ptsChk.checked ? 'font-black text-emerald-700' : 'font-black text-rose-600';
+          });
+        }
+      });
+
+      safeCall('checkPointPhoneInput', () => {
+        const checkPhoneInput = document.getElementById('checkPointPhoneInput');
+        if (checkPhoneInput) {
+          checkPhoneInput.addEventListener('input', () => {
+            checkPhoneInput.dataset.manualEdit = '1';
+            if (!checkPhoneInput.value.trim()) {
+              const resEl = document.getElementById('checkPointResult');
+              if (resEl) resEl.classList.add('hidden');
+            }
+          });
+        }
+      });
+
+      safeCall('initConfiguration', initConfiguration);
+      safeCall('applyPointsFeatureVisibility', applyPointsFeatureVisibility);
+      safeCall('restoreBuyerProfile', restoreBuyerProfile);
+      safeCall('renderCart', renderCart);
+      safeCall('loadStoreDataFromSupabase', () => {
+        loadStoreDataFromSupabase(false);
+      });
+
+      document.addEventListener('pointerdown', () => {
+        safeCall('ensureAudioContext', ensureAudioContext);
+      }, { once: true });
+
+      setInterval(() => {
+        safeCall('pollStoreData', () => {
+          loadStoreDataFromSupabase(false);
         });
-      }
-      initConfiguration();
-      restoreBuyerProfile();
-      renderCart();
-      loadStoreDataFromSupabase(false);
-      document.addEventListener('pointerdown', ensureAudioContext, { once: true });
-      setInterval(() => loadStoreDataFromSupabase(false), 8000);
+      }, 8000);
     });
   </script>
 </body>
 </html>
+```
