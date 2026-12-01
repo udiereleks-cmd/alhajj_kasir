@@ -180,7 +180,7 @@
         <button type="button" onclick="closeAdminPinModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
       <p class="text-[11px] text-[var(--text-secondary)] m-0 leading-relaxed">
-        Pengaturan Jam Buka/Tutup, Hapus Bekas Transaksi, Supabase, QRIS, WhatsApp & GPS Toko hanya dapat diubah oleh Admin Kasir.
+        Pengaturan Jam Buka/Tutup, Hapus Bekas Transaksi, Supabase, QRIS, WhatsApp & GPS Toko hanya dapat diubah oleh Admin Kasir (otomatis berlaku untuk semua perangkat).
       </p>
       <form onsubmit="verifyAdminPin(event)" class="space-y-2.5">
         <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="Masukkan PIN Admin (Default: 1234)" class="w-full app-input px-3 py-2.5 text-center text-sm font-mono-code font-black tracking-widest" />
@@ -196,7 +196,10 @@
   <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3 overflow-y-auto">
     <div class="app-card w-full max-w-lg p-4 space-y-3 text-xs my-auto max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
-        <h2 class="text-sm font-black">⚙️ Pengaturan Toko & Koneksi (Admin)</h2>
+        <div>
+          <h2 class="text-sm font-black">⚙️ Pengaturan Toko & Koneksi (Admin)</h2>
+          <p class="text-[11px] text-emerald-700 font-bold m-0">☁️ Tersimpan ke Cloud — setting sekali berlaku untuk semua perangkat</p>
+        </div>
         <button type="button" onclick="closeConfigDrawer()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
 
@@ -395,7 +398,7 @@
 
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" onclick="closeConfigDrawer()" class="px-3.5 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Tutup</button>
-        <button type="button" onclick="saveManualSupabaseConfig()" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">💾 Simpan & Kunci Pengaturan</button>
+        <button id="saveAdminConfigBtn" type="button" onclick="saveManualSupabaseConfig()" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">💾 Simpan ke Cloud (Semua Perangkat)</button>
       </div>
     </div>
   </div>
@@ -689,7 +692,7 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI & STATE (TERKUNCI ADMIN KASIR & SINKRON SUPABASE)
+    // KONFIGURASI & STATE (SINKRON GLOBAL KE SUPABASE UNTUK SEMUA PERANGKAT)
     // =========================================================================
     const LOCAL_CFG_KEY = 'alhajj_order_admin_locked_cfg_v2';
     const MY_ORDERS_KEY = 'alhajj_my_online_orders_v1';
@@ -837,6 +840,7 @@
     let lastKnownOrderStatuses = {};
     let audioCtx = null;
     let activeReceiptOrder = null;
+    let hasSyncedCloudSettings = false;
 
     function safeCall(fnName, fn) {
       try {
@@ -898,6 +902,126 @@
     }
 
     // =========================================================================
+    // SINKRONISASI PENGATURAN CLOUD -> LOKAL (AGAR BERLAKU UNTUK SEMUA PERANGKAT)
+    // =========================================================================
+    function syncCloudSettingsIntoLocalConfig(cloudSettings = {}) {
+      if (!cloudSettings || typeof cloudSettings !== 'object') return;
+
+      const mergedSettings = {
+        ...storePayload.settings,
+        ...cloudSettings
+      };
+
+      // Prioritaskan pengaturan dari Cloud agar setiap perangkat baru langsung mengikuti setting admin
+      if (mergedSettings.openTime) sbConfig.openTime = String(mergedSettings.openTime).trim();
+      if (mergedSettings.closeTime) sbConfig.closeTime = String(mergedSettings.closeTime).trim();
+      if (mergedSettings.storeOpenMode) sbConfig.storeOpenMode = String(mergedSettings.storeOpenMode).trim();
+      if (typeof mergedSettings.closedMessage === 'string' && mergedSettings.closedMessage.trim()) {
+        sbConfig.closedMessage = mergedSettings.closedMessage.trim();
+      }
+      if (typeof mergedSettings.storePhone === 'string' && mergedSettings.storePhone.trim()) {
+        sbConfig.storeWaNumber = mergedSettings.storePhone.trim();
+      }
+      if (typeof mergedSettings.storeWaNumber === 'string' && mergedSettings.storeWaNumber.trim()) {
+        sbConfig.storeWaNumber = mergedSettings.storeWaNumber.trim();
+      }
+      if (typeof mergedSettings.storeNote === 'string') {
+        sbConfig.storeNote = mergedSettings.storeNote.trim();
+      }
+      if (typeof mergedSettings.storeGpsUrl === 'string') {
+        sbConfig.storeGpsUrl = mergedSettings.storeGpsUrl.trim();
+      }
+      if (typeof mergedSettings.qrisMerchant === 'string') {
+        sbConfig.qrisMerchant = mergedSettings.qrisMerchant.trim();
+      }
+      if (typeof mergedSettings.qrisImageDataUrl === 'string') {
+        sbConfig.qrisImageDataUrl = mergedSettings.qrisImageDataUrl;
+      }
+      if (typeof mergedSettings.appLogoDataUrl === 'string') {
+        sbConfig.logoDataUrl = mergedSettings.appLogoDataUrl;
+      }
+      if (typeof mergedSettings.bgPreset === 'string' && BG_PRESETS[mergedSettings.bgPreset]) {
+        sbConfig.bgPreset = mergedSettings.bgPreset;
+      }
+      if (typeof mergedSettings.bgImageDataUrl === 'string') {
+        sbConfig.bgImageDataUrl = mergedSettings.bgImageDataUrl;
+      }
+      if (typeof mergedSettings.adminPin === 'string' && mergedSettings.adminPin.trim()) {
+        sbConfig.adminPin = mergedSettings.adminPin.trim();
+      }
+      if (typeof mergedSettings.pointsEnabled === 'boolean') {
+        sbConfig.pointsEnabled = mergedSettings.pointsEnabled;
+      }
+
+      hasSyncedCloudSettings = true;
+      try {
+        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      } catch (_) {}
+    }
+
+    async function persistSettingsToSupabase(settingsPatch, showSuccessToast = false) {
+      const client = getClient();
+      if (!client) {
+        if (showSuccessToast) {
+          showToast('⚠️ Tersimpan Lokal Saja', 'Supabase belum terhubung sehingga pengaturan belum tersinkron ke perangkat lain.', true);
+        }
+        return false;
+      }
+
+      let targetStoreKey = sbConfig.storeKey || DEFAULT_STORE_KEY;
+      const { data: latestRow, error: readErr } = await client
+        .from('kasir_cloud_state')
+        .select('*')
+        .eq('store_key', targetStoreKey)
+        .maybeSingle();
+
+      if (readErr) throw readErr;
+
+      const unwrapped = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
+      const basePayload = (unwrapped && typeof unwrapped === 'object' && Object.keys(unwrapped).length > 0)
+        ? unwrapped
+        : { ...storePayload };
+
+      const mergedSettings = {
+        ...(storePayload.settings || {}),
+        ...(basePayload.settings || {}),
+        ...settingsPatch,
+        settingsUpdatedAt: new Date().toISOString()
+      };
+
+      const nextPayload = {
+        ...basePayload,
+        products: Array.isArray(basePayload.products) && basePayload.products.length > 0
+          ? basePayload.products
+          : (storePayload.products || []),
+        settings: mergedSettings
+      };
+
+      const { data: savedRow, error: writeErr } = await client
+        .from('kasir_cloud_state')
+        .upsert({
+          store_key: targetStoreKey,
+          payload: nextPayload,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'store_key' })
+        .select('store_key')
+        .maybeSingle();
+
+      if (writeErr) throw writeErr;
+      if (!savedRow) {
+        throw new Error('Supabase menolak penyimpanan pengaturan (periksa kebijakan RLS INSERT/UPDATE pada tabel kasir_cloud_state).');
+      }
+
+      storePayload = {
+        ...storePayload,
+        ...nextPayload,
+        settings: mergedSettings
+      };
+      syncCloudSettingsIntoLocalConfig(mergedSettings);
+      return true;
+    }
+
+    // =========================================================================
     // JAM BUKA & TUTUP TOKO + SEGEL PRODUK
     // =========================================================================
     function timeStrToMinutes(hhmm) {
@@ -911,10 +1035,10 @@
 
     function getStoreHoursConfig() {
       const s = storePayload.settings || {};
-      const openTime = (sbConfig.openTime || s.openTime || s.storeOpenTime || '07:00').trim() || '07:00';
-      const closeTime = (sbConfig.closeTime || s.closeTime || s.storeCloseTime || '21:00').trim() || '21:00';
-      const mode = (sbConfig.storeOpenMode || s.storeOpenMode || 'auto').trim();
-      const closedMessage = (sbConfig.closedMessage || s.closedMessage || 'Maaf, toko sedang tutup. Silakan order kembali saat jam buka.').trim();
+      const openTime = (s.openTime || sbConfig.openTime || s.storeOpenTime || '07:00').trim() || '07:00';
+      const closeTime = (s.closeTime || sbConfig.closeTime || s.storeCloseTime || '21:00').trim() || '21:00';
+      const mode = (s.storeOpenMode || sbConfig.storeOpenMode || 'auto').trim();
+      const closedMessage = (s.closedMessage || sbConfig.closedMessage || 'Maaf, toko sedang tutup. Silakan order kembali saat jam buka.').trim();
       return { openTime, closeTime, mode, closedMessage };
     }
 
@@ -1279,9 +1403,9 @@
 
     function isPointsFeatureEnabled() {
       const s = storePayload.settings || {};
-      if (typeof sbConfig.pointsEnabled === 'boolean') return sbConfig.pointsEnabled;
       if (typeof s.pointsEnabled === 'boolean') return s.pointsEnabled;
       if (typeof s.enablePoints === 'boolean') return s.enablePoints;
+      if (typeof sbConfig.pointsEnabled === 'boolean') return sbConfig.pointsEnabled;
       return true;
     }
 
@@ -1825,6 +1949,24 @@
         storeKey: (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim()
       };
 
+      // Sinkronkan cache lokal awal ke storePayload.settings sebelum cloud selesai dimuat
+      storePayload.settings = {
+        ...storePayload.settings,
+        ...(saved.openTime ? { openTime: saved.openTime } : {}),
+        ...(saved.closeTime ? { closeTime: saved.closeTime } : {}),
+        ...(saved.storeOpenMode ? { storeOpenMode: saved.storeOpenMode } : {}),
+        ...(saved.closedMessage ? { closedMessage: saved.closedMessage } : {}),
+        ...(saved.storeWaNumber ? { storePhone: saved.storeWaNumber } : {}),
+        ...(saved.storeNote ? { storeNote: saved.storeNote } : {}),
+        ...(saved.storeGpsUrl ? { storeGpsUrl: saved.storeGpsUrl } : {}),
+        ...(saved.qrisMerchant ? { qrisMerchant: saved.qrisMerchant } : {}),
+        ...(saved.qrisImageDataUrl ? { qrisImageDataUrl: saved.qrisImageDataUrl } : {}),
+        ...(saved.logoDataUrl ? { appLogoDataUrl: saved.logoDataUrl } : {}),
+        ...(saved.bgPreset ? { bgPreset: saved.bgPreset } : {}),
+        ...(saved.bgImageDataUrl ? { bgImageDataUrl: saved.bgImageDataUrl } : {}),
+        ...(typeof saved.pointsEnabled === 'boolean' ? { pointsEnabled: saved.pointsEnabled } : {})
+      };
+
       if (params.get('store_name')) storePayload.settings.storeName = params.get('store_name').trim();
       if (params.get('store_addr')) storePayload.settings.storeAddress = params.get('store_addr').trim();
       if (params.get('store_wa')) sbConfig.storeWaNumber = params.get('store_wa').trim();
@@ -1867,11 +2009,11 @@
       document.getElementById('cfgStoreKey').value = sbConfig.storeKey || DEFAULT_STORE_KEY;
       document.getElementById('cfgAdminPin').value = getActiveAdminPin();
       document.getElementById('cfgStoreName').value = s.storeName || '';
-      document.getElementById('cfgStoreWa').value = sbConfig.storeWaNumber || s.storePhone || '';
+      document.getElementById('cfgStoreWa').value = s.storePhone || sbConfig.storeWaNumber || '';
       document.getElementById('cfgStoreAddr').value = s.storeAddress || '';
-      document.getElementById('cfgStoreNote').value = sbConfig.storeNote || s.storeNote || s.announcement || s.receiptFooter || '';
-      document.getElementById('cfgStoreGps').value = sbConfig.storeGpsUrl || s.storeGpsUrl || '';
-      document.getElementById('cfgQrisName').value = sbConfig.qrisMerchant || s.qrisMerchant || s.storeName || '';
+      document.getElementById('cfgStoreNote').value = s.storeNote || sbConfig.storeNote || s.announcement || s.receiptFooter || '';
+      document.getElementById('cfgStoreGps').value = s.storeGpsUrl || sbConfig.storeGpsUrl || '';
+      document.getElementById('cfgQrisName').value = s.qrisMerchant || sbConfig.qrisMerchant || s.storeName || '';
 
       const ptsEnabled = isPointsFeatureEnabled();
       const ptsChk = document.getElementById('cfgPointsEnabled');
@@ -1882,7 +2024,7 @@
         ptsLbl.className = ptsEnabled ? 'font-black text-emerald-700' : 'font-black text-rose-600';
       }
 
-      tempUploadedQrisDataUrl = sbConfig.qrisImageDataUrl || s.qrisImageDataUrl || '';
+      tempUploadedQrisDataUrl = s.qrisImageDataUrl || sbConfig.qrisImageDataUrl || '';
       const qrisWrap = document.getElementById('cfgQrisPreviewWrap');
       const qrisImg = document.getElementById('cfgQrisPreviewImg');
       if (tempUploadedQrisDataUrl) {
@@ -1892,11 +2034,11 @@
         qrisWrap.classList.add('hidden');
       }
 
-      tempUploadedLogoDataUrl = sbConfig.logoDataUrl || s.appLogoDataUrl || '';
+      tempUploadedLogoDataUrl = s.appLogoDataUrl || sbConfig.logoDataUrl || '';
       renderAdminLogoPreview(tempUploadedLogoDataUrl);
 
-      tempBgPreset = sbConfig.bgPreset || s.bgPreset || 'pastel-rose';
-      tempUploadedBgDataUrl = sbConfig.bgImageDataUrl || s.bgImageDataUrl || '';
+      tempBgPreset = s.bgPreset || sbConfig.bgPreset || 'pastel-rose';
+      tempUploadedBgDataUrl = s.bgImageDataUrl || sbConfig.bgImageDataUrl || '';
       renderAdminBgPreview(tempUploadedBgDataUrl);
     }
 
@@ -1923,16 +2065,26 @@
       }
     }
 
-    function applyPresetBackground(presetKey) {
+    async function applyPresetBackground(presetKey) {
       if (!BG_PRESETS[presetKey]) return;
       tempBgPreset = presetKey;
       tempUploadedBgDataUrl = '';
       sbConfig.bgPreset = presetKey;
       sbConfig.bgImageDataUrl = '';
+      storePayload.settings = {
+        ...storePayload.settings,
+        bgPreset: presetKey,
+        bgImageDataUrl: ''
+      };
       try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
       renderAdminBgPreview('');
       applyThemeAppearance(presetKey, '');
-      showToast('🎨 Background & Warna Kolom Diubah', `Tema "${presetKey}" diterapkan.`);
+      try {
+        await persistSettingsToSupabase({ bgPreset: presetKey, bgImageDataUrl: '' }, false);
+        showToast('🎨 Background Tersinkron Cloud', `Tema "${presetKey}" diterapkan untuk semua perangkat.`);
+      } catch (_) {
+        showToast('🎨 Background & Warna Kolom Diubah', `Tema "${presetKey}" diterapkan.`);
+      }
     }
 
     function handleLogoUpload(e) {
@@ -1957,6 +2109,7 @@
       compressImageFileToDataUrl(file, 960, 0.68).then((compressedUrl) => {
         tempUploadedBgDataUrl = compressedUrl;
         sbConfig.bgImageDataUrl = compressedUrl;
+        storePayload.settings = { ...storePayload.settings, bgImageDataUrl: compressedUrl };
         try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
         renderAdminBgPreview(tempUploadedBgDataUrl);
         applyThemeAppearance(tempBgPreset, tempUploadedBgDataUrl);
@@ -1966,6 +2119,7 @@
     function clearCustomBgImage() {
       tempUploadedBgDataUrl = '';
       sbConfig.bgImageDataUrl = '';
+      storePayload.settings = { ...storePayload.settings, bgImageDataUrl: '' };
       try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
       const fileInput = document.getElementById('cfgBgFile');
       if (fileInput) fileInput.value = '';
@@ -1975,8 +2129,8 @@
 
     function applyThemeAppearance(overridePreset = null, overrideBgUrl = null) {
       const s = storePayload.settings || {};
-      const presetKey = overridePreset || sbConfig.bgPreset || s.bgPreset || 'pastel-rose';
-      const bgImgUrl = overrideBgUrl !== null ? overrideBgUrl : (sbConfig.bgImageDataUrl || s.bgImageDataUrl || '');
+      const presetKey = overridePreset || s.bgPreset || sbConfig.bgPreset || 'pastel-rose';
+      const bgImgUrl = overrideBgUrl !== null ? overrideBgUrl : (s.bgImageDataUrl || sbConfig.bgImageDataUrl || '');
       const preset = BG_PRESETS[presetKey] || BG_PRESETS['pastel-rose'];
 
       const root = document.documentElement;
@@ -2057,6 +2211,12 @@
         return;
       }
 
+      const saveBtn = document.getElementById('saveAdminConfigBtn');
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = '⏳ Menyimpan ke Cloud...';
+      }
+
       sbConfig = {
         ...sbConfig,
         url,
@@ -2078,11 +2238,12 @@
         pointsEnabled
       };
 
-      storePayload.settings = {
+      const settingsToSync = {
         ...storePayload.settings,
         ...(storeName ? { storeName } : {}),
-        ...(storeAddr ? { storeAddress: storeAddr } : {}),
-        ...(storeWa ? { storePhone: storeWa } : {}),
+        storeAddress: storeAddr,
+        storePhone: storeWa,
+        storeWaNumber: storeWa,
         openTime,
         closeTime,
         storeOpenMode,
@@ -2098,14 +2259,33 @@
         pointsEnabled
       };
 
+      storePayload.settings = settingsToSync;
       try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
       supabaseClient = null;
-      closeConfigDrawer();
-      applyStoreBranding();
-      applyThemeAppearance();
-      applyPointsFeatureVisibility();
-      applyStoreHoursState();
-      loadStoreDataFromSupabase(true);
+
+      try {
+        await persistSettingsToSupabase(settingsToSync, true);
+        closeConfigDrawer();
+        applyStoreBranding();
+        applyThemeAppearance();
+        applyPointsFeatureVisibility();
+        applyStoreHoursState();
+        showToast('☁️ Pengaturan Tersimpan Global', 'Setting disimpan sekali ke Supabase & otomatis berlaku untuk semua perangkat!');
+        await loadStoreDataFromSupabase(false);
+      } catch (err) {
+        console.error('Gagal menyimpan pengaturan ke cloud:', err);
+        closeConfigDrawer();
+        applyStoreBranding();
+        applyThemeAppearance();
+        applyPointsFeatureVisibility();
+        applyStoreHoursState();
+        showToast('⚠️ Tersimpan Lokal (Cloud Gagal)', err?.message || 'Periksa izin UPDATE/INSERT Supabase agar tersinkron ke semua HP.', true);
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.textContent = '💾 Simpan ke Cloud (Semua Perangkat)';
+        }
+      }
     }
 
     function applyStoreBranding() {
@@ -2115,18 +2295,24 @@
       document.getElementById('storeNameHeading').textContent = name;
       document.getElementById('storeSubHeading').textContent = s.storeTagline || 'Katalog Order Online Sembako';
 
-      const logoUrl = sbConfig.logoDataUrl || s.appLogoDataUrl || '';
+      const logoUrl = s.appLogoDataUrl || sbConfig.logoDataUrl || '';
       if (logoUrl) {
         document.getElementById('storeLogoWrap').innerHTML = `<img src="${logoUrl}" alt="Logo Toko" class="w-full h-full object-cover" />`;
+      } else {
+        document.getElementById('storeLogoWrap').innerHTML = `
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>`;
       }
 
       const addrText = s.storeAddress || 'Alamat toko belum diatur oleh admin.';
       document.getElementById('storeAddressDisplay').textContent = addrText;
 
-      const noteText = sbConfig.storeNote || s.storeNote || s.announcement || s.receiptFooter || 'Selamat berbelanja! Ketuk foto produk untuk langsung menambahkan ke keranjang.';
+      const noteText = s.storeNote || sbConfig.storeNote || s.announcement || s.receiptFooter || 'Selamat berbelanja! Ketuk foto produk untuk langsung menambahkan ke keranjang.';
       document.getElementById('storeNoteDisplay').textContent = noteText;
 
-      const gpsUrl = sbConfig.storeGpsUrl || s.storeGpsUrl || (s.storeAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.storeAddress)}` : '');
+      const gpsUrl = s.storeGpsUrl || sbConfig.storeGpsUrl || (s.storeAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.storeAddress)}` : '');
       const gpsBtn = document.getElementById('storeGpsLinkBtn');
       const gpsCoordEl = document.getElementById('storeGpsCoordText');
       if (gpsUrl) {
@@ -2139,7 +2325,7 @@
         gpsCoordEl.textContent = '';
       }
 
-      const waNum = normalizeWaNumber(sbConfig.storeWaNumber || s.storePhone || '');
+      const waNum = normalizeWaNumber(s.storePhone || s.storeWaNumber || sbConfig.storeWaNumber || '');
       const waBtn = document.getElementById('storeDirectWaBtn');
       if (waNum) {
         const defaultMsg = encodeURIComponent(`Halo ${name}, saya ingin bertanya mengenai pesanan di katalog online.`);
@@ -2150,9 +2336,9 @@
         waBtn.classList.add('opacity-50', 'pointer-events-none');
       }
 
-      const merchant = sbConfig.qrisMerchant || s.qrisMerchant || name;
+      const merchant = s.qrisMerchant || sbConfig.qrisMerchant || name;
       document.getElementById('qrisMerchantLabel').textContent = merchant;
-      const qrisImgUrl = sbConfig.qrisImageDataUrl || s.qrisImageDataUrl || '';
+      const qrisImgUrl = s.qrisImageDataUrl || sbConfig.qrisImageDataUrl || '';
       const qrisImgEl = document.getElementById('qrisDisplayImg');
       if (qrisImgUrl) {
         qrisImgEl.src = qrisImgUrl;
@@ -2350,7 +2536,7 @@
         const matchedCust = findRegisteredCustomerByPhone(o.customerPhone || o.phone || '');
         const isRegistered = Boolean(matchedCust || o.isRegisteredMember === true);
         const earnedPts = Number(o.pointsEarned ?? calculateEarnedPoints(o.total || 0));
-        const waNum = normalizeWaNumber(sbConfig.storeWaNumber || storePayload.settings?.storePhone || '');
+        const waNum = normalizeWaNumber(storePayload.settings?.storePhone || sbConfig.storeWaNumber || '');
         const itemsText = (o.items || []).map(i => `- ${i.qty}x ${i.name} (${formatRp(Number(i.price || 0) * Number(i.qty || 1))})`).join('\n');
         const waMessage = encodeURIComponent(
           `Halo ${storePayload.settings?.storeName || 'Admin Toko'}, saya ingin konfirmasi pesanan:\n` +
@@ -2730,6 +2916,11 @@
 
           checkOrderStatusUpdates(incomingOrders);
 
+          const mergedSettings = {
+            ...storePayload.settings,
+            ...(normalizedPayload.settings || {})
+          };
+
           storePayload = {
             ...storePayload,
             ...normalizedPayload,
@@ -2737,11 +2928,11 @@
             customers: incomingCustomers,
             onlineOrders: incomingOrders,
             orders: Array.isArray(normalizedPayload.orders) ? incomingOrders : incomingOrders,
-            settings: {
-              ...storePayload.settings,
-              ...(normalizedPayload.settings || {})
-            }
+            settings: mergedSettings
           };
+
+          // Terapkan setting cloud ke perangkat ini agar semua perangkat seragam
+          syncCloudSettingsIntoLocalConfig(mergedSettings);
 
           applyStoreBranding();
           applyThemeAppearance();
