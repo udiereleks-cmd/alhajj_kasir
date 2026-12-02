@@ -694,12 +694,13 @@
     // =========================================================================
     // 1. KONFIGURASI GLOBAL & PENYIMPANAN CLOUD TERPUSAT
     // =========================================================================
-    const GLOBAL_CFG_CACHE_KEY = 'alhajj_global_store_cache_v3';
+    const GLOBAL_CFG_CACHE_KEY = 'alhajj_global_store_cache_v4';
     const MY_ORDERS_KEY = 'alhajj_my_online_orders_v1';
     const BUYER_PROFILE_KEY = 'alhajj_buyer_profile_v1';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
     const DEFAULT_ADMIN_PIN = '1234';
     const UNREGISTERED_POINT_MSG = 'Silahkan daftar ke kasir nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.';
+    const GLOBAL_SETTINGS_META_ID = '__ALHAJJ_GLOBAL_SETTINGS_META__';
 
     const HARDCODED_SUPABASE_URL = 'https://ziftspprwfexikmlkecu.supabase.co';
     const HARDCODED_SUPABASE_ANON_KEY = 'sb_publishable_eqAWop9h9QG-JUCb23fQsA_rh0A4FqI';
@@ -811,6 +812,7 @@
     };
 
     let globalSettings = createDefaultGlobalSettings();
+    let hasLoadedLocalCache = false;
 
     let storePayload = {
       products: [],
@@ -860,7 +862,7 @@
       return digits;
     }
 
-    function normalizeGlobalSettings(raw = {}) {
+    function normalizeGlobalSettings(raw) {
       const base = createDefaultGlobalSettings();
       if (!raw || typeof raw !== 'object') return base;
       const merged = { ...base, ...raw };
@@ -874,11 +876,11 @@
         storeAddress: String(merged.storeAddress || '').trim(),
         storePhone: phone,
         storeWaNumber: phone,
-        storeNote: String(merged.storeNote || merged.announcement || merged.receiptFooter || '').trim(),
+        storeNote: String(merged.storeNote || '').trim(),
         storeGpsUrl: String(merged.storeGpsUrl || '').trim(),
-        openTime: String(merged.openTime || merged.storeOpenTime || '07:00').trim() || '07:00',
-        closeTime: String(merged.closeTime || merged.storeCloseTime || '21:00').trim() || '21:00',
-        storeOpenMode: String(merged.storeOpenMode || 'auto').trim() || 'auto',
+        openTime: String(merged.openTime || '07:00').trim() || '07:00',
+        closeTime: String(merged.closeTime || '21:00').trim() || '21:00',
+        storeOpenMode: ['auto', 'open', 'closed'].includes(merged.storeOpenMode) ? merged.storeOpenMode : 'auto',
         closedMessage: String(merged.closedMessage || base.closedMessage).trim() || base.closedMessage,
         qrisMerchant: String(merged.qrisMerchant || '').trim(),
         qrisImageDataUrl: String(merged.qrisImageDataUrl || '').trim(),
@@ -886,24 +888,41 @@
         bgPreset: preset,
         bgImageDataUrl: String(merged.bgImageDataUrl || '').trim(),
         adminPin: String(merged.adminPin || DEFAULT_ADMIN_PIN).trim() || DEFAULT_ADMIN_PIN,
-        pointsEnabled: typeof merged.pointsEnabled === 'boolean'
-          ? merged.pointsEnabled
-          : (typeof merged.enablePoints === 'boolean' ? merged.enablePoints : true),
-        updatedAt: String(merged.updatedAt || merged.settingsUpdatedAt || '').trim()
+        pointsEnabled: merged.pointsEnabled !== false,
+        updatedAt: String(merged.updatedAt || '').trim()
       };
     }
 
-    function pickNewestSettings(a, b) {
-      const normA = normalizeGlobalSettings(a);
-      const normB = normalizeGlobalSettings(b);
-      const timeA = Date.parse(normA.updatedAt || '') || 0;
-      const timeB = Date.parse(normB.updatedAt || '') || 0;
-      if (timeB > timeA) return normB;
-      if (timeA > timeB) return normA;
-      return {
-        ...normA,
-        ...Object.fromEntries(Object.entries(normB).filter(([, v]) => v !== '' && v !== undefined && v !== null))
-      };
+    function pickNewestSettings(cloudRaw, localRaw) {
+      const cloudNorm = normalizeGlobalSettings(cloudRaw);
+      const localNorm = normalizeGlobalSettings(localRaw);
+      const timeCloud = Date.parse(cloudNorm.updatedAt || '') || 0;
+      const timeLocal = Date.parse(localNorm.updatedAt || '') || 0;
+
+      const primary = timeLocal > timeCloud ? localNorm : cloudNorm;
+      const secondary = timeLocal > timeCloud ? cloudNorm : localNorm;
+
+      const merged = { ...secondary };
+      Object.keys(primary).forEach((k) => {
+        const val = primary[k];
+        if (typeof val === 'boolean') {
+          merged[k] = val;
+        } else if (val !== '' && val !== null && val !== undefined) {
+          merged[k] = val;
+        }
+      });
+
+      if (timeLocal !== timeCloud) {
+        merged.appLogoDataUrl = primary.appLogoDataUrl;
+        merged.bgImageDataUrl = primary.bgImageDataUrl;
+        merged.qrisImageDataUrl = primary.qrisImageDataUrl;
+        merged.storeAddress = primary.storeAddress;
+        merged.storeNote = primary.storeNote;
+        merged.storeGpsUrl = primary.storeGpsUrl;
+        merged.storePhone = primary.storePhone;
+        merged.storeWaNumber = primary.storeWaNumber;
+      }
+      return normalizeGlobalSettings(merged);
     }
 
     function saveLocalGlobalCache() {
@@ -929,6 +948,7 @@
           if (raw.settings && typeof raw.settings === 'object') {
             globalSettings = normalizeGlobalSettings(raw.settings);
             storePayload.settings = { ...globalSettings };
+            hasLoadedLocalCache = true;
           }
         }
       } catch (_) {}
@@ -1027,11 +1047,29 @@
       [...primary, ...secondary, ...tertiary].forEach(o => {
         if (!o || typeof o !== 'object') return;
         const oid = String(o.id || o.orderId || o.code || '').trim();
-        if (!oid || seen.has(oid)) return;
+        if (!oid || oid === GLOBAL_SETTINGS_META_ID || o.isSystemMeta === true || seen.has(oid)) return;
         seen.add(oid);
         merged.push({ ...o, id: oid });
       });
       return merged;
+    }
+
+    function extractMetaSettingsFromOrders(rawPayload) {
+      const payload = unwrapCloudPayload(rawPayload);
+      if (!payload || typeof payload !== 'object') return null;
+      const pools = [
+        ...(Array.isArray(payload.onlineOrders) ? payload.onlineOrders : []),
+        ...(Array.isArray(payload.orders) ? payload.orders : []),
+        ...(Array.isArray(payload.incomingOrders) ? payload.incomingOrders : [])
+      ];
+      const metaEntry = pools.find(
+        o => o && typeof o === 'object' && (String(o.id || '') === GLOBAL_SETTINGS_META_ID || o.isSystemMeta === true)
+      );
+      if (!metaEntry || !metaEntry.settings || typeof metaEntry.settings !== 'object') return null;
+      return normalizeGlobalSettings({
+        ...metaEntry.settings,
+        updatedAt: metaEntry.settings.updatedAt || metaEntry.updatedAt || ''
+      });
     }
 
     async function fetchGlobalSettingsFromDedicatedTable(client, activeStoreKey) {
@@ -1042,8 +1080,7 @@
           .select('settings, updated_at')
           .eq('store_key', activeStoreKey)
           .maybeSingle();
-        if (error) return null;
-        if (!data) return null;
+        if (error || !data) return null;
         const raw = unwrapCloudPayload(data.settings ?? data);
         return normalizeGlobalSettings({
           ...raw,
@@ -1063,6 +1100,7 @@
 
       globalSettings = normalized;
       storePayload.settings = { ...normalized };
+      hasLoadedLocalCache = true;
       saveLocalGlobalCache();
 
       if (!client) {
@@ -1071,7 +1109,6 @@
 
       const targetStoreKey = sbConnection.storeKey || DEFAULT_STORE_KEY;
 
-      // 1. Simpan ke kasir_cloud_state.payload.settings
       let { data: latestRow, error: readErr } = await client
         .from('kasir_cloud_state')
         .select('*')
@@ -1083,12 +1120,22 @@
       const unwrappedExisting = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
       const basePayload = (unwrappedExisting && typeof unwrappedExisting === 'object') ? unwrappedExisting : {};
 
+      const metaRecord = {
+        id: GLOBAL_SETTINGS_META_ID,
+        isSystemMeta: true,
+        updatedAt: normalized.updatedAt,
+        settings: normalized
+      };
+
+      const cleanExistingOnline = (Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : [])
+        .filter(o => o && String(o.id || '') !== GLOBAL_SETTINGS_META_ID && o.isSystemMeta !== true);
+
       const updatedPayload = {
         ...basePayload,
         products: Array.isArray(basePayload.products) && basePayload.products.length > 0
           ? basePayload.products
           : (storePayload.products || []),
-        onlineOrders: Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : (storePayload.onlineOrders || []),
+        onlineOrders: [...cleanExistingOnline, metaRecord],
         orders: Array.isArray(basePayload.orders) ? basePayload.orders : (storePayload.orders || []),
         customers: Array.isArray(basePayload.customers) ? basePayload.customers : (storePayload.customers || []),
         settings: normalized
@@ -1109,7 +1156,6 @@
         throw new Error('Supabase menolak penyimpanan ke kasir_cloud_state (periksa kebijakan RLS INSERT/UPDATE).');
       }
 
-      // 2. Simpan juga ke tabel khusus kasir_global_settings bila tersedia (agar pengaturan tidak terhapus saat kasir sync payload produk)
       try {
         await client
           .from('kasir_global_settings')
@@ -1183,16 +1229,22 @@
           const payloadSettings = normalizedPayload.settings && typeof normalizedPayload.settings === 'object'
             ? {
                 ...normalizedPayload.settings,
-                updatedAt: normalizedPayload.settings.updatedAt || data.updated_at || ''
+                updatedAt: normalizedPayload.settings.updatedAt || normalizedPayload.settings.settingsUpdatedAt || ''
               }
             : {};
+          const metaOrderSettings = extractMetaSettingsFromOrders(normalizedPayload);
 
-          const newestCloudSettings = dedicatedSettings
-            ? pickNewestSettings(payloadSettings, dedicatedSettings)
-            : normalizeGlobalSettings(payloadSettings);
+          let mergedCloudSettings = normalizeGlobalSettings(payloadSettings);
+          if (metaOrderSettings) {
+            mergedCloudSettings = pickNewestSettings(mergedCloudSettings, metaOrderSettings);
+          }
+          if (dedicatedSettings) {
+            mergedCloudSettings = pickNewestSettings(mergedCloudSettings, dedicatedSettings);
+          }
 
-          // Jika pengaturan lokal lebih baru dari cloud (misal baru diubah admin dan tabel kasir_global_settings belum ada), utamakan yang terbaru
-          globalSettings = pickNewestSettings(newestCloudSettings, globalSettings);
+          globalSettings = hasLoadedLocalCache
+            ? pickNewestSettings(mergedCloudSettings, globalSettings)
+            : mergedCloudSettings;
           saveLocalGlobalCache();
 
           const reconciled = await reconcileCompletedOrderPoints(
@@ -1224,7 +1276,9 @@
           }
         } else {
           if (dedicatedSettings) {
-            globalSettings = pickNewestSettings(dedicatedSettings, globalSettings);
+            globalSettings = hasLoadedLocalCache
+              ? pickNewestSettings(dedicatedSettings, globalSettings)
+              : dedicatedSettings;
             storePayload.settings = { ...globalSettings };
             saveLocalGlobalCache();
           }
@@ -1830,11 +1884,18 @@
 
       if (mutated && client) {
         try {
+          const metaRecord = {
+            id: GLOBAL_SETTINGS_META_ID,
+            isSystemMeta: true,
+            updatedAt: globalSettings.updatedAt || new Date().toISOString(),
+            settings: { ...globalSettings }
+          };
           const nextPayload = {
             ...rawBasePayload,
             customers: currentCustomers,
-            onlineOrders: currentOrders,
-            orders: Array.isArray(rawBasePayload.orders) ? currentOrders : rawBasePayload.orders
+            onlineOrders: [...currentOrders, metaRecord],
+            orders: Array.isArray(rawBasePayload.orders) ? currentOrders : rawBasePayload.orders,
+            settings: { ...globalSettings }
           };
           await client
             .from('kasir_cloud_state')
@@ -2581,13 +2642,21 @@
           items: orderItems
         };
 
-        const updatedOnlineOrders = [newOrder, ...existingOnlineOrders.filter(o => (o.id || o.orderId) !== orderId)];
+        const metaRecord = {
+          id: GLOBAL_SETTINGS_META_ID,
+          isSystemMeta: true,
+          updatedAt: globalSettings.updatedAt || nowIso,
+          settings: { ...globalSettings }
+        };
+
+        const cleanOnline = existingOnlineOrders.filter(o => o && (o.id || o.orderId) !== orderId && String(o.id || '') !== GLOBAL_SETTINGS_META_ID && o.isSystemMeta !== true);
+        const updatedOnlineOrders = [newOrder, ...cleanOnline, metaRecord];
         const updatedAltOrders = Array.isArray(basePayload.orders)
-          ? [newOrder, ...existingAltOrders.filter(o => (o.id || o.orderId) !== orderId)]
-          : updatedOnlineOrders;
+          ? [newOrder, ...existingAltOrders.filter(o => (o.id || o.orderId) !== orderId && String(o.id || '') !== GLOBAL_SETTINGS_META_ID)]
+          : [newOrder, ...cleanOnline];
         const updatedIncomingOrders = Array.isArray(basePayload.incomingOrders)
-          ? [newOrder, ...existingIncomingOrders.filter(o => (o.id || o.orderId) !== orderId)]
-          : updatedOnlineOrders;
+          ? [newOrder, ...existingIncomingOrders.filter(o => (o.id || o.orderId) !== orderId && String(o.id || '') !== GLOBAL_SETTINGS_META_ID)]
+          : [newOrder, ...cleanOnline];
 
         const updatedPayload = {
           ...basePayload,
@@ -2962,9 +3031,16 @@
       const client = getClient();
       const targetStoreKey = sbConnection.storeKey || DEFAULT_STORE_KEY;
 
+      const metaRecord = {
+        id: GLOBAL_SETTINGS_META_ID,
+        isSystemMeta: true,
+        updatedAt: globalSettings.updatedAt || new Date().toISOString(),
+        settings: { ...globalSettings }
+      };
+
       const nextPayload = {
         ...storePayload,
-        onlineOrders: remainingOrders,
+        onlineOrders: [...remainingOrders, metaRecord],
         orders: remainingOrders,
         incomingOrders: remainingOrders,
         settings: { ...globalSettings }
