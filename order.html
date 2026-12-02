@@ -38,7 +38,9 @@
       --border-strong: rgba(225, 29, 116, 0.34);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -52,7 +54,9 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .font-mono-code { font-family: var(--font-mono); }
+    .font-mono-code {
+      font-family: var(--font-mono);
+    }
 
     .app-card {
       background-color: var(--bg-surface);
@@ -90,10 +94,18 @@
       transition: opacity 0.15s ease, transform 0.1s ease;
     }
 
-    .btn-accent:active { transform: scale(0.98); opacity: 0.92; }
+    .btn-accent:active {
+      transform: scale(0.98);
+      opacity: 0.92;
+    }
 
-    .text-accent { color: var(--accent); }
-    .bg-accent-soft { background-color: var(--accent-soft); }
+    .text-accent {
+      color: var(--accent);
+    }
+
+    .bg-accent-soft {
+      background-color: var(--accent-soft);
+    }
 
     .product-photo {
       width: 100%;
@@ -103,7 +115,9 @@
       transition: transform 0.16s ease;
     }
 
-    .product-photo-clickable:active .product-photo { transform: scale(0.96); }
+    .product-photo-clickable:active .product-photo {
+      transform: scale(0.96);
+    }
 
     .step-dot-active {
       background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
@@ -111,8 +125,14 @@
     }
 
     @keyframes popSlideDown {
-      0% { opacity: 0; transform: translate(-50%, -16px) scale(0.96); }
-      100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -16px) scale(0.96);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
     }
 
     .floating-top-pill {
@@ -317,7 +337,7 @@
           </div>
           <div>
             <label class="block font-bold mb-1">Catatan / Pengumuman Toko</label>
-            <textarea id="cfgStoreNote" rows="2" placeholder="Contoh: Buka 07.00 - 21.00 WITA. Gratis ongkir minimal belanja Rp 100.000!" class="w-full app-input px-3 py-2"></textarea>
+            <textarea id="cfgStoreNote" rows="2" placeholder="Contoh: Buka 07.00 - 21.00 WITA. Pembayaran di kasir saat ambil barang atau via QRIS Toko." class="w-full app-input px-3 py-2"></textarea>
           </div>
           <div>
             <label class="block font-bold mb-1">Link Google Maps / Koordinat GPS Toko</label>
@@ -328,25 +348,26 @@
           </div>
         </div>
 
-        <!-- QRIS -->
-        <div class="app-elevated p-3 space-y-2">
-          <div class="font-black text-accent">3. Pengaturan Pembayaran QRIS</div>
+        <!-- QRIS TOKO -->
+        <div class="app-elevated p-3 space-y-2 border border-[var(--border-strong)]">
+          <div class="font-black text-accent">2b. Pengaturan Pembayaran QRIS Toko</div>
           <div>
-            <label class="block font-bold mb-1">Nama Merchant QRIS</label>
+            <label class="block font-bold mb-1">Nama Merchant QRIS Toko</label>
             <input id="cfgQrisName" type="text" placeholder="TOKO SEMBAKO AL-HAJJ" class="w-full app-input px-3 py-2 font-bold" />
           </div>
           <div>
-            <label class="block font-bold mb-1">Unggah Gambar Barcode QRIS (Opsional)</label>
+            <label class="block font-bold mb-1">Unggah Gambar Barcode QRIS Toko</label>
             <input id="cfgQrisFile" type="file" accept="image/*" onchange="handleQrisUpload(event)" class="w-full text-[11px]" />
           </div>
-          <div id="cfgQrisPreviewWrap" class="hidden pt-1">
-            <img id="cfgQrisPreviewImg" src="" alt="Preview QRIS" class="w-36 h-36 object-contain rounded-xl border border-[var(--border-subtle)] bg-white p-1" />
+          <div id="cfgQrisPreviewWrap" class="hidden pt-1 flex items-center gap-2.5">
+            <img id="cfgQrisPreviewImg" src="" alt="Preview QRIS Toko" class="w-28 h-28 object-contain rounded-xl border border-[var(--border-subtle)] bg-white p-1" />
+            <button type="button" onclick="clearAdminQrisImage()" class="text-[11px] font-extrabold text-rose-600 cursor-pointer">Hapus Gambar QRIS</button>
           </div>
         </div>
 
         <!-- FITUR POIN -->
         <div class="app-elevated p-3 space-y-2">
-          <div class="font-black text-accent">3b. Fitur Poin Pelanggan (ON / OFF)</div>
+          <div class="font-black text-accent">3. Fitur Poin Pelanggan (ON / OFF)</div>
           <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] cursor-pointer">
             <div class="min-w-0">
               <div class="font-extrabold">Status Sistem Poin</div>
@@ -485,7 +506,7 @@
         <div class="min-w-0 flex-1">
           <div class="text-[11px] font-black text-accent uppercase tracking-wide">Catatan & Info Toko</div>
           <p id="storeNoteDisplay" class="text-xs font-bold text-[var(--text-primary)] leading-relaxed m-0 mt-0.5">
-            Selamat berbelanja! Ketuk foto produk untuk langsung menambahkan ke keranjang.
+            Selamat berbelanja! Pembayaran dilakukan di kasir saat ambil barang atau melalui QRIS Toko.
           </p>
         </div>
       </div>
@@ -644,32 +665,33 @@
           </div>
         </div>
 
+        <!-- METODE PEMBAYARAN: BAYAR DI KASIR SAAT AMBIL BARANG & QRIS TOKO -->
         <div class="space-y-2 pt-1">
           <label class="block font-extrabold">Metode Pembayaran *</label>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" id="payBtnCod" onclick="selectPaymentMethod('COD / Bayar di Tempat')"
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" id="payBtnKasir" onclick="selectPaymentMethod('Bayar di Kasir Saat Ambil Barang')"
               class="p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer">
-              <div class="text-sm font-black">💵 COD / Tunai</div>
-              <div class="text-[11px] text-[var(--text-secondary)]">Bayar saat barang tiba / di toko</div>
+              <div class="text-sm font-black">🏪 Bayar di Kasir Saat Ambil Barang</div>
+              <div class="text-[11px] text-[var(--text-secondary)]">Pembayaran dilakukan di kasir saat pengambilan barang</div>
             </button>
-            <button type="button" id="payBtnQris" onclick="selectPaymentMethod('QRIS')"
+            <button type="button" id="payBtnQris" onclick="selectPaymentMethod('QRIS Toko')"
               class="p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer">
-              <div class="text-sm font-black">📱 QRIS Instan</div>
-              <div class="text-[11px] text-[var(--text-secondary)]">Scan kode QRIS toko sekarang</div>
+              <div class="text-sm font-black">📱 QRIS Toko</div>
+              <div class="text-[11px] text-[var(--text-secondary)]">Scan kode barcode QRIS toko</div>
             </button>
           </div>
 
-          <div id="qrisPaymentPanel" class="hidden app-elevated p-3.5 rounded-2xl border-2 border-[var(--border-strong)] space-y-2.5 text-center">
-            <div class="text-xs font-black text-accent">SCAN QRIS PEMBAYARAN TOKO</div>
+          <div id="qrisTokoPanel" class="hidden app-elevated p-3.5 rounded-2xl border-2 border-[var(--border-strong)] space-y-2.5 text-center">
+            <div class="text-xs font-black text-accent">SCAN QRIS TOKO</div>
             <div id="qrisMerchantLabel" class="text-xs font-extrabold">TOKO SEMBAKO</div>
             <div class="flex justify-center">
               <img id="qrisDisplayImg"
-                src="https://placehold.co/320x320/ffffff/18181b?text=QRIS+TOKO%0A(Hubungi+Admin+Kasir)"
-                alt="QRIS Pembayaran Toko"
+                src="https://placehold.co/320x320/ffffff/18181b?text=QRIS+TOKO%0A(Atur+di+Admin+Kasir)"
+                alt="QRIS Toko"
                 class="w-48 h-48 sm:w-56 sm:h-56 object-contain rounded-2xl bg-white p-2 border border-[var(--border-subtle)] shadow-sm" />
             </div>
             <p class="text-[11px] text-[var(--text-secondary)] leading-relaxed m-0">
-              Silakan scan kode QRIS di atas sesuai nominal <b>Total Pembayaran</b>, lalu klik <b>Kirim Pesanan</b> & konfirmasi bukti bayar melalui tombol WhatsApp Toko.
+              Scan barcode <b>QRIS Toko</b> di atas sesuai nominal <b>Total Pembayaran</b>, lalu klik <b>Kirim Pesanan</b>.
             </p>
           </div>
         </div>
@@ -701,6 +723,8 @@
     const DEFAULT_ADMIN_PIN = '1234';
     const UNREGISTERED_POINT_MSG = 'Silahkan daftar ke kasir nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.';
     const GLOBAL_SETTINGS_META_ID = '__ALHAJJ_GLOBAL_SETTINGS_META__';
+    const KASIR_PAYMENT_METHOD = 'Bayar di Kasir Saat Ambil Barang';
+    const QRIS_TOKO_PAYMENT_METHOD = 'QRIS Toko';
 
     const HARDCODED_SUPABASE_URL = 'https://ziftspprwfexikmlkecu.supabase.co';
     const HARDCODED_SUPABASE_ANON_KEY = 'sb_publishable_eqAWop9h9QG-JUCb23fQsA_rh0A4FqI';
@@ -824,7 +848,7 @@
 
     let cart = [];
     let selectedCategory = 'Semua';
-    let selectedPaymentMethod = 'COD / Bayar di Tempat';
+    let selectedPaymentMethod = KASIR_PAYMENT_METHOD;
     let customerGpsLink = '';
     let supabaseClient = null;
     let toastTimer = null;
@@ -860,6 +884,30 @@
       if (digits.startsWith('0')) digits = '62' + digits.slice(1);
       else if (digits.startsWith('8')) digits = '62' + digits;
       return digits;
+    }
+
+    function isValidOrderTimestamp(val) {
+      if (!val || typeof val !== 'string') return false;
+      const parsed = Date.parse(val.trim());
+      return Number.isFinite(parsed) && parsed > 0;
+    }
+
+    function isValidOrderRecord(o) {
+      if (!o || typeof o !== 'object') return false;
+      if (o.isSystemMeta === true) return false;
+      const oid = String(o.id || o.orderId || o.code || '').trim();
+      if (!oid || oid === GLOBAL_SETTINGS_META_ID) return false;
+
+      const items = Array.isArray(o.items) ? o.items : [];
+      const validItems = items.filter(it => it && typeof it === 'object' && Number(it.qty ?? it.quantity ?? 0) > 0 && Number(it.price ?? it.sellPrice ?? 0) > 0);
+      const itemsSum = validItems.reduce((s, it) => s + (Number(it.price ?? it.sellPrice ?? 0) * Number(it.qty ?? it.quantity ?? 1)), 0);
+      const rawTotal = Number(o.total ?? o.grandTotal ?? itemsSum);
+      if (!Number.isFinite(rawTotal) || rawTotal <= 0 || validItems.length === 0) return false;
+
+      const rawDate = String(o.createdAt || o.created_at || o.date || o.timestamp || '').trim();
+      if (!isValidOrderTimestamp(rawDate)) return false;
+
+      return true;
     }
 
     function normalizeGlobalSettings(raw) {
@@ -1008,7 +1056,11 @@
       if (!rawPayload) return {};
       let obj = rawPayload;
       if (typeof obj === 'string') {
-        try { obj = JSON.parse(obj); } catch (_) { return {}; }
+        try {
+          obj = JSON.parse(obj);
+        } catch (_) {
+          return {};
+        }
       }
       if (!obj || typeof obj !== 'object') return {};
       const nested = obj.state || obj.cloudState || obj.storeData || obj.payload || obj.data;
@@ -1044,13 +1096,32 @@
       const tertiary = Array.isArray(payload.incomingOrders) ? payload.incomingOrders : [];
       const seen = new Set();
       const merged = [];
+
       [...primary, ...secondary, ...tertiary].forEach(o => {
-        if (!o || typeof o !== 'object') return;
+        if (!isValidOrderRecord(o)) return;
         const oid = String(o.id || o.orderId || o.code || '').trim();
-        if (!oid || oid === GLOBAL_SETTINGS_META_ID || o.isSystemMeta === true || seen.has(oid)) return;
+        if (seen.has(oid)) return;
+
+        const validItems = (Array.isArray(o.items) ? o.items : [])
+          .filter(it => it && typeof it === 'object' && Number(it.qty ?? it.quantity ?? 0) > 0 && Number(it.price ?? it.sellPrice ?? 0) > 0);
+        const itemsTotal = validItems.reduce((s, it) => s + (Number(it.price ?? it.sellPrice ?? 0) * Number(it.qty ?? it.quantity ?? 1)), 0);
+        const computedTotal = itemsTotal > 0 ? itemsTotal : Number(o.total ?? o.grandTotal ?? 0);
+        const isoDate = new Date(Date.parse(String(o.createdAt || o.created_at || o.date || o.timestamp))).toISOString();
+        const rawPay = String(o.paymentMethod || o.payment || '').trim();
+        const normalizedPay = rawPay === QRIS_TOKO_PAYMENT_METHOD ? QRIS_TOKO_PAYMENT_METHOD : KASIR_PAYMENT_METHOD;
+
         seen.add(oid);
-        merged.push({ ...o, id: oid });
+        merged.push({
+          ...o,
+          id: oid,
+          items: validItems,
+          total: computedTotal,
+          paymentMethod: normalizedPay,
+          payment: normalizedPay,
+          createdAt: isoDate
+        });
       });
+
       return merged;
     }
 
@@ -1109,7 +1180,7 @@
 
       const targetStoreKey = sbConnection.storeKey || DEFAULT_STORE_KEY;
 
-      let { data: latestRow, error: readErr } = await client
+      const { data: latestRow, error: readErr } = await client
         .from('kasir_cloud_state')
         .select('*')
         .eq('store_key', targetStoreKey)
@@ -1120,23 +1191,18 @@
       const unwrappedExisting = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
       const basePayload = (unwrappedExisting && typeof unwrappedExisting === 'object') ? unwrappedExisting : {};
 
-      const metaRecord = {
-        id: GLOBAL_SETTINGS_META_ID,
-        isSystemMeta: true,
-        updatedAt: normalized.updatedAt,
-        settings: normalized
-      };
-
-      const cleanExistingOnline = (Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : [])
-        .filter(o => o && String(o.id || '') !== GLOBAL_SETTINGS_META_ID && o.isSystemMeta !== true);
+      const cleanExistingOnline = (Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : []).filter(isValidOrderRecord);
+      const cleanExistingOrders = (Array.isArray(basePayload.orders) ? basePayload.orders : cleanExistingOnline).filter(isValidOrderRecord);
+      const cleanExistingIncoming = (Array.isArray(basePayload.incomingOrders) ? basePayload.incomingOrders : cleanExistingOnline).filter(isValidOrderRecord);
 
       const updatedPayload = {
         ...basePayload,
         products: Array.isArray(basePayload.products) && basePayload.products.length > 0
           ? basePayload.products
           : (storePayload.products || []),
-        onlineOrders: [...cleanExistingOnline, metaRecord],
-        orders: Array.isArray(basePayload.orders) ? basePayload.orders : (storePayload.orders || []),
+        onlineOrders: cleanExistingOnline,
+        orders: cleanExistingOrders,
+        incomingOrders: cleanExistingIncoming,
         customers: Array.isArray(basePayload.customers) ? basePayload.customers : (storePayload.customers || []),
         settings: normalized
       };
@@ -1234,6 +1300,7 @@
             : {};
           const metaOrderSettings = extractMetaSettingsFromOrders(normalizedPayload);
 
+          // Cloud selalu menjadi sumber utama agar setingan berlaku ke semua perangkat & tidak kembali saat refresh
           let mergedCloudSettings = normalizeGlobalSettings(payloadSettings);
           if (metaOrderSettings) {
             mergedCloudSettings = pickNewestSettings(mergedCloudSettings, metaOrderSettings);
@@ -1242,9 +1309,17 @@
             mergedCloudSettings = pickNewestSettings(mergedCloudSettings, dedicatedSettings);
           }
 
-          globalSettings = hasLoadedLocalCache
-            ? pickNewestSettings(mergedCloudSettings, globalSettings)
-            : mergedCloudSettings;
+          const cloudStamp = Date.parse(mergedCloudSettings.updatedAt || '') || 0;
+          const localStamp = Date.parse(globalSettings.updatedAt || '') || 0;
+
+          if (cloudStamp > 0) {
+            globalSettings = localStamp > cloudStamp
+              ? pickNewestSettings(mergedCloudSettings, globalSettings)
+              : mergedCloudSettings;
+          } else if (!hasLoadedLocalCache) {
+            globalSettings = mergedCloudSettings;
+          }
+          hasLoadedLocalCache = true;
           saveLocalGlobalCache();
 
           const reconciled = await reconcileCompletedOrderPoints(
@@ -1265,7 +1340,8 @@
             products: incomingProducts,
             customers: incomingCustomers,
             onlineOrders: incomingOrders,
-            orders: Array.isArray(normalizedPayload.orders) ? incomingOrders : incomingOrders,
+            orders: incomingOrders,
+            incomingOrders: incomingOrders,
             settings: { ...globalSettings }
           };
 
@@ -1440,7 +1516,7 @@
 
       const noteEl = document.getElementById('storeNoteDisplay');
       if (noteEl) {
-        noteEl.textContent = s.storeNote || 'Selamat berbelanja! Ketuk foto produk untuk langsung menambahkan ke keranjang.';
+        noteEl.textContent = s.storeNote || 'Selamat berbelanja! Pembayaran dilakukan di kasir saat ambil barang atau melalui QRIS Toko.';
       }
 
       const gpsUrl = s.storeGpsUrl || (s.storeAddress ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.storeAddress)}` : '');
@@ -1478,6 +1554,23 @@
       if (merchantLabel) merchantLabel.textContent = merchant;
       if (qrisImgEl) {
         qrisImgEl.src = s.qrisImageDataUrl || `https://placehold.co/320x320/ffffff/18181b?text=${encodeURIComponent('QRIS ' + merchant.slice(0, 16))}`;
+      }
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method === QRIS_TOKO_PAYMENT_METHOD ? QRIS_TOKO_PAYMENT_METHOD : KASIR_PAYMENT_METHOD;
+      const btnKasir = document.getElementById('payBtnKasir');
+      const btnQris = document.getElementById('payBtnQris');
+      const qrisPanel = document.getElementById('qrisTokoPanel');
+
+      if (selectedPaymentMethod === QRIS_TOKO_PAYMENT_METHOD) {
+        if (btnQris) btnQris.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer';
+        if (btnKasir) btnKasir.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer';
+        if (qrisPanel) qrisPanel.classList.remove('hidden');
+      } else {
+        if (btnKasir) btnKasir.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer';
+        if (btnQris) btnQris.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer';
+        if (qrisPanel) qrisPanel.classList.add('hidden');
       }
     }
 
@@ -1829,7 +1922,7 @@
     }
 
     async function reconcileCompletedOrderPoints(orders, customers, client, activeStoreKey, rawBasePayload) {
-      const currentOrders = Array.isArray(orders) ? [...orders] : [];
+      const currentOrders = (Array.isArray(orders) ? orders : []).filter(isValidOrderRecord);
       const currentCustomers = Array.isArray(customers) ? [...customers] : [];
       if (!isPointsFeatureEnabled()) {
         return { orders: currentOrders, customers: currentCustomers, mutated: false };
@@ -1884,17 +1977,12 @@
 
       if (mutated && client) {
         try {
-          const metaRecord = {
-            id: GLOBAL_SETTINGS_META_ID,
-            isSystemMeta: true,
-            updatedAt: globalSettings.updatedAt || new Date().toISOString(),
-            settings: { ...globalSettings }
-          };
           const nextPayload = {
             ...rawBasePayload,
             customers: currentCustomers,
-            onlineOrders: [...currentOrders, metaRecord],
-            orders: Array.isArray(rawBasePayload.orders) ? currentOrders : rawBasePayload.orders,
+            onlineOrders: currentOrders,
+            orders: currentOrders,
+            incomingOrders: currentOrders,
             settings: { ...globalSettings }
           };
           await client
@@ -2050,13 +2138,13 @@
       const prod = findProductById(productId);
       if (!prod) return;
       const stock = Number(prod.stock ?? prod.qty ?? 0);
-      if (stock <= 0) {
-        showToast('⚠️ Stok Habis', `${prod.name} sedang kosong.`, true);
+      const price = Number(prod.price ?? prod.sellPrice ?? 0);
+      if (stock <= 0 || price <= 0) {
+        showToast('⚠️ Stok / Harga Tidak Tersedia', `${prod.name} tidak dapat ditambahkan.`, true);
         return;
       }
 
       const id = String(prod.id || prod.name);
-      const price = Number(prod.price ?? prod.sellPrice ?? 0);
       const existing = cart.find(item => item.id === id);
 
       if (existing) {
@@ -2147,23 +2235,6 @@
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
-    function selectPaymentMethod(method) {
-      selectedPaymentMethod = method;
-      const btnCod = document.getElementById('payBtnCod');
-      const btnQris = document.getElementById('payBtnQris');
-      const qrisPanel = document.getElementById('qrisPaymentPanel');
-
-      if (method === 'QRIS') {
-        btnQris.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer';
-        btnCod.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer';
-        qrisPanel.classList.remove('hidden');
-      } else {
-        btnCod.className = 'p-3 rounded-2xl border-2 border-[var(--accent)] bg-accent-soft text-left transition cursor-pointer';
-        btnQris.className = 'p-3 rounded-2xl border border-[var(--border-subtle)] app-elevated text-left transition cursor-pointer';
-        qrisPanel.classList.add('hidden');
-      }
-    }
-
     function toggleDeliveryDetails() {
       const panel = document.getElementById('deliveryExtraPanel');
       const btn = document.getElementById('toggleDeliveryBtn');
@@ -2241,7 +2312,9 @@
       const list = getMyOrderIds();
       if (!list.includes(orderId)) {
         list.unshift(orderId);
-        try { localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(list.slice(0, 20))); } catch (_) {}
+        try {
+          localStorage.setItem(MY_ORDERS_KEY, JSON.stringify(list.slice(0, 20)));
+        } catch (_) {}
       }
     }
 
@@ -2317,7 +2390,7 @@
           `Nama: ${o.customerName}\n` +
           `No. HP/WA: ${o.customerPhone || '-'}\n` +
           `Status Saat Ini: ${o.status}\n` +
-          `Pembayaran: ${o.paymentMethod || '-'}\n` +
+          `Pembayaran: ${o.paymentMethod || KASIR_PAYMENT_METHOD}\n` +
           `Catatan/Ambil: ${o.address || 'Ambil di Toko'}\n` +
           `Rincian:\n${itemsText}\n` +
           `Total: ${formatRp(o.total)}`
@@ -2344,7 +2417,7 @@
             <div class="flex items-start justify-between gap-2">
               <div>
                 <div class="font-black text-sm font-mono-code">${escapeHtml(o.id)}</div>
-                <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(o.customerName)} • ${escapeHtml(o.customerPhone || '-')} • ${escapeHtml(o.paymentMethod || '-')}</div>
+                <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(o.customerName)} • ${escapeHtml(o.customerPhone || '-')} • ${escapeHtml(o.paymentMethod || KASIR_PAYMENT_METHOD)}</div>
               </div>
               <span class="px-2.5 py-1 rounded-full text-[11px] font-black btn-accent">${escapeHtml(o.status || 'Baru')}</span>
             </div>
@@ -2370,7 +2443,7 @@
     function openCustomerReceiptModal(orderId) {
       const allOrders = extractAllOrdersFromPayload(storePayload);
       const order = allOrders.find(o => o.id === orderId);
-      if (!order) return;
+      if (!order || !isValidOrderRecord(order)) return;
 
       activeReceiptOrder = order;
       const modal = document.getElementById('customerReceiptModal');
@@ -2380,7 +2453,7 @@
 
       const storeName = globalSettings.storeName || 'Al-HAJJ_kasir.pro';
       const storeAddr = globalSettings.storeAddress || '';
-      const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-';
+      const dateText = isValidOrderTimestamp(order.createdAt) ? new Date(order.createdAt).toLocaleString('id-ID') : new Date().toLocaleString('id-ID');
       const itemsHtml = (order.items || []).map(i => `
         <div class="flex justify-between items-start gap-2 py-1 border-b border-dashed border-[var(--border-subtle)]">
           <div class="min-w-0">
@@ -2416,7 +2489,7 @@
         <div class="space-y-1 text-[11px]">
           <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Pembeli:</span><span class="font-extrabold">${escapeHtml(order.customerName || '-')}</span></div>
           <div class="flex justify-between"><span class="text-[var(--text-secondary)]">No. HP/WA:</span><span class="font-mono-code font-bold">${escapeHtml(order.customerPhone || order.phone || '-')}</span></div>
-          <div class="flex justify-between"><span class="text-[var(--text-secondary)]">Pembayaran:</span><span class="font-bold">${escapeHtml(order.paymentMethod || 'COD')}</span></div>
+          <div class="flex justify-between gap-2"><span class="text-[var(--text-secondary)] shrink-0">Pembayaran:</span><span class="font-bold text-right">${escapeHtml(order.paymentMethod || KASIR_PAYMENT_METHOD)}</span></div>
           <div class="flex justify-between gap-2"><span class="text-[var(--text-secondary)] shrink-0">Catatan/Ambil:</span><span class="font-bold text-right">${escapeHtml(order.address || 'Ambil di Toko')}</span></div>
         </div>
         <div class="pt-1">${itemsHtml}</div>
@@ -2445,7 +2518,7 @@
     function buildReceiptPlainText(order) {
       const storeName = globalSettings.storeName || 'Al-HAJJ_kasir.pro';
       const storeAddr = globalSettings.storeAddress || '';
-      const dateText = order.createdAt ? new Date(order.createdAt).toLocaleString('id-ID') : '-';
+      const dateText = isValidOrderTimestamp(order.createdAt) ? new Date(order.createdAt).toLocaleString('id-ID') : new Date().toLocaleString('id-ID');
       const lines = [
         '========================================',
         storeName,
@@ -2456,7 +2529,7 @@
         `Status     : ${order.status || 'Baru'}`,
         `Pembeli    : ${order.customerName || '-'}`,
         `No. HP/WA  : ${order.customerPhone || order.phone || '-'}`,
-        `Pembayaran : ${order.paymentMethod || 'COD'}`,
+        `Pembayaran : ${order.paymentMethod || KASIR_PAYMENT_METHOD}`,
         `Catatan    : ${order.address || 'Ambil di Toko'}`,
         '----------------------------------------',
         'RINCIAN BARANG:'
@@ -2488,7 +2561,9 @@
         }
       }
       lines.push('========================================');
-      lines.push('Terima kasih telah berbelanja!');
+      lines.push(order.paymentMethod === QRIS_TOKO_PAYMENT_METHOD
+        ? 'Pembayaran melalui QRIS Toko sesuai total nota.'
+        : 'Pembayaran dilakukan di kasir saat ambil barang.');
       return lines.join('\n');
     }
 
@@ -2569,6 +2644,11 @@
       const addrInput = (document.getElementById('custAddressInput')?.value || 'Ambil di Toko').trim();
       const fullAddress = customerGpsLink ? `${addrInput} (${customerGpsLink})` : addrInput;
       const total = cart.reduce((sum, i) => sum + (i.qty * i.price), 0);
+      if (total <= 0) {
+        showToast('⚠️ Total Pesanan Rp 0', 'Pastikan harga barang valid sebelum mengirim pesanan.', true);
+        return;
+      }
+
       const orderId = 'ORD-' + Date.now().toString().slice(-6);
       const nowIso = new Date().toISOString();
 
@@ -2576,8 +2656,8 @@
       if (btn) btn.disabled = true;
 
       try {
-        let targetStoreKey = sbConnection.storeKey || DEFAULT_STORE_KEY;
-        let { data: latestRow, error: readErr } = await client
+        const targetStoreKey = sbConnection.storeKey || DEFAULT_STORE_KEY;
+        const { data: latestRow, error: readErr } = await client
           .from('kasir_cloud_state')
           .select('*')
           .eq('store_key', targetStoreKey)
@@ -2587,9 +2667,9 @@
 
         const unwrappedExisting = latestRow ? unwrapCloudPayload(latestRow.payload ?? latestRow) : {};
         const basePayload = (unwrappedExisting && typeof unwrappedExisting === 'object') ? unwrappedExisting : {};
-        const existingOnlineOrders = Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : [];
-        const existingAltOrders = Array.isArray(basePayload.orders) ? basePayload.orders : [];
-        const existingIncomingOrders = Array.isArray(basePayload.incomingOrders) ? basePayload.incomingOrders : [];
+        const existingOnlineOrders = (Array.isArray(basePayload.onlineOrders) ? basePayload.onlineOrders : []).filter(isValidOrderRecord);
+        const existingAltOrders = (Array.isArray(basePayload.orders) ? basePayload.orders : []).filter(isValidOrderRecord);
+        const existingIncomingOrders = (Array.isArray(basePayload.incomingOrders) ? basePayload.incomingOrders : []).filter(isValidOrderRecord);
 
         const ptsActive = isPointsFeatureEnabled();
         const shoppingPoints = calculateEarnedPoints(total);
@@ -2604,16 +2684,22 @@
           : typedName;
         const isRegisteredMember = Boolean(ptsActive && matchedCustomer);
 
-        const orderItems = cart.map(i => ({
-          id: i.id,
-          productId: i.id,
-          name: i.name,
-          productName: i.name,
-          qty: Number(i.qty || 1),
-          quantity: Number(i.qty || 1),
-          price: Number(i.price || 0),
-          subtotal: Number(i.price || 0) * Number(i.qty || 1)
-        }));
+        const orderItems = cart
+          .filter(i => Number(i.qty || 0) > 0 && Number(i.price || 0) > 0)
+          .map(i => ({
+            id: i.id,
+            productId: i.id,
+            name: i.name,
+            productName: i.name,
+            qty: Number(i.qty || 1),
+            quantity: Number(i.qty || 1),
+            price: Number(i.price || 0),
+            subtotal: Number(i.price || 0) * Number(i.qty || 1)
+          }));
+
+        if (!orderItems.length) {
+          throw new Error('Item pesanan tidak valid.');
+        }
 
         const newOrder = {
           id: orderId,
@@ -2631,6 +2717,9 @@
           notes: fullAddress,
           paymentMethod: selectedPaymentMethod,
           payment: selectedPaymentMethod,
+          paymentStatus: selectedPaymentMethod === QRIS_TOKO_PAYMENT_METHOD
+            ? 'QRIS Toko (Menunggu Konfirmasi Kasir)'
+            : 'Belum Dibayar (Bayar di Kasir)',
           status: 'Baru',
           total: total,
           grandTotal: total,
@@ -2642,21 +2731,14 @@
           items: orderItems
         };
 
-        const metaRecord = {
-          id: GLOBAL_SETTINGS_META_ID,
-          isSystemMeta: true,
-          updatedAt: globalSettings.updatedAt || nowIso,
-          settings: { ...globalSettings }
-        };
-
-        const cleanOnline = existingOnlineOrders.filter(o => o && (o.id || o.orderId) !== orderId && String(o.id || '') !== GLOBAL_SETTINGS_META_ID && o.isSystemMeta !== true);
-        const updatedOnlineOrders = [newOrder, ...cleanOnline, metaRecord];
+        const cleanOnline = existingOnlineOrders.filter(o => (o.id || o.orderId) !== orderId);
+        const updatedOnlineOrders = [newOrder, ...cleanOnline];
         const updatedAltOrders = Array.isArray(basePayload.orders)
-          ? [newOrder, ...existingAltOrders.filter(o => (o.id || o.orderId) !== orderId && String(o.id || '') !== GLOBAL_SETTINGS_META_ID)]
-          : [newOrder, ...cleanOnline];
+          ? [newOrder, ...existingAltOrders.filter(o => (o.id || o.orderId) !== orderId)]
+          : updatedOnlineOrders;
         const updatedIncomingOrders = Array.isArray(basePayload.incomingOrders)
-          ? [newOrder, ...existingIncomingOrders.filter(o => (o.id || o.orderId) !== orderId && String(o.id || '') !== GLOBAL_SETTINGS_META_ID)]
-          : [newOrder, ...cleanOnline];
+          ? [newOrder, ...existingIncomingOrders.filter(o => (o.id || o.orderId) !== orderId)]
+          : updatedOnlineOrders;
 
         const updatedPayload = {
           ...basePayload,
@@ -2700,7 +2782,7 @@
             ? ` Nama kasir "${finalCustomerName}" dipakai otomatis; +${shoppingPoints} poin akan masuk saat status pesanan Selesai.`
             : ` Poin belanja: +${shoppingPoints} poin. ${UNREGISTERED_POINT_MSG}`;
 
-        showToast('🎉 Pesanan Masuk ke Kasir', `Nota ${orderId} tersimpan ke "${targetStoreKey}".${ptsMsg}`);
+        showToast('🎉 Pesanan Masuk ke Kasir', `Nota ${orderId} tersimpan (${selectedPaymentMethod}).${ptsMsg}`);
         openCustomerReceiptModal(orderId);
       } catch (err) {
         console.error('Supabase order submit error:', err);
@@ -2821,14 +2903,7 @@
       }
 
       tempUploadedQrisDataUrl = s.qrisImageDataUrl || '';
-      const qrisWrap = document.getElementById('cfgQrisPreviewWrap');
-      const qrisImg = document.getElementById('cfgQrisPreviewImg');
-      if (tempUploadedQrisDataUrl) {
-        qrisImg.src = tempUploadedQrisDataUrl;
-        qrisWrap.classList.remove('hidden');
-      } else {
-        qrisWrap.classList.add('hidden');
-      }
+      renderAdminQrisPreview(tempUploadedQrisDataUrl);
 
       tempUploadedLogoDataUrl = s.appLogoDataUrl || '';
       renderAdminLogoPreview(tempUploadedLogoDataUrl);
@@ -2836,6 +2911,35 @@
       tempBgPreset = s.bgPreset || 'pastel-rose';
       tempUploadedBgDataUrl = s.bgImageDataUrl || '';
       renderAdminBgPreview(tempUploadedBgDataUrl);
+    }
+
+    function renderAdminQrisPreview(dataUrl) {
+      const wrap = document.getElementById('cfgQrisPreviewWrap');
+      const img = document.getElementById('cfgQrisPreviewImg');
+      if (!wrap || !img) return;
+      if (dataUrl) {
+        img.src = dataUrl;
+        wrap.classList.remove('hidden');
+      } else {
+        img.src = '';
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function handleQrisUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      compressImageFileToDataUrl(file, 640, 0.82).then((compressedUrl) => {
+        tempUploadedQrisDataUrl = compressedUrl;
+        renderAdminQrisPreview(tempUploadedQrisDataUrl);
+      });
+    }
+
+    function clearAdminQrisImage() {
+      tempUploadedQrisDataUrl = '';
+      const fileInput = document.getElementById('cfgQrisFile');
+      if (fileInput) fileInput.value = '';
+      renderAdminQrisPreview('');
     }
 
     function renderAdminLogoPreview(dataUrl) {
@@ -2905,16 +3009,6 @@
       applyThemeAppearance(tempBgPreset, '');
     }
 
-    function handleQrisUpload(e) {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      compressImageFileToDataUrl(file, 600, 0.8).then((compressedUrl) => {
-        tempUploadedQrisDataUrl = compressedUrl;
-        document.getElementById('cfgQrisPreviewImg').src = tempUploadedQrisDataUrl;
-        document.getElementById('cfgQrisPreviewWrap').classList.remove('hidden');
-      });
-    }
-
     function captureStoreGpsLocation() {
       if (!navigator.geolocation) {
         showToast('⚠️ GPS Tidak Didukung', 'Perangkat tidak mendukung geolokasi.', true);
@@ -2979,7 +3073,7 @@
         await saveGlobalSettingsToCloud(nextSettings);
         closeConfigDrawer();
         applyAllGlobalVisuals();
-        showToast('🌐 Tersimpan Global ke Cloud', 'Nama toko, alamat, logo & pengaturan berlaku ke semua perangkat!');
+        showToast('🌐 Tersimpan Global ke Cloud', 'Semua setingan berlaku ke semua perangkat dan tahan refresh!');
         await loadStoreDataFromSupabase(false);
       } catch (err) {
         console.error('Save global config error:', err);
@@ -3012,7 +3106,9 @@
 
       listEl.innerHTML = allOrders.map(o => {
         const oid = String(o.id || '');
-        const when = o.createdAt ? new Date(o.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+        const when = isValidOrderTimestamp(o.createdAt)
+          ? new Date(o.createdAt).toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
+          : '-';
         return `
           <div class="bg-[var(--bg-surface)] border border-[var(--border-subtle)] rounded-xl px-2.5 py-2 flex items-center justify-between gap-2 text-[11px]">
             <div class="min-w-0">
@@ -3028,21 +3124,15 @@
     }
 
     async function persistOrdersDeletion(remainingOrders) {
+      const validRemaining = (Array.isArray(remainingOrders) ? remainingOrders : []).filter(isValidOrderRecord);
       const client = getClient();
       const targetStoreKey = sbConnection.storeKey || DEFAULT_STORE_KEY;
 
-      const metaRecord = {
-        id: GLOBAL_SETTINGS_META_ID,
-        isSystemMeta: true,
-        updatedAt: globalSettings.updatedAt || new Date().toISOString(),
-        settings: { ...globalSettings }
-      };
-
       const nextPayload = {
         ...storePayload,
-        onlineOrders: [...remainingOrders, metaRecord],
-        orders: remainingOrders,
-        incomingOrders: remainingOrders,
+        onlineOrders: validRemaining,
+        orders: validRemaining,
+        incomingOrders: validRemaining,
         settings: { ...globalSettings }
       };
 
@@ -3107,7 +3197,9 @@
     }
 
     function clearMyLocalOrderHistory() {
-      try { localStorage.removeItem(MY_ORDERS_KEY); } catch (_) {}
+      try {
+        localStorage.removeItem(MY_ORDERS_KEY);
+      } catch (_) {}
       renderMyOrders();
       showToast('🧹 Riwayat Dibersihkan', 'Daftar riwayat pesanan di perangkat ini telah dibersihkan.');
     }
@@ -3171,4 +3263,3 @@
   </script>
 </body>
 </html>
-```
