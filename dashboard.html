@@ -123,6 +123,133 @@
       background-image: none !important;
     }
 
+    /* Override background warna per tema secara eksplisit pada html & body */
+    html[data-bg-theme="aurora"],
+    html[data-bg-theme="aurora"] body {
+      --bg-canvas: #f8e8f2;
+      --bg-surface: #fffdfd;
+      --bg-subtle: #f3dce9;
+      --glow-1: rgba(225, 29, 116, 0.20);
+      --glow-2: rgba(124, 58, 237, 0.16);
+      --glow-3: rgba(244, 114, 182, 0.16);
+    }
+    html.dark[data-bg-theme="aurora"],
+    html.dark[data-bg-theme="aurora"] body,
+    html[data-theme="dark"][data-bg-theme="aurora"],
+    html[data-theme="dark"][data-bg-theme="aurora"] body {
+      --bg-canvas: #190914;
+      --bg-surface: #24101e;
+      --bg-subtle: #32162a;
+      --glow-1: rgba(244, 63, 142, 0.25);
+      --glow-2: rgba(139, 92, 246, 0.20);
+      --glow-3: rgba(236, 72, 153, 0.16);
+    }
+
+    html[data-bg-theme="emerald"],
+    html[data-bg-theme="emerald"] body {
+      --bg-canvas: #e3f9ef;
+      --bg-surface: #fbfffd;
+      --bg-subtle: #d1f3e3;
+      --glow-1: rgba(16, 185, 129, 0.22);
+      --glow-2: rgba(20, 184, 166, 0.18);
+      --glow-3: rgba(132, 204, 22, 0.14);
+    }
+    html.dark[data-bg-theme="emerald"],
+    html.dark[data-bg-theme="emerald"] body,
+    html[data-theme="dark"][data-bg-theme="emerald"],
+    html[data-theme="dark"][data-bg-theme="emerald"] body {
+      --bg-canvas: #061914;
+      --bg-surface: #0c261f;
+      --bg-subtle: #13362c;
+      --glow-1: rgba(16, 185, 129, 0.26);
+      --glow-2: rgba(45, 212, 191, 0.18);
+      --glow-3: rgba(52, 211, 153, 0.15);
+    }
+
+    html[data-bg-theme="ocean"],
+    html[data-bg-theme="ocean"] body {
+      --bg-canvas: #e2effd;
+      --bg-surface: #fbfdff;
+      --bg-subtle: #cfe3fb;
+      --glow-1: rgba(2, 132, 199, 0.22);
+      --glow-2: rgba(99, 102, 241, 0.16);
+      --glow-3: rgba(6, 182, 212, 0.16);
+    }
+    html.dark[data-bg-theme="ocean"],
+    html.dark[data-bg-theme="ocean"] body,
+    html[data-theme="dark"][data-bg-theme="ocean"],
+    html[data-theme="dark"][data-bg-theme="ocean"] body {
+      --bg-canvas: #071326;
+      --bg-surface: #0d1f3b;
+      --bg-subtle: #152d52;
+      --glow-1: rgba(14, 165, 233, 0.26);
+      --glow-2: rgba(99, 102, 241, 0.18);
+      --glow-3: rgba(34, 211, 238, 0.16);
+    }
+
+    html[data-bg-theme="sunset"],
+    html[data-bg-theme="sunset"] body {
+      --bg-canvas: #ffece0;
+      --bg-surface: #fffdfb;
+      --bg-subtle: #fed8c2;
+      --glow-1: rgba(249, 115, 22, 0.22);
+      --glow-2: rgba(244, 63, 94, 0.16);
+      --glow-3: rgba(245, 158, 11, 0.16);
+    }
+    html.dark[data-bg-theme="sunset"],
+    html.dark[data-bg-theme="sunset"] body,
+    html[data-theme="dark"][data-bg-theme="sunset"],
+    html[data-theme="dark"][data-bg-theme="sunset"] body {
+      --bg-canvas: #1f0e08;
+      --bg-surface: #2e160e;
+      --bg-subtle: #402016;
+      --glow-1: rgba(251, 146, 60, 0.26);
+      --glow-2: rgba(244, 63, 94, 0.18);
+      --glow-3: rgba(251, 191, 36, 0.15);
+    }
+
+    html[data-bg-theme="slate"],
+    html[data-bg-theme="slate"] body {
+      --bg-canvas: #e2e8f0;
+      --bg-surface: #f8fafc;
+      --bg-subtle: #cbd5e1;
+      --glow-1: rgba(71, 85, 105, 0.18);
+      --glow-2: rgba(100, 116, 139, 0.15);
+      --glow-3: rgba(148, 163, 184, 0.14);
+    }
+    html.dark[data-bg-theme="slate"],
+    html.dark[data-bg-theme="slate"] body,
+    html[data-theme="dark"][data-bg-theme="slate"],
+    html[data-theme="dark"][data-bg-theme="slate"] body {
+      --bg-canvas: #0b0f17;
+      --bg-surface: #131a26;
+      --bg-subtle: #1e293b;
+      --glow-1: rgba(148, 163, 184, 0.18);
+      --glow-2: rgba(100, 116, 139, 0.14);
+      --glow-3: rgba(71, 85, 105, 0.14);
+    }
+
+    html[data-bg-theme="clean"],
+    html[data-bg-theme="clean"] body {
+      --bg-canvas: #ffffff;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --glow-1: transparent;
+      --glow-2: transparent;
+      --glow-3: transparent;
+    }
+    html.dark[data-bg-theme="clean"],
+    html.dark[data-bg-theme="clean"] body,
+    html[data-theme="dark"][data-bg-theme="clean"],
+    html[data-theme="dark"][data-bg-theme="clean"] body {
+      --bg-canvas: #090d16;
+      --bg-surface: #111827;
+      --bg-subtle: #1f2937;
+      --glow-1: transparent;
+      --glow-2: transparent;
+      --glow-3: transparent;
+    }
+
     html {
       font-size: 16.5px;
       scroll-behavior: smooth;
@@ -146,6 +273,7 @@
       color: var(--text-main);
       margin: 0;
       min-height: 100vh;
+      overflow-x: hidden;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
@@ -183,57 +311,6 @@
     html[data-theme="dark"] .dash-card {
       box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.55);
     }
-    @media (min-width: 768px) {
-      html {
-        font-size: 18.5px;
-      }
-    }
-
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      font-size: 1rem;
-      background-color: var(--bg-canvas);
-      background-image:
-        radial-gradient(circle at 8% 4%, var(--glow-1), transparent 38%),
-        radial-gradient(circle at 92% 10%, var(--glow-2), transparent 40%),
-        radial-gradient(circle at 50% 95%, var(--glow-3), transparent 44%);
-      background-attachment: fixed;
-      color: var(--text-main);
-      margin: 0;
-      min-height: 100vh;
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    /* Paksa warna permukaan & teks mengikuti CSS variables agar tema selalu terlihat jelas */
-    .dash-card,
-    .dash-pill,
-    .dash-input,
-    header,
-    nav,
-    section,
-    table,
-    th,
-    td {
-      color: var(--text-main);
-    }
-
-    .font-mono-num {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .dash-card {
-      background-color: var(--bg-surface);
-      border: 1px solid var(--border-soft);
-      border-radius: 1rem;
-      box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.06);
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-    }
-
-    html.dark .dash-card,
-    html[data-theme="dark"] .dash-card {
-      box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.5);
-    }
 
     .dash-pill {
       background-color: var(--bg-subtle);
@@ -246,7 +323,7 @@
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-soft);
       color: var(--text-main);
-      border-radius: 0.7rem;
+      border-radius: 0.75rem;
       outline: none;
     }
 
@@ -292,7 +369,7 @@
   </div>
 
   <!-- COMPACT HEADER -->
-  <header id="mainTopHeader" class="sticky top-0 z-40 border-b border-[var(--border-soft)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
+  <header id="mainTopHeader" class="border-b border-[var(--border-soft)] bg-[var(--bg-surface)]">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
       <!-- Brand / Store Identity -->
       <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -346,7 +423,7 @@
     </div>
 
     <!-- COMPACT FILTER & SEARCH ROW -->
-    <div id="topFilterBar" class="border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/90">
+    <div id="topFilterBar" class="border-t border-[var(--border-soft)] bg-[var(--bg-surface)]">
       <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
           <div class="flex items-center gap-1 shrink-0" id="periodButtonsGroup">
@@ -536,47 +613,15 @@
             <div id="digitalTransferAllRp" class="text-xs font-black font-mono-num text-indigo-600 dark:text-indigo-400 truncate mt-0.5">Rp 0</div>
           </div>
           <div class="dash-pill p-2 rounded-xl">
-            <div class="text-[9.5px] text-[var(--text-muted)]">Kas Non-Tunai</div>
-            <div id="digitalCashflowNetRp" class="text-xs font-black font-mono-num truncate mt-0.5">Rp 0</div>
-          </div>
-        </div>
+        <div class="text-[9.5px] text-[var(--text-muted)]">Kas Non-Tunai</div>
+        <div id="digitalCashflowNetRp" class="text-xs font-black font-mono-num truncate mt-0.5">Rp 0</div>
       </div>
-    </section>
+    </div>
+  </div>
+</section>
 
-    <!-- CHARTS -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-      <div class="lg:col-span-7 dash-card p-3.5 sm:p-4 space-y-2">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-xs sm:text-sm font-extrabold">📈 Tren Omzet vs Pengeluaran Harian</h2>
-            <p class="text-[10px] text-[var(--text-muted)]">Perbandingan arus penjualan masuk dan uang keluar</p>
-          </div>
-          <div class="flex items-center gap-2.5 text-[10px] font-bold">
-            <span class="flex items-center gap-1 text-pink-600 dark:text-pink-400"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>Omzet</span>
-            <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Keluar</span>
-          </div>
-        </div>
-        <div class="w-full h-44">
-          <canvas id="trendBarChartCanvas" class="responsive-chart h-44"></canvas>
-        </div>
-      </div>
-
-      <div class="lg:col-span-5 dash-card p-3.5 sm:p-4 space-y-2">
-        <div>
-          <h2 class="text-xs sm:text-sm font-extrabold">💳 Komposisi Metode Pembayaran</h2>
-          <p class="text-[10px] text-[var(--text-muted)]">Tunai Laci, QRIS, Transfer, Kasbon & Online</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2.5">
-          <div class="sm:col-span-6 h-40 flex items-center justify-center">
-            <canvas id="paymentDonutCanvas" class="responsive-chart h-40"></canvas>
-          </div>
-          <div id="paymentBreakdownLegend" class="sm:col-span-6 space-y-1.5 text-[10.5px]"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- TABS -->
-    <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="mainTabsNav">
+<!-- TABS -->
+<nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="mainTabsNav">
       <button type="button" data-maintab="overview" onclick="switchMainTab('overview')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold btn-gradient shrink-0">
         📊 Ringkasan
       </button>
@@ -624,14 +669,6 @@
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <div class="dash-card p-3.5 sm:p-4 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-extrabold">🏆 Produk Terlaris</h3>
-            <span class="text-[10px] text-[var(--text-muted)]">Periode aktif</span>
-          </div>
-          <div id="overviewTopProductsList" class="space-y-2"></div>
-        </div>
-
-        <div class="dash-card p-3.5 sm:p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
             <h3 class="text-xs sm:text-sm font-extrabold">🧾 Nota Penjualan Terakhir</h3>
             <button type="button" onclick="switchMainTab('sales')" class="text-[10.5px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Semua nota ›</button>
           </div>
@@ -640,34 +677,48 @@
       </div>
     </section>
 
-    <!-- CHARTS -->
-    <section class="grid grid-cols-1 lg:grid-cols-12 gap-2.5">
-      <div class="lg:col-span-7 dash-card p-3 space-y-1.5">
+    <!-- COLLAPSIBLE CHARTS SECTION -->
+    <section id="chartsSection" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- Kolom besar: Tren Omzet vs Pengeluaran Harian -->
+      <div id="trendChartCard" class="lg:col-span-8 dash-card p-3.5 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h2 class="text-xs font-extrabold">📈 Tren Omzet vs Pengeluaran Harian</h2>
-            <p class="text-[9.5px] text-[var(--text-muted)]">Perbandingan arus penjualan masuk dan uang keluar</p>
+            <h2 class="text-xs sm:text-sm font-extrabold">📈 Tren Omzet vs Pengeluaran Harian</h2>
+            <p class="text-[10px] text-[var(--text-muted)]">Perbandingan arus penjualan masuk dan uang keluar</p>
           </div>
-          <div class="flex items-center gap-2 text-[9.5px] font-bold">
-            <span class="flex items-center gap-1 text-pink-600 dark:text-pink-400"><span class="w-2 h-2 rounded-full bg-pink-500"></span>Omzet</span>
-            <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Keluar</span>
+          <div class="flex items-center gap-2 shrink-0">
+            <div id="trendChartLegend" class="hidden sm:flex items-center gap-2 text-[10px] font-bold">
+              <span class="flex items-center gap-1 text-pink-600 dark:text-pink-400"><span class="w-2 h-2 rounded-full bg-pink-500"></span>Omzet</span>
+              <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Keluar</span>
+            </div>
+            <button type="button" id="btnToggleTrendChart" onclick="toggleChartCardMinimize('trend')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1" title="Minimize / Tampilkan grafik tren omzet">
+              <span id="trendMinimizeIcon">−</span>
+              <span id="trendMinimizeText">Minimize</span>
+            </button>
           </div>
         </div>
-        <div class="w-full h-44">
-          <canvas id="trendBarChartCanvas" class="responsive-chart h-44"></canvas>
+        <div id="trendChartBody" class="w-full h-52 sm:h-56 pt-1">
+          <canvas id="trendBarChartCanvas" class="responsive-chart h-full"></canvas>
         </div>
       </div>
 
-      <div class="lg:col-span-5 dash-card p-3 space-y-1.5">
-        <div>
-          <h2 class="text-xs font-extrabold">💳 Komposisi Metode Pembayaran</h2>
-          <p class="text-[9.5px] text-[var(--text-muted)]">Tunai Laci, QRIS, Transfer, Kasbon & Online</p>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2">
-          <div class="sm:col-span-6 h-40 flex items-center justify-center">
-            <canvas id="paymentDonutCanvas" class="responsive-chart h-40"></canvas>
+      <!-- Kolom pendamping: Komposisi Metode Pembayaran -->
+      <div id="paymentChartCard" class="lg:col-span-4 dash-card p-3.5 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-extrabold">💳 Metode Pembayaran</h2>
+            <p class="text-[10px] text-[var(--text-muted)]">Tunai, QRIS, Transfer & Kasbon</p>
           </div>
-          <div id="paymentBreakdownLegend" class="sm:col-span-6 space-y-1 text-[10px]"></div>
+          <button type="button" id="btnTogglePaymentChart" onclick="toggleChartCardMinimize('payment')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1 shrink-0" title="Minimize / Tampilkan grafik metode pembayaran">
+            <span id="paymentMinimizeIcon">−</span>
+            <span id="paymentMinimizeText">Minimize</span>
+          </button>
+        </div>
+        <div id="paymentChartBody" class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 pt-1">
+          <div class="sm:col-span-6 h-44 flex items-center justify-center">
+            <canvas id="paymentDonutCanvas" class="responsive-chart h-44"></canvas>
+          </div>
+          <div id="paymentBreakdownLegend" class="sm:col-span-6 space-y-1.5 text-[10.5px]"></div>
         </div>
       </div>
     </section>
@@ -1020,27 +1071,27 @@
           <div>
             <label class="block text-[9.5px] font-extrabold text-[var(--text-muted)] mb-1">Pilih Tema Background</label>
             <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-              <button type="button" data-bgtheme="aurora" onclick="selectBgThemeInModal('aurora')" class="bgtheme-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
+              <button type="button" data-bgtheme="aurora" onclick="selectBgThemeInModal('aurora')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
                 <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-pink-500 to-violet-500 shrink-0"></span>
                 <span>Aurora Rose</span>
               </button>
-              <button type="button" data-bgtheme="emerald" onclick="selectBgThemeInModal('emerald')" class="bgtheme-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
+              <button type="button" data-bgtheme="emerald" onclick="selectBgThemeInModal('emerald')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
                 <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 shrink-0"></span>
                 <span>Emerald Mint</span>
               </button>
-              <button type="button" data-bgtheme="ocean" onclick="selectBgThemeInModal('ocean')" class="bgtheme-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
+              <button type="button" data-bgtheme="ocean" onclick="selectBgThemeInModal('ocean')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
                 <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 shrink-0"></span>
                 <span>Ocean Breeze</span>
               </button>
-              <button type="button" data-bgtheme="sunset" onclick="selectBgThemeInModal('sunset')" class="bgtheme-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
+              <button type="button" data-bgtheme="sunset" onclick="selectBgThemeInModal('sunset')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
                 <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-orange-500 to-rose-500 shrink-0"></span>
                 <span>Sunset Amber</span>
               </button>
-              <button type="button" data-bgtheme="slate" onclick="selectBgThemeInModal('slate')" class="bgtheme-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
+              <button type="button" data-bgtheme="slate" onclick="selectBgThemeInModal('slate')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
                 <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-slate-500 to-slate-700 shrink-0"></span>
                 <span>Midnight Slate</span>
               </button>
-              <button type="button" data-bgtheme="clean" onclick="selectBgThemeInModal('clean')" class="bgtheme-btn px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
+              <button type="button" data-bgtheme="clean" onclick="selectBgThemeInModal('clean')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
                 <span class="w-3 h-3 rounded-full border border-current shrink-0"></span>
                 <span>Polos Bersih</span>
               </button>
@@ -1176,7 +1227,9 @@ with check (true);`;
       onlineStatus: 'ALL',
       theme: 'light',
       bgTheme: 'aurora',
-      headerCollapsed: false
+      headerCollapsed: false,
+      trendChartMinimized: false,
+      paymentChartMinimized: false
     };
 
     let isSettingsUnlocked = false;
@@ -1360,11 +1413,22 @@ with check (true);`;
       const isDark = effective === 'dark';
       const bgTheme = prefs.bgTheme || 'aurora';
 
+      const bgColorMap = {
+        aurora: isDark ? '#190914' : '#f8e8f2',
+        emerald: isDark ? '#061914' : '#e3f9ef',
+        ocean: isDark ? '#071326' : '#e2effd',
+        sunset: isDark ? '#1f0e08' : '#ffece0',
+        slate: isDark ? '#0b0f17' : '#e2e8f0',
+        clean: isDark ? '#090d16' : '#ffffff'
+      };
+      const chosenBg = bgColorMap[bgTheme] || bgColorMap.aurora;
+
       // Terapkan ke <html> dan <body> secara eksplisit agar semua selector & Tailwind dark: sinkron
       document.documentElement.setAttribute('data-theme', effective);
       document.documentElement.setAttribute('data-bg-theme', bgTheme);
       document.documentElement.classList.toggle('dark', isDark);
       document.documentElement.classList.toggle('light', !isDark);
+      document.documentElement.style.backgroundColor = chosenBg;
 
       if (document.body) {
         document.body.setAttribute('data-theme', effective);
@@ -1372,7 +1436,14 @@ with check (true);`;
         document.body.classList.toggle('dark', isDark);
         document.body.classList.toggle('light', !isDark);
         document.body.classList.toggle('bg-clean-mode', bgTheme === 'clean');
+        document.body.style.backgroundColor = chosenBg;
       }
+
+      const modalThemeSel = document.getElementById('modalThemeModeSelect');
+      if (modalThemeSel && modalThemeSel.value !== mode) {
+        modalThemeSel.value = mode;
+      }
+      syncBgThemeButtonsUi(bgTheme);
 
       const icon = document.getElementById('themeToggleIcon');
       if (icon) {
@@ -1406,16 +1477,38 @@ with check (true);`;
       const floatingBtn = document.getElementById('floatingExpandHeaderBtn');
       if (header) header.classList.toggle('hidden', collapsed);
       if (floatingBtn) floatingBtn.classList.toggle('hidden', !collapsed);
+    }
+
+    function toggleChartCardMinimize(chartKey) {
+      if (chartKey === 'trend') {
+        prefs.trendChartMinimized = !Boolean(prefs.trendChartMinimized);
+      } else if (chartKey === 'payment') {
+        prefs.paymentChartMinimized = !Boolean(prefs.paymentChartMinimized);
+      }
+      savePrefs();
+      applyChartMinimizeState();
       renderCharts();
     }
 
-    function previewThemeSelection() {
-      const sel = document.getElementById('modalThemeModeSelect');
-      if (!sel) return;
-      prefs.theme = sel.value || 'light';
-      savePrefs();
-      applyTheme();
-      renderDashboard();
+    function applyChartMinimizeState() {
+      const trendMin = Boolean(prefs.trendChartMinimized);
+      const payMin = Boolean(prefs.paymentChartMinimized);
+
+      const trendBody = document.getElementById('trendChartBody');
+      const trendLegend = document.getElementById('trendChartLegend');
+      const trendIcon = document.getElementById('trendMinimizeIcon');
+      const trendText = document.getElementById('trendMinimizeText');
+      if (trendBody) trendBody.classList.toggle('hidden', trendMin);
+      if (trendLegend) trendLegend.classList.toggle('hidden', trendMin);
+      if (trendIcon) trendIcon.textContent = trendMin ? '+' : '−';
+      if (trendText) trendText.textContent = trendMin ? 'Buka' : 'Minimize';
+
+      const payBody = document.getElementById('paymentChartBody');
+      const payIcon = document.getElementById('paymentMinimizeIcon');
+      const payText = document.getElementById('paymentMinimizeText');
+      if (payBody) payBody.classList.toggle('hidden', payMin);
+      if (payIcon) payIcon.textContent = payMin ? '+' : '−';
+      if (payText) payText.textContent = payMin ? 'Buka' : 'Minimize';
     }
 
     function syncBgThemeButtonsUi(activeBg) {
@@ -1424,8 +1517,8 @@ with check (true);`;
       document.querySelectorAll('.bgtheme-btn').forEach(btn => {
         const isSel = btn.getAttribute('data-bgtheme') === activeBg;
         btn.className = isSel
-          ? 'bgtheme-btn px-2.5 py-1.5 rounded-xl text-[11.5px] font-extrabold flex items-center gap-2 text-left btn-gradient'
-          : 'bgtheme-btn px-2.5 py-1.5 rounded-xl text-[11.5px] font-extrabold flex items-center gap-2 text-left dash-pill hover:border-pink-500/40';
+          ? 'bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left btn-gradient'
+          : 'bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill hover:border-pink-500/40';
       });
     }
 
@@ -1434,7 +1527,6 @@ with check (true);`;
       prefs.bgTheme = draftBgThemeInModal;
       savePrefs();
       applyTheme();
-      syncBgThemeButtonsUi(draftBgThemeInModal);
       renderDashboard();
       showToast(`Background: ${draftBgThemeInModal}`, 'info');
     }
@@ -2326,6 +2418,7 @@ with check (true);`;
       renderProductsTab();
       renderOpnameTab();
       renderCustomersTab();
+      applyChartMinimizeState();
       renderCharts(m);
     }
 
@@ -2344,8 +2437,6 @@ with check (true);`;
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
       });
-
-      renderCharts();
     }
 
     function renderOverviewTab(m) {
@@ -2716,6 +2807,7 @@ with check (true);`;
     }
 
     function drawTrendBarChart(metrics) {
+      if (prefs.trendChartMinimized) return;
       const canvas = document.getElementById('trendBarChartCanvas');
       if (!canvas) return;
       const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 4);
@@ -2799,6 +2891,7 @@ with check (true);`;
     }
 
     function drawPaymentDonutChart(metrics) {
+      if (prefs.paymentChartMinimized) return;
       const canvas = document.getElementById('paymentDonutCanvas');
       const legend = document.getElementById('paymentBreakdownLegend');
       if (!canvas || !legend) return;
@@ -2887,7 +2980,7 @@ with check (true);`;
       setPeriodFilter(prefs.period || 'today');
       switchMainTab(prefs.mainTab || 'overview');
       setOnlineStatusFilter(prefs.onlineStatus || 'ALL');
-
+      applyChartMinimizeState();
       try {
         const cached = localStorage.getItem(STORAGE_KEYS.CACHE_PREFIX + (sbConfig.storeKey || 'alhajj-store-01'));
         if (cached) {
@@ -2909,6 +3002,18 @@ with check (true);`;
       }
 
       handleAutoSyncToggle();
+
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSysThemeChange = () => {
+          if (prefs.theme === 'auto') {
+            applyTheme();
+            renderCharts();
+          }
+        };
+        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onSysThemeChange);
+        else if (typeof mq.addListener === 'function') mq.addListener(onSysThemeChange);
+      }
 
       window.addEventListener('resize', () => {
         renderCharts();
