@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="id" data-theme="pastel-rose">
 <head>
@@ -200,7 +199,7 @@
         <span id="dashSyncBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700">Auto-Sync 10d</span>
         <button type="button" id="btnSoundAlert" onclick="toggleSoundAlert()" title="Notifikasi Suara Pesanan Baru" class="px-2.5 py-1.5 rounded-xl app-elevated text-xs font-extrabold cursor-pointer">🔔 Suara: ON</button>
         <button type="button" onclick="fetchDashboardData(true)" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-extrabold cursor-pointer">🔄 Refresh</button>
-        <button type="button" onclick="openAdminGate(event)" title="Pengaturan Supabase & Tema (Khusus Admin)" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center text-sm font-extrabold cursor-pointer">🔒</button>
+        <button type="button" onclick="openAdminGate(event)" title="Pengaturan Supabase, Nama & Logo Toko (Khusus Admin)" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center text-sm font-extrabold cursor-pointer">🔒</button>
       </div>
     </div>
   </header>
@@ -250,7 +249,7 @@
         <button type="button" onclick="closeAdminPinModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
       <p class="text-[11px] text-[var(--text-secondary)] m-0 leading-relaxed">
-        Pengaturan koneksi Supabase & tema global hanya dapat diubah oleh Admin Kasir.
+        Pengaturan koneksi Supabase, nama/logo toko, dan tema global hanya dapat diubah oleh Admin Kasir.
       </p>
       <form onsubmit="verifyAdminPin(event)" class="space-y-2.5">
         <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="PIN Admin (Default: 1234)" class="w-full app-input px-3 py-2.5 text-center text-sm font-mono-code font-black tracking-widest" />
@@ -262,11 +261,11 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIGURASI SUPABASE & TEMA GLOBAL (KHUSUS ADMIN) -->
+  <!-- MODAL KONFIGURASI SUPABASE, NAMA & LOGO TOKO, DAN TEMA GLOBAL (KHUSUS ADMIN) -->
   <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.55);" class="hidden items-center justify-center p-3">
-    <div class="app-card w-full max-w-md p-4 space-y-3 text-xs">
+    <div class="app-card w-full max-w-md p-4 space-y-3 text-xs max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-black">⚡ Koneksi Supabase & Tema Global</h2>
+        <h2 class="text-sm font-black">⚡ Koneksi Supabase, Toko & Tema Global</h2>
         <button type="button" onclick="toggleConfigModal(false)" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
       <div class="space-y-2">
@@ -288,6 +287,38 @@
             <input id="cfgAdminPin" type="text" inputmode="numeric" placeholder="1234" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
           </div>
         </div>
+
+        <!-- PENGATURAN NAMA & LOGO TOKO (GLOBAL SINKRON) -->
+        <div class="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold">🏪 Nama & Logo Toko (Otomatis Ikut Kasir / Atur Manual)</span>
+            <span id="logoSourceBadge" class="text-[10px] font-mono-code px-2 py-0.5 rounded-full bg-accent-soft text-accent font-bold">Auto Kasir</span>
+          </div>
+
+          <div>
+            <label class="block font-bold mb-1" for="cfgStoreName">Nama Toko</label>
+            <input id="cfgStoreName" type="text" placeholder="Kosongkan untuk mengikuti aplikasi kasir" class="w-full app-input px-3 py-2 font-bold" />
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <div id="cfgLogoPreview" class="w-12 h-12 rounded-2xl btn-accent flex items-center justify-center text-lg shrink-0 overflow-hidden border border-[var(--border-subtle)]">
+              📺
+            </div>
+            <div class="flex-1 space-y-1.5 min-w-0">
+              <input id="cfgLogoUrl" type="text" placeholder="URL gambar logo atau pilih file di bawah..." class="w-full app-input px-2.5 py-1.5 font-mono-code text-[11px]" oninput="syncLogoPreviewFromInputs()" />
+              <div class="flex items-center gap-1.5">
+                <label class="px-2.5 py-1 rounded-lg app-elevated font-extrabold text-[11px] cursor-pointer">
+                  📁 Upload Logo
+                  <input id="cfgLogoFile" type="file" accept="image/*" class="hidden" onchange="handleLogoFileUpload(event)" />
+                </label>
+                <button type="button" onclick="resetLogoToKasirDefault()" class="px-2.5 py-1 rounded-lg app-elevated font-extrabold text-[11px] cursor-pointer">
+                  ↩️ Ikuti Kasir
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="pt-1 border-t border-[var(--border-subtle)]">
           <label class="block font-bold mb-1" for="cfgThemeSelect">🎨 Tema Global (Sinkron Semua Perangkat)</label>
           <select id="cfgThemeSelect" class="w-full app-input px-3 py-2 font-bold cursor-pointer">
@@ -618,6 +649,8 @@
       storeKey: DEFAULT_STORE_KEY,
       adminPin: DEFAULT_ADMIN_PIN,
       theme: 'pastel-rose',
+      customStoreName: '',
+      customLogoDataUrl: '',
       chartMinimized: false,
       soundAlertEnabled: true
     };
@@ -673,6 +706,84 @@
     }
 
     /**
+     * Validates whether a logo string is a safe image data URL or http(s) URL.
+     */
+    function isSafeLogoSrc(src) {
+      const val = String(src || '').trim();
+      if (!val) return false;
+      if (/^data:image\/(png|jpe?g|gif|webp|svg\+xml);base64,/i.test(val)) return true;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    /**
+     * Extracts cashier app's store name and logo from settings or payload.
+     */
+    function getKasirBranding() {
+      const s = storeData.settings || {};
+      const kasirName = String(
+        s.storeName
+        || s.shopName
+        || s.businessName
+        || s.namaToko
+        || storeData.storeName
+        || 'Al-HAJJ_kasir.pro'
+      ).trim();
+
+      const rawLogo = String(
+        s.appLogoDataUrl
+        || s.logoDataUrl
+        || s.storeLogo
+        || s.logoUrl
+        || s.logo
+        || storeData.appLogoDataUrl
+        || storeData.storeLogo
+        || ''
+      ).trim();
+
+      return {
+        kasirName: kasirName || 'Al-HAJJ_kasir.pro',
+        kasirLogo: isSafeLogoSrc(rawLogo) ? rawLogo : ''
+      };
+    }
+
+    /**
+     * Resolves effective store name and logo (custom admin override if set, otherwise cashier app).
+     */
+    function getEffectiveBranding() {
+      const kasir = getKasirBranding();
+      const s = storeData.settings || {};
+      const cfg = s.dashboardConfig || {};
+
+      const customName = String(
+        sbConfig.customStoreName
+        || s.monitorStoreName
+        || cfg.customStoreName
+        || ''
+      ).trim();
+
+      const customLogoRaw = String(
+        sbConfig.customLogoDataUrl
+        || s.monitorLogoDataUrl
+        || cfg.customLogoDataUrl
+        || ''
+      ).trim();
+
+      const customLogo = isSafeLogoSrc(customLogoRaw) ? customLogoRaw : '';
+
+      return {
+        storeName: customName || kasir.kasirName,
+        logoSrc: customLogo || kasir.kasirLogo,
+        isCustomName: Boolean(customName),
+        isCustomLogo: Boolean(customLogo)
+      };
+    }
+
+    /**
      * Normalizes a theme preset name against supported themes.
      */
     function normalizeTheme(themeName) {
@@ -697,15 +808,16 @@
     }
 
     /**
-     * Applies store branding and global theme from settings.
+     * Applies store branding (name + logo) and global theme.
      */
     function applyBranding() {
       const s = storeData.settings || {};
-      const storeName = s.storeName || 'Al-HAJJ_kasir.pro';
-      document.title = `${storeName} — Live Monitor`;
+      const branding = getEffectiveBranding();
+
+      document.title = `${branding.storeName} — Live Monitor`;
 
       const titleEl = document.getElementById('dashStoreTitle');
-      if (titleEl) titleEl.textContent = `${storeName} — Live Monitor`;
+      if (titleEl) titleEl.textContent = `${branding.storeName} — Live Monitor`;
 
       const subEl = document.getElementById('dashStoreSub');
       if (subEl) {
@@ -713,13 +825,78 @@
       }
 
       const logoWrap = document.getElementById('dashLogoWrap');
-      if (logoWrap && s.appLogoDataUrl) {
-        logoWrap.innerHTML = `<img src="${escapeHtml(s.appLogoDataUrl)}" alt="Logo Toko" class="w-full h-full object-cover" />`;
+      if (logoWrap) {
+        if (branding.logoSrc) {
+          logoWrap.innerHTML = `<img src="${escapeHtml(branding.logoSrc)}" alt="Logo Toko" class="w-full h-full object-cover" />`;
+        } else {
+          logoWrap.innerHTML = '📺';
+        }
       }
 
       const remoteTheme = s.globalThemePreset || s.theme || s.dashboardConfig?.theme || sbConfig.theme;
       applyTheme(remoteTheme);
       applyChartMinimizeState();
+    }
+
+    /**
+     * Syncs logo preview in admin modal from custom input or cashier default.
+     */
+    function syncLogoPreviewFromInputs() {
+      const urlInput = document.getElementById('cfgLogoUrl');
+      const previewEl = document.getElementById('cfgLogoPreview');
+      const badgeEl = document.getElementById('logoSourceBadge');
+      if (!previewEl) return;
+
+      const typed = String(urlInput?.value || '').trim();
+      const kasir = getKasirBranding();
+      const src = isSafeLogoSrc(typed) ? typed : kasir.kasirLogo;
+
+      if (src) {
+        previewEl.innerHTML = `<img src="${escapeHtml(src)}" alt="Preview Logo" class="w-full h-full object-cover" />`;
+      } else {
+        previewEl.innerHTML = '📺';
+      }
+
+      if (badgeEl) {
+        badgeEl.textContent = isSafeLogoSrc(typed) ? 'Manual / Custom' : 'Auto Kasir';
+      }
+    }
+
+    /**
+     * Handles uploaded image file for store logo and converts to Data URL.
+     */
+    function handleLogoFileUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (file.size > 1024 * 1024) {
+        showStatusBanner('Ukuran file logo maksimal 1 MB agar sinkronisasi Supabase tetap ringan.', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = String(reader.result || '');
+        if (!isSafeLogoSrc(result)) {
+          showStatusBanner('Format gambar logo tidak didukung.', 'error');
+          return;
+        }
+        const urlInput = document.getElementById('cfgLogoUrl');
+        if (urlInput) urlInput.value = result;
+        syncLogoPreviewFromInputs();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /**
+     * Resets store name and logo fields to follow cashier app automatically.
+     */
+    function resetLogoToKasirDefault() {
+      const nameInput = document.getElementById('cfgStoreName');
+      const urlInput = document.getElementById('cfgLogoUrl');
+      const fileInput = document.getElementById('cfgLogoFile');
+      if (nameInput) nameInput.value = '';
+      if (urlInput) urlInput.value = '';
+      if (fileInput) fileInput.value = '';
+      syncLogoPreviewFromInputs();
     }
 
     /**
@@ -1013,7 +1190,7 @@
     }
 
     /**
-     * Verifies Admin PIN and opens Supabase config modal.
+     * Verifies Admin PIN and opens Supabase & store settings modal.
      */
     function verifyAdminPin(e) {
       if (e) e.preventDefault();
@@ -1030,11 +1207,21 @@
       hideStatusBanner();
       closeAdminPinModal();
 
+      const s = storeData.settings || {};
+      const cfg = s.dashboardConfig || {};
+      const customName = String(sbConfig.customStoreName || s.monitorStoreName || cfg.customStoreName || '').trim();
+      const customLogo = String(sbConfig.customLogoDataUrl || s.monitorLogoDataUrl || cfg.customLogoDataUrl || '').trim();
+
       document.getElementById('cfgSbUrl').value = sbConfig.url || '';
       document.getElementById('cfgSbKey').value = sbConfig.anonKey || '';
       document.getElementById('cfgStoreKey').value = sbConfig.storeKey || DEFAULT_STORE_KEY;
       document.getElementById('cfgAdminPin').value = getActiveAdminPin();
+      document.getElementById('cfgStoreName').value = customName;
+      document.getElementById('cfgLogoUrl').value = customLogo;
+      const fileInput = document.getElementById('cfgLogoFile');
+      if (fileInput) fileInput.value = '';
       document.getElementById('cfgThemeSelect').value = normalizeTheme(sbConfig.theme);
+      syncLogoPreviewFromInputs();
 
       toggleConfigModal(true);
     }
@@ -1076,6 +1263,8 @@
           storeKey: (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim(),
           adminPin: (params.get('admin_pin') || saved.adminPin || DEFAULT_ADMIN_PIN).trim(),
           theme: normalizeTheme(params.get('theme') || saved.theme || 'pastel-rose'),
+          customStoreName: String(saved.customStoreName || '').trim(),
+          customLogoDataUrl: String(saved.customLogoDataUrl || '').trim(),
           chartMinimized: Boolean(saved.chartMinimized),
           soundAlertEnabled: saved.soundAlertEnabled !== undefined ? Boolean(saved.soundAlertEnabled) : true
         };
@@ -1299,7 +1488,7 @@
         }
         if (subtitle) subtitle.textContent = 'Tren penjualan & pendapatan bersih 6 bulan terakhir';
       } else {
-        const daysCount = reportPeriod === 'weekly' ? 7 : 7;
+        const daysCount = 7;
         for (let i = daysCount - 1; i >= 0; i--) {
           const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
           const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i + 1);
@@ -2175,13 +2364,16 @@
     }
 
     /**
-     * Saves Supabase & global theme configuration locally and syncs to Supabase.
+     * Saves Supabase, custom store name/logo, and global theme configuration locally and syncs to Supabase.
      */
     async function saveConfigAndReload() {
       const url = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
       const anonKey = document.getElementById('cfgSbKey').value.trim();
       const storeKey = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
       const adminPin = document.getElementById('cfgAdminPin').value.trim() || DEFAULT_ADMIN_PIN;
+      const customStoreName = document.getElementById('cfgStoreName').value.trim();
+      const rawLogoVal = document.getElementById('cfgLogoUrl').value.trim();
+      const customLogoDataUrl = isSafeLogoSrc(rawLogoVal) ? rawLogoVal : '';
       const theme = normalizeTheme(document.getElementById('cfgThemeSelect').value);
 
       if (!url || !anonKey) {
@@ -2195,6 +2387,8 @@
         anonKey,
         storeKey,
         adminPin,
+        customStoreName,
+        customLogoDataUrl,
         theme
       };
 
@@ -2207,7 +2401,17 @@
         adminPin,
         theme,
         globalThemePreset: theme,
-        dashboardConfig: { url, anonKey, storeKey, adminPin, theme }
+        monitorStoreName: customStoreName,
+        monitorLogoDataUrl: customLogoDataUrl,
+        dashboardConfig: {
+          url,
+          anonKey,
+          storeKey,
+          adminPin,
+          theme,
+          customStoreName,
+          customLogoDataUrl
+        }
       };
       applyBranding();
 
@@ -2228,7 +2432,17 @@
               adminPin,
               theme,
               globalThemePreset: theme,
-              dashboardConfig: { url, anonKey, storeKey, adminPin, theme }
+              monitorStoreName: customStoreName,
+              monitorLogoDataUrl: customLogoDataUrl,
+              dashboardConfig: {
+                url,
+                anonKey,
+                storeKey,
+                adminPin,
+                theme,
+                customStoreName,
+                customLogoDataUrl
+              }
             }
           };
 
@@ -2243,8 +2457,8 @@
             .upsert(upsertRow, { onConflict: targetCol });
 
           if (upsertErr) throw upsertErr;
-          pushActivityLog('Konfigurasi Supabase & tema global diperbarui', 'Admin');
-          showStatusBanner('Pengaturan Supabase & tema global berhasil disimpan ke Cloud.', 'success');
+          pushActivityLog('Konfigurasi Supabase, nama/logo toko & tema global diperbarui', 'Admin');
+          showStatusBanner('Pengaturan Supabase, nama/logo toko & tema global berhasil disimpan ke Cloud.', 'success');
         } catch (err) {
           console.error('Failed saving remote config:', err);
           showStatusBanner('Tersimpan secara lokal, namun sinkronisasi ke tabel Supabase gagal: ' + (err.message || err), 'error');
@@ -2288,6 +2502,18 @@
             || probe.payload.settings?.theme
             || remoteCfg?.theme;
 
+          const remoteCustomName = String(
+            probe.payload.settings?.monitorStoreName
+            || remoteCfg?.customStoreName
+            || ''
+          ).trim();
+
+          const remoteCustomLogo = String(
+            probe.payload.settings?.monitorLogoDataUrl
+            || remoteCfg?.customLogoDataUrl
+            || ''
+          ).trim();
+
           if (remoteCfg && remoteCfg.url && remoteCfg.anonKey) {
             const nextUrl = String(remoteCfg.url).trim().replace(/\/+$/, '');
             const nextKey = String(remoteCfg.anonKey).trim();
@@ -2310,6 +2536,13 @@
 
           if (remoteTheme) {
             sbConfig.theme = normalizeTheme(remoteTheme);
+          }
+
+          if (remoteCustomName) {
+            sbConfig.customStoreName = remoteCustomName;
+          }
+          if (isSafeLogoSrc(remoteCustomLogo)) {
+            sbConfig.customLogoDataUrl = remoteCustomLogo;
           }
 
           try {
@@ -2388,4 +2621,3 @@
   </script>
 </body>
 </html>
-```
