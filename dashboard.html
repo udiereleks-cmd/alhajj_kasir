@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id" data-theme="pastel-rose">
 <head>
@@ -37,7 +38,78 @@
       --border-strong: rgba(225, 29, 116, 0.34);
     }
 
-    * { box-sizing: border-box; }
+    html[data-theme="pastel-rose"] {
+      --bg-app: #f6f5fc;
+      --bg-app-gradient: radial-gradient(circle at 8% 4%, rgba(251, 207, 232, 0.48), transparent 40%),
+                         radial-gradient(circle at 92% 10%, rgba(186, 230, 253, 0.48), transparent 42%),
+                         #f6f5fc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f3f1fa;
+      --text-primary: #18181b;
+      --text-secondary: #4b5563;
+      --text-muted: #6b7280;
+      --accent: #e11d74;
+      --accent-secondary: #7c3aed;
+      --accent-soft: rgba(225, 29, 116, 0.12);
+      --border-subtle: rgba(24, 24, 27, 0.08);
+      --border-strong: rgba(225, 29, 116, 0.34);
+    }
+
+    html[data-theme="ocean-mint"] {
+      --bg-app: #effaf8;
+      --bg-app-gradient: radial-gradient(circle at 8% 4%, rgba(153, 246, 228, 0.55), transparent 42%),
+                         radial-gradient(circle at 92% 10%, rgba(186, 230, 253, 0.52), transparent 42%),
+                         #effaf8;
+      --bg-surface: #ffffff;
+      --bg-elevated: #e6f6f3;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent: #0d9488;
+      --accent-secondary: #0284c7;
+      --accent-soft: rgba(13, 148, 136, 0.14);
+      --border-subtle: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(13, 148, 136, 0.36);
+    }
+
+    html[data-theme="warm-sand"] {
+      --bg-app: #fbf7f0;
+      --bg-app-gradient: radial-gradient(circle at 8% 4%, rgba(254, 215, 170, 0.5), transparent 40%),
+                         radial-gradient(circle at 92% 10%, rgba(253, 230, 138, 0.45), transparent 42%),
+                         #fbf7f0;
+      --bg-surface: #fffdf9;
+      --bg-elevated: #f5ede0;
+      --text-primary: #1c1917;
+      --text-secondary: #57534e;
+      --text-muted: #78716c;
+      --accent: #ea580c;
+      --accent-secondary: #b45309;
+      --accent-soft: rgba(234, 88, 12, 0.13);
+      --border-subtle: rgba(28, 25, 23, 0.09);
+      --border-strong: rgba(234, 88, 12, 0.36);
+    }
+
+    html[data-theme="midnight-slate"] {
+      --bg-app: #0b1120;
+      --bg-app-gradient: radial-gradient(circle at 10% 5%, rgba(225, 29, 116, 0.18), transparent 42%),
+                         radial-gradient(circle at 90% 10%, rgba(56, 189, 248, 0.16), transparent 42%),
+                         #0b1120;
+      --bg-surface: #111827;
+      --bg-elevated: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #ec4899;
+      --accent-secondary: #8b5cf6;
+      --accent-soft: rgba(236, 72, 153, 0.18);
+      --border-subtle: rgba(248, 250, 252, 0.1);
+      --border-strong: rgba(236, 72, 153, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       font-family: var(--font-sans);
@@ -45,43 +117,73 @@
       background-image: var(--bg-app-gradient);
       background-attachment: fixed;
       color: var(--text-primary);
-      padding-bottom: 32px;
+      padding-bottom: 40px;
       overflow-x: hidden;
     }
 
-    .font-mono-code { font-family: var(--font-mono); }
+    .font-mono-code {
+      font-family: var(--font-mono);
+    }
+
     .app-card {
       background-color: var(--bg-surface);
       border-radius: 1.2rem;
       border: 1px solid var(--border-subtle);
       box-shadow: 0 10px 24px -6px rgba(99, 102, 241, 0.11), 0 2px 6px rgba(24, 24, 27, 0.04);
     }
+
     .app-elevated {
       background-color: var(--bg-elevated);
       border-radius: 0.95rem;
       border: 1px solid var(--border-subtle);
     }
+
     .app-input {
       background-color: var(--bg-elevated);
       color: var(--text-primary);
       border-radius: 0.85rem;
       border: 1px solid var(--border-subtle);
       outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
+
+    .app-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
     .btn-accent {
       background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
       color: #ffffff;
       border-radius: 0.85rem;
+      transition: transform 0.15s ease, opacity 0.2s ease;
     }
-    .text-accent { color: var(--accent); }
-    .bg-accent-soft { background-color: var(--accent-soft); }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .btn-accent:active {
+      transform: scale(0.98);
+    }
+
+    .text-accent {
+      color: var(--accent);
+    }
+
+    .bg-accent-soft {
+      background-color: var(--accent-soft);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
+  <!-- TOP NAVIGATION HEADER -->
   <header class="sticky top-0 z-40 bg-[var(--bg-surface)]/95 backdrop-blur border-b border-[var(--border-subtle)] px-3.5 py-2.5">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-2.5">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -96,21 +198,59 @@
 
       <div class="flex items-center gap-1.5 shrink-0">
         <span id="dashSyncBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700">Auto-Sync 10d</span>
+        <button type="button" id="btnSoundAlert" onclick="toggleSoundAlert()" title="Notifikasi Suara Pesanan Baru" class="px-2.5 py-1.5 rounded-xl app-elevated text-xs font-extrabold cursor-pointer">🔔 Suara: ON</button>
         <button type="button" onclick="fetchDashboardData(true)" class="px-3 py-1.5 rounded-xl btn-accent text-xs font-extrabold cursor-pointer">🔄 Refresh</button>
-        <button type="button" onclick="openAdminGate(event)" title="Pengaturan Supabase (Khusus Admin)" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center text-sm font-extrabold cursor-pointer">🔒</button>
+        <button type="button" onclick="openAdminGate(event)" title="Pengaturan Supabase & Tema (Khusus Admin)" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center text-sm font-extrabold cursor-pointer">🔒</button>
       </div>
     </div>
   </header>
 
+  <!-- NEW ORDER ALERT BAR -->
+  <div id="newOrderAlertBar" class="hidden max-w-6xl mx-auto px-3.5 pt-3">
+    <div class="app-card px-4 py-2.5 border border-rose-500/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 font-black text-rose-700">
+        <span>🚨</span>
+        <span id="newOrderAlertText">Ada pesanan online baru masuk!</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="focusNewOrders()" class="px-3 py-1 rounded-lg btn-accent font-extrabold cursor-pointer">Lihat Pesanan Baru</button>
+        <button type="button" onclick="dismissNewOrderAlert()" class="px-2.5 py-1 rounded-lg app-elevated font-extrabold cursor-pointer">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATUS BANNER MESSAGE -->
+  <div id="statusBanner" class="hidden max-w-6xl mx-auto px-3.5 pt-3">
+    <div id="statusBannerInner" class="app-elevated px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold">
+      <span id="statusBannerText"></span>
+      <button type="button" onclick="hideStatusBanner()" class="px-2 py-0.5 rounded-lg text-[11px] font-black cursor-pointer">✕</button>
+    </div>
+  </div>
+
+  <!-- DIAGNOSTIC BOX WHEN SUPABASE HAS NO ROWS OR RLS BLOCKS -->
+  <div id="diagnosticCard" class="hidden max-w-6xl mx-auto px-3.5 pt-3">
+    <div class="app-card p-4 border border-amber-500/40 space-y-2.5 text-xs">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="font-black text-amber-700 text-sm">🩺 Diagnosa Data Supabase Kosong / Belum Terbaca</div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="loadSamplePreviewData()" class="px-3 py-1.5 rounded-xl app-elevated font-extrabold cursor-pointer">🧪 Tampilkan Data Contoh</button>
+          <button type="button" onclick="openAdminGate(event)" class="px-3 py-1.5 rounded-xl btn-accent font-extrabold cursor-pointer">⚙️ Cek Store Key / Koneksi</button>
+        </div>
+      </div>
+      <p id="diagnosticReason" class="text-[11px] text-[var(--text-secondary)] m-0 leading-relaxed"></p>
+      <div id="diagnosticDetails" class="app-elevated p-2.5 font-mono-code text-[11px] space-y-1 break-all"></div>
+    </div>
+  </div>
+
   <!-- MODAL PIN ADMIN SUPABASE -->
-  <div id="adminPinModal" style="position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3">
+  <div id="adminPinModal" style="position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,0.58);" class="hidden items-center justify-center p-3">
     <div class="app-card w-full max-w-xs p-4 space-y-3 text-xs">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-black">🔐 Verifikasi Admin Kasir</h2>
         <button type="button" onclick="closeAdminPinModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
       <p class="text-[11px] text-[var(--text-secondary)] m-0 leading-relaxed">
-        Pengaturan koneksi Supabase hanya dapat diubah oleh Admin Kasir.
+        Pengaturan koneksi Supabase & tema global hanya dapat diubah oleh Admin Kasir.
       </p>
       <form onsubmit="verifyAdminPin(event)" class="space-y-2.5">
         <input id="adminPinInput" type="password" inputmode="numeric" required placeholder="PIN Admin (Default: 1234)" class="w-full app-input px-3 py-2.5 text-center text-sm font-mono-code font-black tracking-widest" />
@@ -122,42 +262,51 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIGURASI SUPABASE (KHUSUS ADMIN) -->
-  <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.55);" class="hidden flex items-center justify-center p-3">
+  <!-- MODAL KONFIGURASI SUPABASE & TEMA GLOBAL (KHUSUS ADMIN) -->
+  <div id="configModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.55);" class="hidden items-center justify-center p-3">
     <div class="app-card w-full max-w-md p-4 space-y-3 text-xs">
       <div class="flex items-center justify-between">
-        <h2 class="text-sm font-black">⚡ Koneksi Supabase Live Monitor (Admin)</h2>
-        <button type="button" onclick="toggleConfigModal()" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
+        <h2 class="text-sm font-black">⚡ Koneksi Supabase & Tema Global</h2>
+        <button type="button" onclick="toggleConfigModal(false)" class="text-sm font-extrabold px-2 cursor-pointer">✕</button>
       </div>
       <div class="space-y-2">
         <div>
-          <label class="block font-bold mb-1">Supabase Project URL *</label>
+          <label class="block font-bold mb-1" for="cfgSbUrl">Supabase Project URL *</label>
           <input id="cfgSbUrl" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full app-input px-3 py-2 font-mono-code" />
         </div>
         <div>
-          <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
+          <label class="block font-bold mb-1" for="cfgSbKey">Supabase Anon Public Key *</label>
           <input id="cfgSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full app-input px-3 py-2 font-mono-code" />
         </div>
         <div class="grid grid-cols-2 gap-2">
           <div>
-            <label class="block font-bold mb-1">Store Key / ID Toko</label>
+            <label class="block font-bold mb-1" for="cfgStoreKey">Store Key / ID Toko</label>
             <input id="cfgStoreKey" type="text" value="alhajj-store-01" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
           </div>
           <div>
-            <label class="block font-bold mb-1">PIN Admin Monitor</label>
+            <label class="block font-bold mb-1" for="cfgAdminPin">PIN Admin Monitor</label>
             <input id="cfgAdminPin" type="text" inputmode="numeric" placeholder="1234" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
           </div>
         </div>
+        <div class="pt-1 border-t border-[var(--border-subtle)]">
+          <label class="block font-bold mb-1" for="cfgThemeSelect">🎨 Tema Global (Sinkron Semua Perangkat)</label>
+          <select id="cfgThemeSelect" class="w-full app-input px-3 py-2 font-bold cursor-pointer">
+            <option value="pastel-rose">Pastel Rose & Violet (Default)</option>
+            <option value="ocean-mint">Ocean Mint & Sky</option>
+            <option value="warm-sand">Warm Sand & Amber</option>
+            <option value="midnight-slate">Midnight Slate (Gelap)</option>
+          </select>
+        </div>
       </div>
       <div class="flex justify-end gap-2 pt-1">
-        <button type="button" onclick="toggleConfigModal()" class="px-3.5 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Tutup</button>
+        <button type="button" onclick="toggleConfigModal(false)" class="px-3.5 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Tutup</button>
         <button type="button" onclick="saveConfigAndReload()" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">💾 Simpan & Hubungkan</button>
       </div>
     </div>
   </div>
 
   <!-- MODAL DETAIL NOTA TRANSAKSI (ONLINE & TOKO) -->
-  <div id="receiptModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden flex items-center justify-center p-3">
+  <div id="receiptModal" style="position: fixed; inset: 0; z-index: 9998; background: rgba(15,23,42,0.58);" class="hidden items-center justify-center p-3">
     <div class="app-card w-full max-w-md p-4 space-y-3 text-xs max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b border-[var(--border-subtle)] pb-2">
         <div>
@@ -170,7 +319,7 @@
     </div>
   </div>
 
-  <!-- MAIN MONITOR -->
+  <!-- MAIN MONITOR CONTAINER -->
   <main class="max-w-6xl mx-auto px-3.5 pt-4 space-y-4">
 
     <!-- LAPORAN HARIAN / MINGGUAN / BULANAN -->
@@ -209,6 +358,71 @@
           <div id="repProfitEst" class="text-[10px] text-[var(--text-muted)] font-semibold mt-0.5">Kas Bersih: Rp 0</div>
         </div>
       </div>
+
+      <!-- RINCIAN LABA KOTOR & LABA BERSIH -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <div class="app-elevated p-3.5 border border-emerald-500/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-emerald-700">📈 Rincian Laba Kotor</span>
+            <span id="repGrossProfit" class="text-base font-black text-emerald-700 font-mono-code">Rp 0</span>
+          </div>
+          <p id="repGrossProfitDetail" class="text-[11px] text-[var(--text-secondary)] mt-1 mb-0 font-mono-code">
+            Omzet - HPP/Modal: Rp 0 - Rp 0
+          </p>
+        </div>
+        <div class="app-elevated p-3.5 border border-[var(--border-strong)]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold text-accent">💎 Rincian Laba Bersih</span>
+            <span id="repNetProfit" class="text-base font-black text-accent font-mono-code">Rp 0</span>
+          </div>
+          <p id="repNetProfitDetail" class="text-[11px] text-[var(--text-secondary)] mt-1 mb-0 font-mono-code">
+            Laba Kotor - Uang Keluar: Rp 0 - Rp 0
+          </p>
+        </div>
+      </div>
+
+      <!-- REKAP METODE PEMBAYARAN -->
+      <div class="pt-2 border-t border-[var(--border-subtle)] space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs sm:text-sm font-black m-0">💳 Rekap Metode Pembayaran</h3>
+          <span id="paymentMethodCountBadge" class="text-[11px] font-mono-code text-[var(--text-muted)]">0 metode</span>
+        </div>
+        <div id="paymentBreakdownGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- GRAFIK PENJUALAN & PENDAPATAN (BISA DI-MINIMIZE) -->
+    <section id="chartSection" class="app-card p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm sm:text-base font-black">📈 Grafik Penjualan & Pendapatan</h2>
+          <p id="chartSubtitle" class="text-[11px] text-[var(--text-secondary)] m-0">
+            Visualisasi tren omzet penjualan dan pendapatan bersih
+          </p>
+        </div>
+        <button
+          type="button"
+          id="btnToggleChart"
+          onclick="toggleChartMinimize()"
+          class="px-3 py-1.5 rounded-xl app-elevated text-xs font-extrabold cursor-pointer"
+        >
+          ➖ Minimize
+        </button>
+      </div>
+
+      <div id="chartBody" class="space-y-3">
+        <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm inline-block btn-accent"></span>
+            Penjualan / Omzet
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3 h-3 rounded-sm inline-block bg-emerald-500"></span>
+            Pendapatan Bersih (Kas)
+          </span>
+        </div>
+        <div id="salesRevenueChart" class="app-elevated p-3 overflow-x-auto"></div>
+      </div>
     </section>
 
     <!-- KPI RINGKASAN ANTRIAN -->
@@ -237,10 +451,14 @@
         <button type="button" data-tab="online" onclick="switchMonitorTab('online')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 btn-accent cursor-pointer">🛍️ Penjualan Online</button>
         <button type="button" data-tab="nota" onclick="switchMonitorTab('nota')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">🧾 Nota (Online & Toko)</button>
         <button type="button" data-tab="produk" onclick="switchMonitorTab('produk')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">🔥 Produk Laku & Menipis</button>
+        <button type="button" data-tab="restok" onclick="switchMonitorTab('restok')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">🛒 Rekomendasi Restok</button>
+        <button type="button" data-tab="piutang" onclick="switchMonitorTab('piutang')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">💳 Piutang Pelanggan</button>
+        <button type="button" data-tab="retur" onclick="switchMonitorTab('retur')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">🔁 Retur & Batal</button>
         <button type="button" data-tab="opname" onclick="switchMonitorTab('opname')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">📦 Opname In/Out</button>
         <button type="button" data-tab="hutang" onclick="switchMonitorTab('hutang')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">🚚 Utang Supplier</button>
         <button type="button" data-tab="keluar" onclick="switchMonitorTab('keluar')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">💸 Uang Keluar</button>
         <button type="button" data-tab="pelanggan" onclick="switchMonitorTab('pelanggan')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">⭐ Pelanggan & Poin</button>
+        <button type="button" data-tab="log" onclick="switchMonitorTab('log')" class="px-3.5 py-2 rounded-xl font-extrabold shrink-0 app-elevated text-[var(--text-secondary)] cursor-pointer">🕒 Log Aktivitas</button>
       </div>
     </section>
 
@@ -262,15 +480,19 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-black">🧾 Nota Transaksi (Pembelian Online & Toko)</h2>
-          <p class="text-[11px] text-[var(--text-secondary)]">Klik salah satu nota untuk melihat rincian item & pembayaran</p>
+          <p class="text-[11px] text-[var(--text-secondary)]">Dikelompokkan per hari, minggu, atau bulan agar ringkas. Klik nota untuk melihat rincian.</p>
         </div>
-        <div class="flex items-center gap-1.5 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button type="button" id="notaGroupDaily" onclick="setNotaGrouping('daily')" class="px-2.5 py-1 rounded-full font-extrabold btn-accent cursor-pointer">Per Hari</button>
+          <button type="button" id="notaGroupWeekly" onclick="setNotaGrouping('weekly')" class="px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer">Per Minggu</button>
+          <button type="button" id="notaGroupMonthly" onclick="setNotaGrouping('monthly')" class="px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer">Per Bulan</button>
+          <span class="text-[var(--text-muted)]">|</span>
           <button type="button" id="notaFilterAll" onclick="setNotaChannel('all')" class="px-2.5 py-1 rounded-full font-extrabold btn-accent cursor-pointer">Semua</button>
           <button type="button" id="notaFilterToko" onclick="setNotaChannel('toko')" class="px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer">Kasir Toko</button>
           <button type="button" id="notaFilterOnline" onclick="setNotaChannel('online')" class="px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer">Online</button>
         </div>
       </div>
-      <div id="notaListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      <div id="notaListGrid" class="space-y-3"></div>
     </section>
 
     <!-- PANEL 3: PRODUK LAKU & MENIPIS -->
@@ -285,7 +507,43 @@
       </div>
     </section>
 
-    <!-- PANEL 4: OPNAME IN / OUT -->
+    <!-- PANEL 4: REKOMENDASI RESTOK OTOMATIS -->
+    <section id="panelRestok" class="hidden app-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-black">🛒 Rekomendasi Restok Otomatis</h2>
+          <p class="text-[11px] text-[var(--text-secondary)] m-0">Estimasi kebutuhan pengadaan berdasarkan laju penjualan & batas stok minimum</p>
+        </div>
+        <span id="restokCountBadge" class="text-xs font-extrabold text-accent">0 item perlu restok</span>
+      </div>
+      <div id="restokListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- PANEL 5: PIUTANG PELANGGAN -->
+    <section id="panelPiutang" class="hidden app-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black">💳 Piutang Pelanggan (Kasbon / Tempo)</h2>
+          <p class="text-[11px] text-[var(--text-secondary)] m-0">Pantau sisa tagihan pelanggan & jatuh tempo</p>
+        </div>
+        <span id="totalReceivablesBadge" class="text-sm font-black text-rose-600 font-mono-code">Rp 0</span>
+      </div>
+      <div id="receivablesListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- PANEL 6: RETUR & PEMBATALAN -->
+    <section id="panelRetur" class="hidden app-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black">🔁 Riwayat Retur & Pembatalan</h2>
+          <p class="text-[11px] text-[var(--text-secondary)] m-0">Menjaga akurasi stok & rekap omzet dari barang retur atau pesanan batal</p>
+        </div>
+        <span id="totalReturnsBadge" class="text-xs font-extrabold text-rose-600 font-mono-code">0 catatan</span>
+      </div>
+      <div id="returnsListGrid" class="space-y-2"></div>
+    </section>
+
+    <!-- PANEL 7: OPNAME IN / OUT -->
     <section id="panelOpname" class="hidden app-card p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">📦 Riwayat Stok Opname (IN / OUT)</h2>
@@ -294,7 +552,7 @@
       <div id="opnameListGrid" class="space-y-2"></div>
     </section>
 
-    <!-- PANEL 5: UTANG SUPPLIER -->
+    <!-- PANEL 8: UTANG SUPPLIER -->
     <section id="panelHutang" class="hidden app-card p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">🚚 Daftar Utang Supplier</h2>
@@ -303,7 +561,7 @@
       <div id="supplierDebtGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
     </section>
 
-    <!-- PANEL 6: UANG KELUAR -->
+    <!-- PANEL 9: UANG KELUAR -->
     <section id="panelKeluar" class="hidden app-card p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">💸 Catatan Uang Keluar & Pengeluaran</h2>
@@ -312,7 +570,7 @@
       <div id="expensesListGrid" class="space-y-2"></div>
     </section>
 
-    <!-- PANEL 7: STATUS PELANGGAN & POIN -->
+    <!-- PANEL 10: STATUS PELANGGAN & POIN -->
     <section id="panelPelanggan" class="hidden app-card p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">⭐ Status Pelanggan & Poin Loyalitas</h2>
@@ -321,21 +579,61 @@
       <div id="customersListGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
     </section>
 
+    <!-- PANEL 11: LOG AKTIVITAS -->
+    <section id="panelLog" class="hidden app-card p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-black">🕒 Log Aktivitas Kasir & Sistem</h2>
+          <p class="text-[11px] text-[var(--text-secondary)] m-0">Riwayat perubahan status pesanan, transaksi, opname, dan pembaruan data</p>
+        </div>
+        <span id="activityLogBadge" class="text-xs font-mono-code font-bold text-[var(--text-muted)]">0 log</span>
+      </div>
+      <div id="activityLogGrid" class="space-y-2"></div>
+    </section>
+
   </main>
 
   <script>
+    /**
+     * Constants & Configuration Defaults
+     */
     const LOCAL_CFG_KEY = 'alhajj_order_public_cfg_v1';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
     const DEFAULT_ADMIN_PIN = '1234';
+    const VALID_THEMES = ['pastel-rose', 'ocean-mint', 'warm-sand', 'midnight-slate'];
     const STATUS_LIST = ['Semua', 'Baru', 'Diterima', 'Diproses', 'Selesai', 'Ditolak'];
 
-    // Nilai bawaan agar link dashboard bisa lebih ringkas
+    // Candidate tables & key columns when the backend uses slightly different naming
+    const CANDIDATE_TABLES = ['kasir_cloud_state', 'store_state', 'app_state', 'pos_state', 'cloud_state'];
+    const CANDIDATE_KEY_COLS = ['store_key', 'store_id', 'key', 'id'];
+
+    // Default Supabase connection credentials
     const HARDCODED_SUPABASE_URL = 'https://ziftspprwfexikmlkecu.supabase.co';
     const HARDCODED_SUPABASE_ANON_KEY = 'sb_publishable_eqAWop9h9QG-JUCb23fQsA_rh0A4FqI';
     const HARDCODED_STORE_KEY = DEFAULT_STORE_KEY;
 
-    let sbConfig = { url: '', anonKey: '', storeKey: DEFAULT_STORE_KEY, adminPin: DEFAULT_ADMIN_PIN };
+    let sbConfig = {
+      url: '',
+      anonKey: '',
+      storeKey: DEFAULT_STORE_KEY,
+      adminPin: DEFAULT_ADMIN_PIN,
+      theme: 'pastel-rose',
+      chartMinimized: false,
+      soundAlertEnabled: true
+    };
+
+    // Tracks exact table/column/row found so updates write back cleanly
+    let resolvedSource = {
+      table: 'kasir_cloud_state',
+      keyColumn: 'store_key',
+      rowId: null,
+      mode: 'json-payload'
+    };
+
     let isSavingRemoteConfig = false;
+    let isFetchingData = false;
+    let pollTimerId = null;
+
     let storeData = {
       products: [],
       onlineOrders: [],
@@ -343,48 +641,353 @@
       stockOpnames: [],
       suppliers: [],
       supplierDebts: [],
+      receivables: [],
+      returns: [],
+      activityLogs: [],
       expenses: [],
       customers: [],
       settings: {}
     };
+
     let activeFilter = 'Semua';
     let activeTab = 'online';
     let reportPeriod = 'daily';
     let notaChannel = 'all';
+    let notaGrouping = 'daily';
     let supabaseClient = null;
+    let currentRenderedNotas = [];
+    let knownOrderIds = new Set();
+    let hasLoadedInitialOrders = false;
+    let localActivityLogs = [];
 
+    /**
+     * Escapes HTML special characters to prevent XSS.
+     */
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
+    /**
+     * Normalizes a theme preset name against supported themes.
+     */
+    function normalizeTheme(themeName) {
+      const candidate = String(themeName || '').trim().toLowerCase();
+      return VALID_THEMES.includes(candidate) ? candidate : 'pastel-rose';
+    }
+
+    /**
+     * Applies active theme preset to <html>.
+     */
+    function applyTheme(themeName) {
+      const normalized = normalizeTheme(themeName);
+      sbConfig.theme = normalized;
+      document.documentElement.setAttribute('data-theme', normalized);
+    }
+
+    /**
+     * Retrieves active admin PIN from settings or config.
+     */
     function getActiveAdminPin() {
       return String(storeData.settings?.adminPin || sbConfig.adminPin || DEFAULT_ADMIN_PIN).trim();
     }
 
+    /**
+     * Applies store branding and global theme from settings.
+     */
     function applyBranding() {
       const s = storeData.settings || {};
       const storeName = s.storeName || 'Al-HAJJ_kasir.pro';
       document.title = `${storeName} — Live Monitor`;
+
       const titleEl = document.getElementById('dashStoreTitle');
       if (titleEl) titleEl.textContent = `${storeName} — Live Monitor`;
+
       const subEl = document.getElementById('dashStoreSub');
-      if (subEl) subEl.textContent = s.storeAddress || s.storeTagline || 'Pembaruan status pesanan real-time via Supabase Cloud';
+      if (subEl) {
+        subEl.textContent = s.storeAddress || s.storeTagline || 'Pembaruan status pesanan real-time via Supabase Cloud';
+      }
+
       const logoWrap = document.getElementById('dashLogoWrap');
       if (logoWrap && s.appLogoDataUrl) {
         logoWrap.innerHTML = `<img src="${escapeHtml(s.appLogoDataUrl)}" alt="Logo Toko" class="w-full h-full object-cover" />`;
       }
+
+      const remoteTheme = s.globalThemePreset || s.theme || s.dashboardConfig?.theme || sbConfig.theme;
+      applyTheme(remoteTheme);
+      applyChartMinimizeState();
     }
 
+    /**
+     * Shows a non-blocking banner notification.
+     */
+    function showStatusBanner(message, type = 'info') {
+      const banner = document.getElementById('statusBanner');
+      const inner = document.getElementById('statusBannerInner');
+      const text = document.getElementById('statusBannerText');
+      if (!banner || !inner || !text) return;
+
+      text.textContent = message;
+      if (type === 'error') {
+        inner.className = 'app-elevated px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold bg-rose-500/15 text-rose-800 border border-rose-500/30';
+      } else if (type === 'success') {
+        inner.className = 'app-elevated px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold bg-emerald-500/15 text-emerald-800 border border-emerald-500/30';
+      } else {
+        inner.className = 'app-elevated px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs font-bold bg-sky-500/15 text-sky-800 border border-sky-500/30';
+      }
+      banner.classList.remove('hidden');
+    }
+
+    /**
+     * Hides the status notification banner.
+     */
+    function hideStatusBanner() {
+      const banner = document.getElementById('statusBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    /**
+     * Updates or hides the diagnostic card explaining why live rows are empty or unreadable.
+     */
+    function setDiagnostic(visible, reason = '', details = []) {
+      const card = document.getElementById('diagnosticCard');
+      const reasonEl = document.getElementById('diagnosticReason');
+      const detailsEl = document.getElementById('diagnosticDetails');
+      if (!card || !reasonEl || !detailsEl) return;
+
+      if (!visible) {
+        card.classList.add('hidden');
+        return;
+      }
+
+      reasonEl.textContent = reason;
+      detailsEl.innerHTML = details
+        .map(line => `<div>• ${escapeHtml(line)}</div>`)
+        .join('');
+      card.classList.remove('hidden');
+    }
+
+    /**
+     * Populates sample data so the user can inspect all panels, profits, and charts immediately.
+     */
+    function loadSamplePreviewData() {
+      const now = Date.now();
+      const nowIso = new Date(now).toISOString();
+      const twoDaysAgoIso = new Date(now - 2 * 86400000).toISOString();
+      const tenDaysAgoIso = new Date(now - 10 * 86400000).toISOString();
+
+      storeData = {
+        settings: {
+          storeName: 'Al-HAJJ_kasir.pro (Mode Contoh)',
+          storeTagline: 'Preview data contoh — klik Refresh untuk mengambil data asli Supabase'
+        },
+        products: [
+          { id: 'P-1', name: 'Kopi Arabika Gayo 250g', price: 65000, cost: 42000, stock: 18, minStock: 10, soldCount: 24 },
+          { id: 'P-2', name: 'Madu Hutan Murni 500ml', price: 110000, cost: 75000, stock: 3, minStock: 8, soldCount: 15 },
+          { id: 'P-3', name: 'Kurma Ajwa Premium 500g', price: 95000, cost: 65000, stock: 0, minStock: 6, soldCount: 19 }
+        ],
+        onlineOrders: [
+          {
+            id: 'ORD-101',
+            customerName: 'Ahmad Fauzi',
+            customerPhone: '0812-3456-7890',
+            address: 'Jl. Pangeran Hidayatullah No. 12',
+            paymentMethod: 'QRIS',
+            status: 'Baru',
+            createdAt: nowIso,
+            total: 175000,
+            items: [
+              { id: 'P-1', name: 'Kopi Arabika Gayo 250g', qty: 1, price: 65000, cost: 42000 },
+              { id: 'P-2', name: 'Madu Hutan Murni 500ml', qty: 1, price: 110000, cost: 75000 }
+            ]
+          },
+          {
+            id: 'ORD-102',
+            customerName: 'Siti Rahmah',
+            customerPhone: '0852-9988-1122',
+            address: 'Jl. Ahmad Yani KM 4.5',
+            paymentMethod: 'COD',
+            status: 'Diproses',
+            createdAt: twoDaysAgoIso,
+            total: 95000,
+            items: [
+              { id: 'P-3', name: 'Kurma Ajwa Premium 500g', qty: 1, price: 95000, cost: 65000 }
+            ]
+          }
+        ],
+        transactions: [
+          {
+            id: 'TRX-201',
+            customerName: 'Pelanggan Kasir',
+            paymentMethod: 'Tunai',
+            createdAt: nowIso,
+            total: 130000,
+            items: [
+              { id: 'P-1', name: 'Kopi Arabika Gayo 250g', qty: 2, price: 65000, cost: 42000 }
+            ]
+          },
+          {
+            id: 'TRX-190',
+            customerName: 'Hendra Wijaya',
+            paymentMethod: 'Transfer',
+            createdAt: tenDaysAgoIso,
+            total: 110000,
+            items: [
+              { id: 'P-2', name: 'Madu Hutan Murni 500ml', qty: 1, price: 110000, cost: 75000 }
+            ]
+          }
+        ],
+        receivables: [
+          { customerName: 'Warung Barokah', phone: '0813-4411-2233', remaining: 240000, dueDate: '2026-12-10', note: 'Tempo 7 hari' }
+        ],
+        returns: [
+          { id: 'RET-01', type: 'Retur Barang', itemName: 'Madu Hutan Murni 500ml', qty: 1, amount: 110000, reason: 'Segel kemasan rusak', date: nowIso },
+          { id: 'BTL-02', type: 'Pembatalan', itemName: 'Pesanan ORD-099', qty: 1, amount: 65000, reason: 'Alamat di luar jangkauan kurir', date: twoDaysAgoIso }
+        ],
+        expenses: [
+          { title: 'Plastik & Kemasan Order', amount: 25000, date: nowIso }
+        ],
+        stockOpnames: [
+          { productName: 'Madu Hutan Murni 500ml', type: 'OUT', qty: 2, note: 'Penyesuaian stok rak', date: nowIso }
+        ],
+        supplierDebts: [
+          { supplierName: 'CV Berkah Nusantara', remaining: 450000, note: 'Invoice #INV-88' }
+        ],
+        customers: [
+          { name: 'Ahmad Fauzi', phone: '0812-3456-7890', points: 175 },
+          { name: 'Siti Rahmah', phone: '0852-9988-1122', points: 95 }
+        ],
+        activityLogs: [
+          { actor: 'Sistem', action: 'Pesanan baru ORD-101 masuk (QRIS)', date: nowIso }
+        ]
+      };
+      applyBranding();
+      renderAllSections();
+      showStatusBanner('Menampilkan data contoh. Klik Refresh untuk memeriksa kembali data Supabase.', 'info');
+    }
+
+    /**
+     * Plays a gentle Web Audio chime for incoming new orders.
+     */
+    function playNewOrderChime() {
+      if (!sbConfig.soundAlertEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(740, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(988, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.3);
+      } catch (_) {}
+    }
+
+    /**
+     * Toggles new order sound alert setting.
+     */
+    function toggleSoundAlert() {
+      sbConfig.soundAlertEnabled = !Boolean(sbConfig.soundAlertEnabled);
+      try {
+        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      } catch (_) {}
+      updateSoundAlertButton();
+      showStatusBanner(
+        sbConfig.soundAlertEnabled ? 'Notifikasi suara pesanan baru diaktifkan.' : 'Notifikasi suara pesanan baru dimatikan.',
+        'info'
+      );
+    }
+
+    /**
+     * Updates sound alert button label.
+     */
+    function updateSoundAlertButton() {
+      const btn = document.getElementById('btnSoundAlert');
+      if (!btn) return;
+      btn.textContent = sbConfig.soundAlertEnabled ? '🔔 Suara: ON' : '🔕 Suara: OFF';
+    }
+
+    /**
+     * Detects newly arrived online orders with status "Baru" and triggers alert bar + sound.
+     */
+    function checkNewOrdersNotification() {
+      const orders = Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [];
+      const currentIds = new Set(orders.map(o => String(o.id || '')).filter(Boolean));
+      const newFreshOrders = orders.filter(
+        o => o.status === 'Baru' && hasLoadedInitialOrders && o.id && !knownOrderIds.has(String(o.id))
+      );
+
+      knownOrderIds = currentIds;
+      hasLoadedInitialOrders = true;
+
+      if (newFreshOrders.length > 0) {
+        const alertBar = document.getElementById('newOrderAlertBar');
+        const alertText = document.getElementById('newOrderAlertText');
+        if (alertBar && alertText) {
+          const latest = newFreshOrders[0];
+          alertText.textContent = `${newFreshOrders.length} pesanan baru masuk! Terbaru: ${latest.id} (${latest.customerName || 'Pelanggan'})`;
+          alertBar.classList.remove('hidden');
+        }
+        playNewOrderChime();
+      }
+    }
+
+    /**
+     * Dismisses new order alert bar.
+     */
+    function dismissNewOrderAlert() {
+      const alertBar = document.getElementById('newOrderAlertBar');
+      if (alertBar) alertBar.classList.add('hidden');
+    }
+
+    /**
+     * Switches to online tab and filters by "Baru".
+     */
+    function focusNewOrders() {
+      switchMonitorTab('online');
+      selectStatusFilter('Baru');
+      dismissNewOrderAlert();
+    }
+
+    /**
+     * Appends an entry to local activity log for current monitor session.
+     */
+    function pushActivityLog(action, actor = 'Monitor') {
+      localActivityLogs.unshift({
+        actor,
+        action,
+        date: new Date().toISOString()
+      });
+      if (localActivityLogs.length > 50) {
+        localActivityLogs = localActivityLogs.slice(0, 50);
+      }
+    }
+
+    /**
+     * Formats numbers into Indonesian Rupiah.
+     */
     function formatRp(num) {
       return 'Rp ' + Math.round(Number(num) || 0).toLocaleString('id-ID');
     }
 
+    /**
+     * Opens PIN verification modal.
+     */
     function openAdminGate(ev) {
-      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
       const modal = document.getElementById('adminPinModal');
       const input = document.getElementById('adminPinInput');
       if (!modal) return;
@@ -394,9 +997,14 @@
       }
       modal.classList.remove('hidden');
       modal.style.display = 'flex';
-      setTimeout(() => { if (input) input.focus(); }, 60);
+      setTimeout(() => {
+        if (input) input.focus();
+      }, 60);
     }
 
+    /**
+     * Closes PIN verification modal.
+     */
     function closeAdminPinModal() {
       const modal = document.getElementById('adminPinModal');
       if (!modal) return;
@@ -404,6 +1012,9 @@
       modal.style.display = 'none';
     }
 
+    /**
+     * Verifies Admin PIN and opens Supabase config modal.
+     */
     function verifyAdminPin(e) {
       if (e) e.preventDefault();
       const inputEl = document.getElementById('adminPinInput');
@@ -413,23 +1024,29 @@
           inputEl.value = '';
           inputEl.placeholder = 'PIN salah! Coba lagi';
         }
+        showStatusBanner('PIN Admin salah. Silakan coba kembali.', 'error');
         return;
       }
+      hideStatusBanner();
       closeAdminPinModal();
+
       document.getElementById('cfgSbUrl').value = sbConfig.url || '';
       document.getElementById('cfgSbKey').value = sbConfig.anonKey || '';
       document.getElementById('cfgStoreKey').value = sbConfig.storeKey || DEFAULT_STORE_KEY;
       document.getElementById('cfgAdminPin').value = getActiveAdminPin();
-      const cfgModal = document.getElementById('configModal');
-      cfgModal.classList.remove('hidden');
-      cfgModal.style.display = 'flex';
+      document.getElementById('cfgThemeSelect').value = normalizeTheme(sbConfig.theme);
+
+      toggleConfigModal(true);
     }
 
-    function toggleConfigModal() {
+    /**
+     * Toggles Supabase configuration modal.
+     */
+    function toggleConfigModal(forceOpen = null) {
       const cfgModal = document.getElementById('configModal');
       if (!cfgModal) return;
-      const isHidden = cfgModal.classList.contains('hidden');
-      if (isHidden) {
+      const shouldOpen = forceOpen !== null ? Boolean(forceOpen) : cfgModal.classList.contains('hidden');
+      if (shouldOpen) {
         cfgModal.classList.remove('hidden');
         cfgModal.style.display = 'flex';
       } else {
@@ -438,24 +1055,45 @@
       }
     }
 
+    /**
+     * Loads config from URL query, localStorage, and defaults.
+     */
     function initConfig() {
-      const params = new URLSearchParams(window.location.search);
-      let saved = {};
-      try { saved = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || '{}'); } catch (_) {}
+      try {
+        const params = new URLSearchParams(window.location.search);
+        let saved = {};
+        try {
+          saved = JSON.parse(localStorage.getItem(LOCAL_CFG_KEY) || '{}');
+        } catch (_) {
+          saved = {};
+        }
 
-      sbConfig = {
-        ...sbConfig,
-        ...saved,
-        url: (params.get('sb_url') || saved.url || HARDCODED_SUPABASE_URL || '').trim().replace(/\/+$/, ''),
-        anonKey: (params.get('sb_key') || saved.anonKey || HARDCODED_SUPABASE_ANON_KEY || '').trim(),
-        storeKey: (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim(),
-        adminPin: (params.get('admin_pin') || saved.adminPin || DEFAULT_ADMIN_PIN).trim()
-      };
+        sbConfig = {
+          ...sbConfig,
+          ...saved,
+          url: (params.get('sb_url') || saved.url || HARDCODED_SUPABASE_URL || '').trim().replace(/\/+$/, ''),
+          anonKey: (params.get('sb_key') || saved.anonKey || HARDCODED_SUPABASE_ANON_KEY || '').trim(),
+          storeKey: (params.get('store') || saved.storeKey || HARDCODED_STORE_KEY || DEFAULT_STORE_KEY).trim(),
+          adminPin: (params.get('admin_pin') || saved.adminPin || DEFAULT_ADMIN_PIN).trim(),
+          theme: normalizeTheme(params.get('theme') || saved.theme || 'pastel-rose'),
+          chartMinimized: Boolean(saved.chartMinimized),
+          soundAlertEnabled: saved.soundAlertEnabled !== undefined ? Boolean(saved.soundAlertEnabled) : true
+        };
 
-      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
-      applyBranding();
+        try {
+          localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+        } catch (_) {}
+
+        updateSoundAlertButton();
+        applyBranding();
+      } catch (err) {
+        console.error('Config init error:', err);
+      }
     }
 
+    /**
+     * Instantiates Supabase client safely.
+     */
     function getClient() {
       if (!sbConfig.url || !sbConfig.anonKey || typeof window.supabase === 'undefined') return null;
       if (!supabaseClient) {
@@ -466,6 +1104,9 @@
       return supabaseClient;
     }
 
+    /**
+     * Updates connection status pill in header.
+     */
     function setSyncBadge(text, mode = 'ok') {
       const badge = document.getElementById('dashSyncBadge');
       if (!badge) return;
@@ -479,6 +1120,9 @@
       }
     }
 
+    /**
+     * Closes receipt detail modal.
+     */
     function closeReceiptModal() {
       const modal = document.getElementById('receiptModal');
       if (!modal) return;
@@ -486,6 +1130,9 @@
       modal.style.display = 'none';
     }
 
+    /**
+     * Switches report period (daily, weekly, monthly).
+     */
     function setReportPeriod(period) {
       reportPeriod = period;
       ['daily', 'weekly', 'monthly'].forEach(p => {
@@ -498,6 +1145,9 @@
       renderAllSections();
     }
 
+    /**
+     * Switches active monitor tab and panel.
+     */
     function switchMonitorTab(tab) {
       activeTab = tab;
       document.querySelectorAll('#monitorTabBar [data-tab]').forEach(btn => {
@@ -510,10 +1160,14 @@
         online: 'panelOnline',
         nota: 'panelNota',
         produk: 'panelProduk',
+        restok: 'panelRestok',
+        piutang: 'panelPiutang',
+        retur: 'panelRetur',
         opname: 'panelOpname',
         hutang: 'panelHutang',
         keluar: 'panelKeluar',
-        pelanggan: 'panelPelanggan'
+        pelanggan: 'panelPelanggan',
+        log: 'panelLog'
       };
       Object.entries(panels).forEach(([key, id]) => {
         const el = document.getElementById(id);
@@ -521,6 +1175,25 @@
       });
     }
 
+    /**
+     * Sets receipt grouping mode (daily, weekly, monthly).
+     */
+    function setNotaGrouping(mode) {
+      notaGrouping = mode;
+      const map = { daily: 'notaGroupDaily', weekly: 'notaGroupWeekly', monthly: 'notaGroupMonthly' };
+      Object.entries(map).forEach(([key, id]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        btn.className = key === mode
+          ? 'px-2.5 py-1 rounded-full font-extrabold btn-accent cursor-pointer'
+          : 'px-2.5 py-1 rounded-full font-extrabold app-elevated cursor-pointer';
+      });
+      renderNotaList();
+    }
+
+    /**
+     * Filters receipt list by channel (all, toko, online).
+     */
     function setNotaChannel(ch) {
       notaChannel = ch;
       const map = { all: 'notaFilterAll', toko: 'notaFilterToko', online: 'notaFilterOnline' };
@@ -534,6 +1207,9 @@
       renderNotaList();
     }
 
+    /**
+     * Checks whether a date falls within the active report period.
+     */
     function isWithinPeriod(dateStr, period) {
       if (!dateStr) return true;
       const dt = new Date(dateStr);
@@ -553,50 +1229,293 @@
       return true;
     }
 
-    function renderAllSections() {
-      const orders = Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [];
-      const txList = Array.isArray(storeData.transactions) ? storeData.transactions : [];
-      const expenses = Array.isArray(storeData.expenses) ? storeData.expenses : [];
-      const products = Array.isArray(storeData.products) ? storeData.products : [];
-
-      const periodLabels = { daily: 'Periode: Hari Ini', weekly: 'Periode: 7 Hari Terakhir', monthly: 'Periode: Bulan Ini' };
-      const repLabel = document.getElementById('reportPeriodLabel');
-      if (repLabel) repLabel.textContent = periodLabels[reportPeriod] || 'Periode: Hari Ini';
-
-      const validOrders = orders.filter(o => o.status !== 'Ditolak' && isWithinPeriod(o.createdAt || o.date, reportPeriod));
-      const validTx = txList.filter(t => isWithinPeriod(t.createdAt || t.date, reportPeriod));
-      const validExp = expenses.filter(e => isWithinPeriod(e.createdAt || e.date, reportPeriod));
-
-      const onlineSum = validOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
-      const tokoSum = validTx.reduce((acc, t) => acc + Number(t.total || 0), 0);
-      const omzetSum = onlineSum + tokoSum;
-      const expSum = validExp.reduce((acc, e) => acc + Number(e.amount ?? e.total ?? 0), 0);
-      const notaCount = validOrders.length + validTx.length;
-
-      const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-      setText('repOmzetTotal', formatRp(omzetSum));
-      setText('repOmzetBreakdown', `Toko: ${formatRp(tokoSum)} • Online: ${formatRp(onlineSum)}`);
-      setText('repOnlineTotal', formatRp(onlineSum));
-      setText('repOnlineCount', `${validOrders.length} pesanan`);
-      setText('repExpenseTotal', formatRp(expSum));
-      setText('repExpenseCount', `${validExp.length} pengeluaran`);
-      setText('repNotaCount', String(notaCount));
-      setText('repProfitEst', `Kas Bersih: ${formatRp(omzetSum - expSum)}`);
-
-      setText('kpiBaru', String(orders.filter(o => o.status === 'Baru').length));
-      setText('kpiProses', String(orders.filter(o => o.status === 'Diterima' || o.status === 'Diproses').length));
-      setText('kpiSelesai', String(orders.filter(o => o.status === 'Selesai').length));
-      setText('kpiProduk', String(products.filter(p => Number(p.stock ?? p.qty ?? 0) <= 5).length));
-
-      renderOrdersMonitor();
-      renderNotaList();
-      renderProdukMonitor();
-      renderOpnameList();
-      renderSupplierDebts();
-      renderExpensesList();
-      renderCustomersList();
+    /**
+     * Estimates COGS (HPP/Modal) for a transaction or order record.
+     */
+    function calculateRecordCost(record, productCostMap) {
+      if (!record || typeof record !== 'object') return 0;
+      const items = Array.isArray(record.items) ? record.items : [];
+      if (items.length > 0) {
+        return items.reduce((sum, item) => {
+          const qty = Number(item.qty || 1);
+          const itemCost = item.cost ?? item.hpp ?? item.buyPrice ?? item.modal;
+          if (itemCost !== undefined && itemCost !== null) {
+            return sum + (Number(itemCost) || 0) * qty;
+          }
+          const lookupKey = String(item.id || item.name || '').toLowerCase();
+          const mappedCost = lookupKey && Object.prototype.hasOwnProperty.call(productCostMap, lookupKey)
+            ? productCostMap[lookupKey]
+            : 0;
+          return sum + mappedCost * qty;
+        }, 0);
+      }
+      return Number(record.cost ?? record.hpp ?? record.totalCost ?? 0);
     }
 
+    /**
+     * Applies minimized/expanded state to the sales & revenue chart.
+     */
+    function applyChartMinimizeState() {
+      const bodyEl = document.getElementById('chartBody');
+      const btnEl = document.getElementById('btnToggleChart');
+      const minimized = Boolean(sbConfig.chartMinimized);
+      if (bodyEl) bodyEl.classList.toggle('hidden', minimized);
+      if (btnEl) btnEl.textContent = minimized ? '➕ Tampilkan' : '➖ Minimize';
+    }
+
+    /**
+     * Toggles chart minimize state and persists preference locally.
+     */
+    function toggleChartMinimize() {
+      sbConfig.chartMinimized = !Boolean(sbConfig.chartMinimized);
+      try {
+        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      } catch (_) {}
+      applyChartMinimizeState();
+    }
+
+    /**
+     * Renders an SVG bar/column chart comparing sales omzet and net cash income.
+     */
+    function renderSalesRevenueChart(orders, txList, expenses) {
+      const container = document.getElementById('salesRevenueChart');
+      const subtitle = document.getElementById('chartSubtitle');
+      if (!container) return;
+
+      const now = new Date();
+      const buckets = [];
+
+      if (reportPeriod === 'monthly') {
+        for (let i = 5; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          buckets.push({
+            key: `${d.getFullYear()}-${d.getMonth()}`,
+            label: d.toLocaleDateString('id-ID', { month: 'short' }),
+            start: new Date(d.getFullYear(), d.getMonth(), 1),
+            end: new Date(d.getFullYear(), d.getMonth() + 1, 1),
+            sales: 0,
+            expense: 0
+          });
+        }
+        if (subtitle) subtitle.textContent = 'Tren penjualan & pendapatan bersih 6 bulan terakhir';
+      } else {
+        const daysCount = reportPeriod === 'weekly' ? 7 : 7;
+        for (let i = daysCount - 1; i >= 0; i--) {
+          const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+          const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i + 1);
+          buckets.push({
+            key: `${start.getFullYear()}-${start.getMonth()}-${start.getDate()}`,
+            label: start.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' }),
+            start,
+            end,
+            sales: 0,
+            expense: 0
+          });
+        }
+        if (subtitle) {
+          subtitle.textContent = reportPeriod === 'daily'
+            ? 'Tren penjualan & pendapatan bersih 7 hari terakhir (fokus Hari Ini)'
+            : 'Tren penjualan & pendapatan bersih mingguan (7 hari terakhir)';
+        }
+      }
+
+      const validSalesRecords = [
+        ...orders.filter(o => o.status !== 'Ditolak'),
+        ...txList
+      ];
+
+      validSalesRecords.forEach(rec => {
+        const rawDate = rec.createdAt || rec.date;
+        const dt = rawDate ? new Date(rawDate) : now;
+        const validDt = Number.isNaN(dt.getTime()) ? now : dt;
+        const amt = Number(rec.total || 0);
+        const bucket = buckets.find(b => validDt >= b.start && validDt < b.end);
+        if (bucket) bucket.sales += amt;
+      });
+
+      expenses.forEach(exp => {
+        const rawDate = exp.createdAt || exp.date;
+        const dt = rawDate ? new Date(rawDate) : now;
+        const validDt = Number.isNaN(dt.getTime()) ? now : dt;
+        const amt = Number(exp.amount ?? exp.total ?? 0);
+        const bucket = buckets.find(b => validDt >= b.start && validDt < b.end);
+        if (bucket) bucket.expense += amt;
+      });
+
+      const chartPoints = buckets.map(b => ({
+        ...b,
+        netIncome: Math.max(0, b.sales - b.expense)
+      }));
+
+      const maxVal = Math.max(
+        1,
+        ...chartPoints.map(p => Math.max(p.sales, p.netIncome))
+      );
+
+      const width = Math.max(520, chartPoints.length * 82);
+      const height = 190;
+      const padLeft = 12;
+      const padRight = 12;
+      const padTop = 24;
+      const padBottom = 34;
+      const plotH = height - padTop - padBottom;
+      const slotW = (width - padLeft - padRight) / chartPoints.length;
+      const barW = Math.min(20, Math.max(10, slotW * 0.26));
+
+      const barsSvg = chartPoints.map((pt, idx) => {
+        const centerX = padLeft + idx * slotW + slotW / 2;
+        const salesH = Math.round((pt.sales / maxVal) * plotH);
+        const netH = Math.round((pt.netIncome / maxVal) * plotH);
+
+        const salesX = centerX - barW - 2;
+        const salesY = padTop + (plotH - salesH);
+
+        const netX = centerX + 2;
+        const netY = padTop + (plotH - netH);
+
+        return `
+          <g>
+            <rect x="${salesX}" y="${salesY}" width="${barW}" height="${salesH}" rx="4" fill="var(--accent)" opacity="0.9"></rect>
+            <rect x="${netX}" y="${netY}" width="${barW}" height="${netH}" rx="4" fill="#10b981" opacity="0.9"></rect>
+            <text x="${centerX}" y="${height - 12}" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">${escapeHtml(pt.label)}</text>
+            ${pt.sales > 0 ? `<text x="${centerX}" y="${Math.max(12, Math.min(salesY, netY) - 5)}" text-anchor="middle" font-size="9" font-weight="700" fill="currentColor">${Math.round(pt.sales / 1000)}k</text>` : ''}
+          </g>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${width} ${height}" class="w-full min-w-[520px] h-48 text-[var(--text-secondary)]" role="img" aria-label="Grafik penjualan dan pendapatan">
+          <line x1="${padLeft}" y1="${padTop + plotH}" x2="${width - padRight}" y2="${padTop + plotH}" stroke="currentColor" stroke-opacity="0.2" stroke-width="1" />
+          ${barsSvg}
+        </svg>
+      `;
+    }
+
+    /**
+     * Renders payment method summary cards (Tunai, QRIS, Transfer, COD, etc.).
+     */
+    function renderPaymentMethodSummary(validOrders, validTx) {
+      const grid = document.getElementById('paymentBreakdownGrid');
+      const badge = document.getElementById('paymentMethodCountBadge');
+      if (!grid) return;
+
+      const summaryMap = {};
+      [...validOrders, ...validTx].forEach(rec => {
+        const rawMethod = String(rec.paymentMethod || rec.payment || 'Tunai').trim() || 'Tunai';
+        const key = rawMethod.toLowerCase();
+        if (!summaryMap[key]) {
+          summaryMap[key] = { label: rawMethod, total: 0, count: 0 };
+        }
+        summaryMap[key].total += Number(rec.total || 0);
+        summaryMap[key].count += 1;
+      });
+
+      const list = Object.values(summaryMap).sort((a, b) => b.total - a.total);
+      if (badge) badge.textContent = `${list.length} metode`;
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-[var(--text-muted)] app-elevated p-3 text-center">Belum ada transaksi pada periode ini.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => `
+        <div class="app-elevated p-2.5">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-extrabold truncate">${escapeHtml(item.label)}</span>
+            <span class="text-[10px] font-mono-code font-bold text-[var(--text-muted)]">${item.count}x</span>
+          </div>
+          <div class="text-sm font-black font-mono-code text-accent mt-0.5">${formatRp(item.total)}</div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Renders all metrics, profit details, chart, and data panels.
+     */
+    function renderAllSections() {
+      try {
+        const orders = Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [];
+        const txList = Array.isArray(storeData.transactions) ? storeData.transactions : [];
+        const expenses = Array.isArray(storeData.expenses) ? storeData.expenses : [];
+        const products = Array.isArray(storeData.products) ? storeData.products : [];
+
+        const periodLabels = {
+          daily: 'Periode: Hari Ini',
+          weekly: 'Periode: 7 Hari Terakhir',
+          monthly: 'Periode: Bulan Ini'
+        };
+        const repLabel = document.getElementById('reportPeriodLabel');
+        if (repLabel) repLabel.textContent = periodLabels[reportPeriod] || 'Periode: Hari Ini';
+
+        const validOrders = orders.filter(o => o.status !== 'Ditolak' && isWithinPeriod(o.createdAt || o.date, reportPeriod));
+        const validTx = txList.filter(t => isWithinPeriod(t.createdAt || t.date, reportPeriod));
+        const validExp = expenses.filter(e => isWithinPeriod(e.createdAt || e.date, reportPeriod));
+
+        const productCostMap = {};
+        products.forEach(p => {
+          const unitCost = Number(p.cost ?? p.hpp ?? p.buyPrice ?? p.modal ?? 0);
+          if (p.id) productCostMap[String(p.id).toLowerCase()] = unitCost;
+          if (p.name) productCostMap[String(p.name).toLowerCase()] = unitCost;
+        });
+
+        const onlineSum = validOrders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+        const tokoSum = validTx.reduce((acc, t) => acc + Number(t.total || 0), 0);
+        const omzetSum = onlineSum + tokoSum;
+
+        const ordersCostSum = validOrders.reduce((acc, o) => acc + calculateRecordCost(o, productCostMap), 0);
+        const txCostSum = validTx.reduce((acc, t) => acc + calculateRecordCost(t, productCostMap), 0);
+        const totalCogs = ordersCostSum + txCostSum;
+
+        const grossProfit = omzetSum - totalCogs;
+        const expSum = validExp.reduce((acc, e) => acc + Number(e.amount ?? e.total ?? 0), 0);
+        const netProfit = grossProfit - expSum;
+        const notaCount = validOrders.length + validTx.length;
+
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+
+        setText('repOmzetTotal', formatRp(omzetSum));
+        setText('repOmzetBreakdown', `Toko: ${formatRp(tokoSum)} • Online: ${formatRp(onlineSum)}`);
+        setText('repOnlineTotal', formatRp(onlineSum));
+        setText('repOnlineCount', `${validOrders.length} pesanan`);
+        setText('repExpenseTotal', formatRp(expSum));
+        setText('repExpenseCount', `${validExp.length} pengeluaran`);
+        setText('repNotaCount', String(notaCount));
+        setText('repProfitEst', `Kas Bersih: ${formatRp(omzetSum - expSum)}`);
+
+        setText('repGrossProfit', formatRp(grossProfit));
+        setText('repGrossProfitDetail', `Omzet - Modal/HPP: ${formatRp(omzetSum)} - ${formatRp(totalCogs)}`);
+        setText('repNetProfit', formatRp(netProfit));
+        setText('repNetProfitDetail', `Laba Kotor - Uang Keluar: ${formatRp(grossProfit)} - ${formatRp(expSum)}`);
+
+        setText('kpiBaru', String(orders.filter(o => o.status === 'Baru').length));
+        setText('kpiProses', String(orders.filter(o => o.status === 'Diterima' || o.status === 'Diproses').length));
+        setText('kpiSelesai', String(orders.filter(o => o.status === 'Selesai').length));
+        setText('kpiProduk', String(products.filter(p => Number(p.stock ?? p.qty ?? 0) <= 5).length));
+
+        renderPaymentMethodSummary(validOrders, validTx);
+        renderSalesRevenueChart(orders, txList, expenses);
+        renderOrdersMonitor();
+        renderNotaList();
+        renderProdukMonitor();
+        renderRestockRecommendations();
+        renderReceivablesList();
+        renderReturnsList();
+        renderOpnameList();
+        renderSupplierDebts();
+        renderExpensesList();
+        renderCustomersList();
+        renderActivityLogs();
+      } catch (err) {
+        console.error('Error rendering sections:', err);
+      }
+    }
+
+    /**
+     * Renders online order cards and status filter pills.
+     */
     function renderOrdersMonitor() {
       const pillsEl = document.getElementById('statusFilterPills');
       if (pillsEl) {
@@ -618,7 +1537,11 @@
       }
 
       grid.innerHTML = orders.map(o => {
-        const itemsHtml = (o.items || []).map(i => `<div class="flex justify-between text-[11px]"><span>${escapeHtml(i.qty)}x ${escapeHtml(i.name)}</span><span class="font-mono-code">${formatRp(Number(i.price || 0) * Number(i.qty || 1))}</span></div>`).join('');
+        const itemsHtml = (o.items || []).map(i => `
+          <div class="flex justify-between text-[11px]">
+            <span>${escapeHtml(i.qty || 1)}x ${escapeHtml(i.name || 'Item')}</span>
+            <span class="font-mono-code">${formatRp(Number(i.price || 0) * Number(i.qty || 1))}</span>
+          </div>`).join('');
         const nextStatuses = ['Baru', 'Diterima', 'Diproses', 'Selesai', 'Ditolak'].filter(s => s !== o.status);
         const actionBtns = nextStatuses.map(st => `
           <button type="button" onclick="updateOrderStatus('${escapeHtml(o.id)}', '${escapeHtml(st)}')"
@@ -646,43 +1569,88 @@
       }).join('');
     }
 
+    /**
+     * Selects order status filter pill.
+     */
     function selectStatusFilter(st) {
       activeFilter = st;
       renderOrdersMonitor();
     }
 
+    /**
+     * Updates order status in Supabase if connected to a JSON payload row.
+     */
     async function updateOrderStatus(orderId, newStatus) {
       const client = getClient();
       if (!client) return;
       try {
-        const { data: row, error: readErr } = await client
-          .from('kasir_cloud_state')
-          .select('payload')
-          .eq('store_key', sbConfig.storeKey)
-          .maybeSingle();
-        if (readErr) throw readErr;
+        if (resolvedSource.mode === 'json-payload') {
+          let query = client.from(resolvedSource.table).select('payload');
+          if (resolvedSource.rowId !== null && resolvedSource.rowId !== undefined) {
+            query = query.eq('id', resolvedSource.rowId);
+          } else {
+            query = query.eq(resolvedSource.keyColumn, sbConfig.storeKey);
+          }
+          const { data: row, error: readErr } = await query.maybeSingle();
+          if (readErr) throw readErr;
 
-        const payload = (row && row.payload) ? row.payload : storeData;
-        const orders = Array.isArray(payload.onlineOrders) ? payload.onlineOrders : [];
-        const updatedOrders = orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
-        const updatedPayload = { ...payload, onlineOrders: updatedOrders };
+          const payload = (row && row.payload && typeof row.payload === 'object') ? row.payload : storeData;
+          const orders = Array.isArray(payload.onlineOrders) ? payload.onlineOrders : [];
+          const updatedOrders = orders.map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+          const updatedPayload = { ...payload, onlineOrders: updatedOrders };
 
-        const { error: writeErr } = await client
-          .from('kasir_cloud_state')
-          .upsert({
-            store_key: sbConfig.storeKey,
-            payload: updatedPayload,
-            updated_at: new Date().toISOString()
-          }, { onConflict: 'store_key' });
-        if (writeErr) throw writeErr;
+          const upsertObj = resolvedSource.rowId !== null && resolvedSource.rowId !== undefined
+            ? { id: resolvedSource.rowId, [resolvedSource.keyColumn]: sbConfig.storeKey, payload: updatedPayload, updated_at: new Date().toISOString() }
+            : { [resolvedSource.keyColumn]: sbConfig.storeKey, payload: updatedPayload, updated_at: new Date().toISOString() };
 
-        storeData = { ...storeData, ...updatedPayload };
+          const { error: writeErr } = await client
+            .from(resolvedSource.table)
+            .upsert(upsertObj, { onConflict: resolvedSource.rowId !== null ? 'id' : resolvedSource.keyColumn });
+          if (writeErr) throw writeErr;
+        }
+
+        storeData.onlineOrders = (storeData.onlineOrders || []).map(o => o.id === orderId ? { ...o, status: newStatus } : o);
+        pushActivityLog(`Status pesanan ${orderId} diubah menjadi ${newStatus}`, 'Admin/Kasir');
         renderAllSections();
+        showStatusBanner(`Status pesanan ${orderId} diubah menjadi ${newStatus}.`, 'success');
       } catch (err) {
+        console.error('Status update failed:', err);
         setSyncBadge('Gagal Update', 'err');
+        showStatusBanner('Gagal memperbarui status pesanan di Supabase.', 'error');
       }
     }
 
+    /**
+     * Builds a group key and readable heading for daily, weekly, or monthly receipt grouping.
+     */
+    function getReceiptGroupMeta(dateStr, mode) {
+      const dt = dateStr ? new Date(dateStr) : new Date();
+      const valid = Number.isNaN(dt.getTime()) ? new Date() : dt;
+
+      if (mode === 'monthly') {
+        const key = `${valid.getFullYear()}-${String(valid.getMonth() + 1).padStart(2, '0')}`;
+        const label = `📅 Bulan ${valid.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' })}`;
+        return { key, label };
+      }
+
+      if (mode === 'weekly') {
+        const dayOfWeek = valid.getDay();
+        const diffToMonday = (dayOfWeek + 6) % 7;
+        const startWeek = new Date(valid.getFullYear(), valid.getMonth(), valid.getDate() - diffToMonday);
+        const endWeek = new Date(startWeek.getFullYear(), startWeek.getMonth(), startWeek.getDate() + 6);
+        const key = `${startWeek.getFullYear()}-${String(startWeek.getMonth() + 1).padStart(2, '0')}-${String(startWeek.getDate()).padStart(2, '0')}`;
+        const label = `🗓️ Pekan ${startWeek.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })} – ${endWeek.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+        return { key, label };
+      }
+
+      const key = `${valid.getFullYear()}-${String(valid.getMonth() + 1).padStart(2, '0')}-${String(valid.getDate()).padStart(2, '0')}`;
+      const label = `📌 ${valid.toLocaleDateString('id-ID', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' })}`;
+      return { key, label };
+    }
+
+    /**
+     * Renders online and POS receipts grouped by day, week, or month.
+     */
     function renderNotaList() {
       const grid = document.getElementById('notaListGrid');
       if (!grid) return;
@@ -713,37 +1681,64 @@
         .filter(n => notaChannel === 'all' || n.channel === notaChannel)
         .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
 
+      currentRenderedNotas = combined;
+
       if (!combined.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada nota transaksi.</div>`;
+        grid.innerHTML = `<div class="text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Belum ada nota transaksi.</div>`;
         return;
       }
 
-      grid.innerHTML = combined.map((n, idx) => `
-        <button type="button" onclick="openNotaDetail(${idx})" class="app-elevated p-3 text-left space-y-1.5 hover:border-[var(--accent)] cursor-pointer">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-black text-xs font-mono-code">${escapeHtml(n.id)}</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${n.channel === 'online' ? 'bg-accent-soft text-accent' : 'bg-sky-500/15 text-sky-700'}">${n.channel === 'online' ? 'ONLINE' : 'TOKO'}</span>
-          </div>
-          <div class="text-xs font-bold truncate">${escapeHtml(n.party)} • <span class="text-[var(--text-secondary)] font-normal">${escapeHtml(n.payment)}</span></div>
-          <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
-            <span class="text-[10px] text-[var(--text-muted)] font-mono-code">${escapeHtml(n.date ? new Date(n.date).toLocaleString('id-ID') : '-')}</span>
-            <span class="font-black text-xs text-emerald-600 font-mono-code">${formatRp(n.total)}</span>
-          </div>
-        </button>`).join('');
+      const groups = [];
+      const groupIndexMap = {};
 
-      window.__currentRenderedNotas = combined;
+      combined.forEach((n, flatIdx) => {
+        const meta = getReceiptGroupMeta(n.date, notaGrouping);
+        if (!Object.prototype.hasOwnProperty.call(groupIndexMap, meta.key)) {
+          groupIndexMap[meta.key] = groups.length;
+          groups.push({ key: meta.key, label: meta.label, total: 0, entries: [] });
+        }
+        const g = groups[groupIndexMap[meta.key]];
+        g.total += Number(n.total || 0);
+        g.entries.push({ nota: n, flatIdx });
+      });
+
+      grid.innerHTML = groups.map(g => `
+        <div class="app-elevated p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-[var(--border-subtle)]">
+            <span class="text-xs font-black">${escapeHtml(g.label)} (${g.entries.length} nota)</span>
+            <span class="text-xs font-black text-emerald-600 font-mono-code">${formatRp(g.total)}</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${g.entries.map(({ nota: n, flatIdx }) => `
+              <button type="button" onclick="openNotaDetail(${flatIdx})" class="app-card p-3 text-left space-y-1.5 hover:border-[var(--accent)] cursor-pointer">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-black text-xs font-mono-code">${escapeHtml(n.id)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${n.channel === 'online' ? 'bg-accent-soft text-accent' : 'bg-sky-500/15 text-sky-700'}">${n.channel === 'online' ? 'ONLINE' : 'TOKO'}</span>
+                </div>
+                <div class="text-xs font-bold truncate">${escapeHtml(n.party)} • <span class="text-[var(--text-secondary)] font-normal">${escapeHtml(n.payment)}</span></div>
+                <div class="flex items-center justify-between pt-1 border-t border-[var(--border-subtle)]">
+                  <span class="text-[10px] text-[var(--text-muted)] font-mono-code">${escapeHtml(n.date ? new Date(n.date).toLocaleTimeString('id-ID') : '-')}</span>
+                  <span class="font-black text-xs text-emerald-600 font-mono-code">${formatRp(n.total)}</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
+    /**
+     * Opens modal with detailed receipt items and total.
+     */
     function openNotaDetail(idx) {
-      const list = window.__currentRenderedNotas || [];
-      const nota = list[idx];
+      const nota = currentRenderedNotas[idx];
       if (!nota) return;
       const modal = document.getElementById('receiptModal');
       document.getElementById('receiptModalTitle').textContent = `🧾 Nota ${nota.channel === 'online' ? 'Pembelian Online' : 'Kasir Toko'}`;
       document.getElementById('receiptModalSub').textContent = `${nota.id} • ${nota.date ? new Date(nota.date).toLocaleString('id-ID') : '-'}`;
       const itemsRows = (nota.items || []).map(i => `
         <div class="flex justify-between py-1 border-b border-[var(--border-subtle)]">
-          <span>${escapeHtml(i.qty)}x ${escapeHtml(i.name)}</span>
+          <span>${escapeHtml(i.qty || 1)}x ${escapeHtml(i.name || 'Item')}</span>
           <span class="font-mono-code font-bold">${formatRp(Number(i.price || 0) * Number(i.qty || 1))}</span>
         </div>`).join('') || `<div class="text-[var(--text-muted)]">Tidak ada rincian item.</div>`;
 
@@ -761,6 +1756,9 @@
       modal.style.display = 'flex';
     }
 
+    /**
+     * Renders top-selling products and low/out-of-stock products.
+     */
     function renderProdukMonitor() {
       const products = Array.isArray(storeData.products) ? [...storeData.products] : [];
       const soldCounter = {};
@@ -806,6 +1804,177 @@
       }
     }
 
+    /**
+     * Renders automatic restock suggestions based on current stock, min stock, and sales velocity.
+     */
+    function renderRestockRecommendations() {
+      const grid = document.getElementById('restokListGrid');
+      const badge = document.getElementById('restokCountBadge');
+      if (!grid) return;
+
+      const products = Array.isArray(storeData.products) ? storeData.products : [];
+      const soldCounter = {};
+      [...(storeData.transactions || []), ...(storeData.onlineOrders || [])].forEach(rec => {
+        (rec.items || []).forEach(item => {
+          const key = String(item.id || item.name || '').toLowerCase();
+          if (!key) return;
+          soldCounter[key] = (soldCounter[key] || 0) + Number(item.qty || 0);
+        });
+      });
+
+      const suggestions = products
+        .map(p => {
+          const key = String(p.id || p.name || '').toLowerCase();
+          const stock = Number(p.stock ?? p.qty ?? 0);
+          const minStock = Number(p.minStock ?? p.reorderPoint ?? 6);
+          const sold = soldCounter[key] || Number(p.soldCount || 0);
+          const targetStock = Math.max(minStock * 2, Math.ceil(sold * 0.5) + minStock);
+          const suggestedQty = Math.max(0, targetStock - stock);
+          const unitCost = Number(p.cost ?? p.hpp ?? p.buyPrice ?? p.modal ?? 0);
+          return {
+            name: p.name || 'Produk',
+            stock,
+            minStock,
+            sold,
+            suggestedQty,
+            estCost: suggestedQty * unitCost
+          };
+        })
+        .filter(item => item.stock <= item.minStock || item.suggestedQty > 0)
+        .sort((a, b) => b.suggestedQty - a.suggestedQty);
+
+      if (badge) badge.textContent = `${suggestions.length} item perlu restok`;
+
+      if (!suggestions.length) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-emerald-700 font-bold app-elevated p-4 text-center">Stok semua produk sudah mencukupi batas aman.</div>`;
+        return;
+      }
+
+      grid.innerHTML = suggestions.map(s => `
+        <div class="app-elevated p-3 space-y-1.5 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black truncate">${escapeHtml(s.name)}</span>
+            <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 font-black font-mono-code shrink-0">Order +${s.suggestedQty}</span>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-[var(--text-secondary)] font-mono-code">
+            <span>Stok: ${s.stock} / Min: ${s.minStock}</span>
+            <span>Terjual: ${s.sold}</span>
+          </div>
+          ${s.estCost > 0 ? `<div class="text-[11px] font-bold text-accent font-mono-code">Est. Modal: ${formatRp(s.estCost)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Renders customer receivables (kasbon / tempo).
+     */
+    function renderReceivablesList() {
+      const grid = document.getElementById('receivablesListGrid');
+      const badge = document.getElementById('totalReceivablesBadge');
+      if (!grid) return;
+
+      const list = Array.isArray(storeData.receivables) ? storeData.receivables : [];
+      const totalDue = list.reduce((sum, r) => sum + Number(r.remaining ?? r.amount ?? r.debt ?? 0), 0);
+      if (badge) badge.textContent = formatRp(totalDue);
+
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Belum ada piutang pelanggan tercatat.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(r => `
+        <div class="app-elevated p-3 space-y-1 text-xs">
+          <div class="flex items-center justify-between gap-2 font-extrabold">
+            <span class="truncate">${escapeHtml(r.customerName || r.name || 'Pelanggan')}</span>
+            <span class="text-rose-600 font-mono-code shrink-0">${formatRp(r.remaining ?? r.amount ?? r.debt ?? 0)}</span>
+          </div>
+          <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(r.note || '-')} ${r.dueDate ? `• Jatuh tempo: ${escapeHtml(r.dueDate)}` : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Renders returns and cancelled orders list.
+     */
+    function renderReturnsList() {
+      const grid = document.getElementById('returnsListGrid');
+      const badge = document.getElementById('totalReturnsBadge');
+      if (!grid) return;
+
+      const explicitReturns = Array.isArray(storeData.returns) ? storeData.returns : [];
+      const rejectedOrders = (Array.isArray(storeData.onlineOrders) ? storeData.onlineOrders : [])
+        .filter(o => o.status === 'Ditolak' || o.status === 'Dibatalkan')
+        .map(o => ({
+          id: o.id,
+          type: 'Pesanan Ditolak/Batal',
+          itemName: `${o.customerName || 'Pelanggan'} (${(o.items || []).length} item)`,
+          qty: (o.items || []).reduce((s, i) => s + Number(i.qty || 1), 0),
+          amount: Number(o.total || 0),
+          reason: o.cancelReason || o.note || 'Status pesanan ditolak/dibatalkan',
+          date: o.createdAt || o.date || ''
+        }));
+
+      const combined = [...explicitReturns, ...rejectedOrders]
+        .sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+      if (badge) badge.textContent = `${combined.length} catatan`;
+
+      if (!combined.length) {
+        grid.innerHTML = `<div class="text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Belum ada riwayat retur atau pembatalan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = combined.map(item => `
+        <div class="app-elevated p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="min-w-0">
+            <div class="font-extrabold truncate">${escapeHtml(item.type || 'Retur')} • ${escapeHtml(item.itemName || item.productName || '-')}</div>
+            <div class="text-[11px] text-[var(--text-secondary)]">${escapeHtml(item.reason || item.note || '-')} • <span class="font-mono-code">${escapeHtml(item.date ? new Date(item.date).toLocaleString('id-ID') : '-')}</span></div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-black text-rose-600 font-mono-code">${formatRp(item.amount ?? item.total ?? 0)}</div>
+            <div class="text-[10px] font-mono-code text-[var(--text-muted)]">Qty: ${escapeHtml(item.qty ?? 1)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * Renders activity logs from payload and current session events.
+     */
+    function renderActivityLogs() {
+      const grid = document.getElementById('activityLogGrid');
+      const badge = document.getElementById('activityLogBadge');
+      if (!grid) return;
+
+      const remoteLogs = Array.isArray(storeData.activityLogs) ? storeData.activityLogs : [];
+      const merged = [...localActivityLogs, ...remoteLogs]
+        .sort((a, b) => new Date(b.date || b.createdAt || 0) - new Date(a.date || a.createdAt || 0))
+        .slice(0, 40);
+
+      if (badge) badge.textContent = `${merged.length} log`;
+
+      if (!merged.length) {
+        grid.innerHTML = `<div class="text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Belum ada catatan aktivitas.</div>`;
+        return;
+      }
+
+      grid.innerHTML = merged.map(log => {
+        const dt = log.date || log.createdAt;
+        return `
+          <div class="app-elevated p-3 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-bold truncate">${escapeHtml(log.action || log.message || '-')}</div>
+              <div class="text-[10px] text-[var(--text-secondary)]">Oleh: ${escapeHtml(log.actor || log.user || 'Kasir')}</div>
+            </div>
+            <span class="text-[10px] font-mono-code text-[var(--text-muted)] shrink-0">${escapeHtml(dt ? new Date(dt).toLocaleString('id-ID') : '-')}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * Renders stock opname IN/OUT history.
+     */
     function renderOpnameList() {
       const list = Array.isArray(storeData.stockOpnames) ? storeData.stockOpnames : [];
       const badge = document.getElementById('opnameCountBadge');
@@ -826,6 +1995,9 @@
       }).join('') : `<div class="text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Belum ada data opname stok.</div>`;
     }
 
+    /**
+     * Renders supplier debts.
+     */
     function renderSupplierDebts() {
       const debts = Array.isArray(storeData.supplierDebts) ? storeData.supplierDebts : [];
       const totalDebt = debts.reduce((sum, d) => sum + Number(d.remaining ?? d.amount ?? d.debt ?? 0), 0);
@@ -844,6 +2016,9 @@
         </div>`).join('') : `<div class="col-span-full text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Tidak ada utang supplier tercatat.</div>`;
     }
 
+    /**
+     * Renders expenses / money out list.
+     */
     function renderExpensesList() {
       const expenses = Array.isArray(storeData.expenses) ? storeData.expenses : [];
       const totalExp = expenses.reduce((sum, e) => sum + Number(e.amount ?? e.total ?? 0), 0);
@@ -862,6 +2037,9 @@
         </div>`).join('') : `<div class="text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Belum ada catatan uang keluar.</div>`;
     }
 
+    /**
+     * Renders customer loyalty points.
+     */
     function renderCustomersList() {
       const customers = Array.isArray(storeData.customers) ? storeData.customers : [];
       const badge = document.getElementById('totalCustomersBadge');
@@ -879,97 +2057,335 @@
         </div>`).join('') : `<div class="col-span-full text-xs text-[var(--text-muted)] app-elevated p-4 text-center">Belum ada data pelanggan & poin.</div>`;
     }
 
+    /**
+     * Extracts a normalized payload object from various row shapes.
+     */
+    function extractPayloadFromRow(row) {
+      if (!row || typeof row !== 'object') return null;
+
+      for (const blobCol of ['payload', 'data', 'state']) {
+        if (row[blobCol] && typeof row[blobCol] === 'object') {
+          return row[blobCol];
+        }
+      }
+
+      const hasDirectArrays = Array.isArray(row.online_orders)
+        || Array.isArray(row.onlineOrders)
+        || Array.isArray(row.transactions)
+        || Array.isArray(row.products);
+
+      if (hasDirectArrays) {
+        return {
+          products: row.products || [],
+          onlineOrders: row.onlineOrders || row.online_orders || [],
+          transactions: row.transactions || [],
+          stockOpnames: row.stockOpnames || row.stock_opnames || [],
+          suppliers: row.suppliers || [],
+          supplierDebts: row.supplierDebts || row.supplier_debts || [],
+          receivables: row.receivables || [],
+          returns: row.returns || [],
+          activityLogs: row.activityLogs || row.activity_logs || [],
+          expenses: row.expenses || [],
+          customers: row.customers || [],
+          settings: row.settings || {}
+        };
+      }
+
+      return null;
+    }
+
+    /**
+     * Probes candidate Supabase tables and key columns to locate store records.
+     */
+    async function probeSupabaseStoreData(client) {
+      const attempts = [];
+      let lastError = null;
+
+      for (const table of CANDIDATE_TABLES) {
+        for (const col of CANDIDATE_KEY_COLS) {
+          try {
+            const { data, error } = await client
+              .from(table)
+              .select('*')
+              .eq(col, sbConfig.storeKey)
+              .limit(5);
+
+            if (error) {
+              lastError = error;
+              attempts.push(`${table}.${col}="${sbConfig.storeKey}" -> Error: ${error.message}`);
+              continue;
+            }
+
+            if (Array.isArray(data) && data.length > 0) {
+              const row = data[0];
+              const payload = extractPayloadFromRow(row);
+              return {
+                found: true,
+                table,
+                keyColumn: col,
+                rowId: row.id ?? null,
+                payload,
+                rowCount: data.length,
+                attempts
+              };
+            }
+
+            attempts.push(`${table}.${col}="${sbConfig.storeKey}" -> 0 baris`);
+          } catch (err) {
+            lastError = err;
+            attempts.push(`${table}.${col} -> Exception: ${err.message || err}`);
+          }
+        }
+
+        try {
+          const { data: anyRows, error: anyErr } = await client
+            .from(table)
+            .select('*')
+            .limit(5);
+
+          if (anyErr) {
+            lastError = anyErr;
+            attempts.push(`${table} (semua baris) -> Error: ${anyErr.message}`);
+          } else if (Array.isArray(anyRows) && anyRows.length > 0) {
+            const availableKeys = anyRows
+              .map(r => r.store_key || r.store_id || r.key || r.id)
+              .filter(Boolean);
+            return {
+              found: false,
+              mismatchStoreKey: true,
+              table,
+              availableKeys,
+              totalRows: anyRows.length,
+              attempts
+            };
+          } else {
+            attempts.push(`${table} (semua baris) -> Tabel kosong (0 baris)`);
+          }
+        } catch (err) {
+          lastError = err;
+        }
+      }
+
+      return {
+        found: false,
+        mismatchStoreKey: false,
+        lastError,
+        attempts
+      };
+    }
+
+    /**
+     * Saves Supabase & global theme configuration locally and syncs to Supabase.
+     */
     async function saveConfigAndReload() {
       const url = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
       const anonKey = document.getElementById('cfgSbKey').value.trim();
       const storeKey = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
       const adminPin = document.getElementById('cfgAdminPin').value.trim() || DEFAULT_ADMIN_PIN;
-      if (!url || !anonKey) return;
+      const theme = normalizeTheme(document.getElementById('cfgThemeSelect').value);
 
-      sbConfig = { url, anonKey, storeKey, adminPin };
-      try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+      if (!url || !anonKey) {
+        showStatusBanner('Supabase URL dan Anon Public Key wajib diisi.', 'error');
+        return;
+      }
+
+      sbConfig = {
+        ...sbConfig,
+        url,
+        anonKey,
+        storeKey,
+        adminPin,
+        theme
+      };
+
+      try {
+        localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+      } catch (_) {}
+
+      storeData.settings = {
+        ...(storeData.settings || {}),
+        adminPin,
+        theme,
+        globalThemePreset: theme,
+        dashboardConfig: { url, anonKey, storeKey, adminPin, theme }
+      };
+      applyBranding();
+
       supabaseClient = null;
-      toggleConfigModal();
-      await fetchDashboardData(true);
+      toggleConfigModal(false);
 
       const client = getClient();
       if (client && !isSavingRemoteConfig) {
         isSavingRemoteConfig = true;
         try {
-          const { data: row } = await client
-            .from('kasir_cloud_state')
-            .select('payload')
-            .eq('store_key', sbConfig.storeKey)
-            .maybeSingle();
-          const currentPayload = (row && row.payload) ? row.payload : storeData;
+          const targetTable = resolvedSource.table || 'kasir_cloud_state';
+          const targetCol = resolvedSource.keyColumn || 'store_key';
+          const currentPayload = (storeData && typeof storeData === 'object') ? storeData : {};
           const nextPayload = {
             ...currentPayload,
             settings: {
               ...(currentPayload.settings || {}),
               adminPin,
-              dashboardConfig: { url, anonKey, storeKey, adminPin }
+              theme,
+              globalThemePreset: theme,
+              dashboardConfig: { url, anonKey, storeKey, adminPin, theme }
             }
           };
-          await client
-            .from('kasir_cloud_state')
-            .upsert({
-              store_key: sbConfig.storeKey,
-              payload: nextPayload,
-              updated_at: new Date().toISOString()
-            }, { onConflict: 'store_key' });
-        } catch (_) {}
-        isSavingRemoteConfig = false;
+
+          const upsertRow = {
+            [targetCol]: sbConfig.storeKey,
+            payload: nextPayload,
+            updated_at: new Date().toISOString()
+          };
+
+          const { error: upsertErr } = await client
+            .from(targetTable)
+            .upsert(upsertRow, { onConflict: targetCol });
+
+          if (upsertErr) throw upsertErr;
+          pushActivityLog('Konfigurasi Supabase & tema global diperbarui', 'Admin');
+          showStatusBanner('Pengaturan Supabase & tema global berhasil disimpan ke Cloud.', 'success');
+        } catch (err) {
+          console.error('Failed saving remote config:', err);
+          showStatusBanner('Tersimpan secara lokal, namun sinkronisasi ke tabel Supabase gagal: ' + (err.message || err), 'error');
+        } finally {
+          isSavingRemoteConfig = false;
+        }
       }
+
+      await fetchDashboardData(true);
     }
 
+    /**
+     * Fetches store data from Supabase and provides clear feedback when rows are empty or mismatched.
+     */
     async function fetchDashboardData(manual = false) {
+      if (isFetchingData) return;
       const client = getClient();
       if (!client) {
+        applyBranding();
         setSyncBadge('Perlu Koneksi (🔒)', 'warn');
         renderAllSections();
         return;
       }
-      try {
-        const { data, error } = await client
-          .from('kasir_cloud_state')
-          .select('payload, updated_at')
-          .eq('store_key', sbConfig.storeKey)
-          .maybeSingle();
-        if (error) throw error;
 
-        if (data && data.payload) {
-          const remoteCfg = data.payload.settings?.dashboardConfig;
-          if (remoteCfg && remoteCfg.url && remoteCfg.anonKey && manual) {
-            sbConfig = {
-              ...sbConfig,
-              url: String(remoteCfg.url).trim().replace(/\/+$/, ''),
-              anonKey: String(remoteCfg.anonKey).trim(),
-              storeKey: String(remoteCfg.storeKey || sbConfig.storeKey).trim(),
-              adminPin: String(remoteCfg.adminPin || sbConfig.adminPin).trim()
-            };
-            try { localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig)); } catch (_) {}
+      isFetchingData = true;
+      try {
+        if (manual) setSyncBadge('Syncing...', 'warn');
+
+        const probe = await probeSupabaseStoreData(client);
+
+        if (probe.found && probe.payload) {
+          resolvedSource = {
+            table: probe.table,
+            keyColumn: probe.keyColumn,
+            rowId: probe.rowId,
+            mode: 'json-payload'
+          };
+
+          const remoteCfg = probe.payload.settings?.dashboardConfig;
+          const remoteTheme = probe.payload.settings?.globalThemePreset
+            || probe.payload.settings?.theme
+            || remoteCfg?.theme;
+
+          if (remoteCfg && remoteCfg.url && remoteCfg.anonKey) {
+            const nextUrl = String(remoteCfg.url).trim().replace(/\/+$/, '');
+            const nextKey = String(remoteCfg.anonKey).trim();
+            const nextStore = String(remoteCfg.storeKey || sbConfig.storeKey).trim();
+            const nextPin = String(remoteCfg.adminPin || sbConfig.adminPin).trim();
+
+            if (nextUrl !== sbConfig.url || nextKey !== sbConfig.anonKey || nextStore !== sbConfig.storeKey) {
+              sbConfig = {
+                ...sbConfig,
+                url: nextUrl,
+                anonKey: nextKey,
+                storeKey: nextStore,
+                adminPin: nextPin
+              };
+              supabaseClient = null;
+            } else if (manual) {
+              sbConfig.adminPin = nextPin;
+            }
           }
+
+          if (remoteTheme) {
+            sbConfig.theme = normalizeTheme(remoteTheme);
+          }
+
+          try {
+            localStorage.setItem(LOCAL_CFG_KEY, JSON.stringify(sbConfig));
+          } catch (_) {}
+
           storeData = {
             ...storeData,
-            ...data.payload,
-            settings: { ...(storeData.settings || {}), ...(data.payload.settings || {}) }
+            ...probe.payload,
+            settings: { ...(storeData.settings || {}), ...(probe.payload.settings || {}) }
           };
+
+          checkNewOrdersNotification();
+          setDiagnostic(false);
           applyBranding();
           renderAllSections();
+
+          const updEl = document.getElementById('lastUpdateText');
+          if (updEl) updEl.textContent = 'Update: ' + new Date().toLocaleTimeString('id-ID');
+          setSyncBadge('Live Cloud', 'ok');
+          if (manual) showStatusBanner('Data monitor berhasil diperbarui dari Supabase Cloud.', 'success');
+          return;
         }
-        const updEl = document.getElementById('lastUpdateText');
-        if (updEl) updEl.textContent = 'Update: ' + new Date().toLocaleTimeString('id-ID');
-        setSyncBadge('Live Cloud', 'ok');
+
+        setSyncBadge('0 Baris Data', 'warn');
+        renderAllSections();
+
+        if (probe.mismatchStoreKey) {
+          setDiagnostic(
+            true,
+            `Koneksi Supabase berhasil, tetapi baris data ada pada Store Key berbeda dari "${sbConfig.storeKey}".`,
+            [
+              `Tabel ditemukan: ${probe.table}`,
+              `Store Key aktif di monitor: ${sbConfig.storeKey}`,
+              `Store Key / ID yang ditemukan di tabel: ${probe.availableKeys.join(', ') || '(tidak ada)'}`,
+              'Solusi: Buka pengaturan (🔒) dan samakan Store Key / ID Toko dengan aplikasi kasir.'
+            ]
+          );
+        } else {
+          setDiagnostic(
+            true,
+            `Koneksi ke ${sbConfig.url} berhasil, tetapi belum ada baris data yang terbaca (tabel kosong atau kebijakan RLS memblokir SELECT anon).`,
+            [
+              `Store Key aktif: ${sbConfig.storeKey}`,
+              ...(probe.attempts || []),
+              'Pastikan aplikasi kasir sudah mengirim data ke Supabase dan policy RLS mengizinkan SELECT untuk role anon.'
+            ]
+          );
+        }
       } catch (err) {
+        console.error('Supabase fetch error:', err);
         setSyncBadge('Error Konek', 'err');
+        setDiagnostic(
+          true,
+          'Terjadi kesalahan saat menghubungi Supabase: ' + (err.message || String(err)),
+          [
+            `URL: ${sbConfig.url}`,
+            `Store Key: ${sbConfig.storeKey}`
+          ]
+        );
+        if (manual) showStatusBanner('Gagal mengambil data dari Supabase Cloud.', 'error');
+      } finally {
+        isFetchingData = false;
       }
     }
 
+    /**
+     * Initializes configuration, performs initial fetch, and starts polling.
+     */
     window.addEventListener('DOMContentLoaded', () => {
       initConfig();
       fetchDashboardData(false);
-      setInterval(() => fetchDashboardData(false), 10000);
+      if (pollTimerId) clearInterval(pollTimerId);
+      pollTimerId = setInterval(() => fetchDashboardData(false), 10000);
     });
   </script>
 </body>
 </html>
+```
