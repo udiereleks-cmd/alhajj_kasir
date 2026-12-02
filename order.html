@@ -215,7 +215,7 @@
   <!-- FLOATING PILL TOKO SEDANG TUTUP (MUNCUL SAAT AREA TERKUNCI DIKLIK) -->
   <div id="floatingStoreClosedPill" class="hidden floating-top-pill bg-zinc-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-white/20 flex items-center gap-2 text-xs font-black">
     <span>🔒</span>
-    <span id="floatingStoreClosedText" class="truncate">Toko lagi tutup • Hanya Cek Poin yang aktif</span>
+    <span id="floatingStoreClosedText" class="truncate">Toko lagi tutup • Hanya Cek Poin aktif</span>
   </div>
 
   <!-- MODAL NOTA PESANAN PELANGGAN -->
@@ -274,6 +274,45 @@
       </div>
 
       <div class="space-y-2.5">
+        <!-- 1. KONEKSI DATABASE SUPABASE (SIMPAN SAJA & AUTO PULL TERPISAH AGAR TIDAK MENIMPA CLOUD) -->
+        <div class="app-elevated p-3 space-y-2 border-2 border-[var(--border-strong)]">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-black text-accent">1. Koneksi Database Supabase (Simpan & Auto Pull)</div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/15 text-sky-700">Aman dari Timpa</span>
+          </div>
+          <p class="text-[11px] text-[var(--text-secondary)] m-0 leading-snug">
+            Simpan URL & Key terlebih dahulu, lalu tekan <b>Auto Pull</b> untuk menarik setingan lama dari Cloud tanpa menimpanya.
+          </p>
+          <div>
+            <label class="block font-bold mb-1">Supabase Project URL *</label>
+            <input id="cfgSbUrl" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full app-input px-3 py-2 font-mono-code" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
+            <input id="cfgSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full app-input px-3 py-2 font-mono-code" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold mb-1">Store Key / ID Toko</label>
+              <input id="cfgStoreKey" type="text" value="alhajj-store-01" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">PIN Admin Halaman Ini</label>
+              <input id="cfgAdminPin" type="text" inputmode="numeric" placeholder="1234" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button id="saveSupabaseConnOnlyBtn" type="button" onclick="saveSupabaseConnectionOnly()"
+              class="py-2 px-3 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-extrabold text-[var(--text-primary)] cursor-pointer flex items-center justify-center gap-1.5">
+              <span>🔑</span><span>Simpan URL & Key Saja</span>
+            </button>
+            <button id="autoPullCloudBtn" type="button" onclick="autoPullSettingsFromCloud()"
+              class="py-2 px-3 rounded-xl btn-accent text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+              <span>⬇️</span><span>Auto Pull dari Cloud</span>
+            </button>
+          </div>
+        </div>
+
         <!-- JAM BUKA & TUTUP TOKO -->
         <div class="app-elevated p-3 space-y-2 border border-[var(--border-strong)]">
           <div class="flex items-center justify-between gap-2">
@@ -320,29 +359,6 @@
           </div>
           <div id="adminTransactionsList" class="max-h-44 overflow-y-auto space-y-1.5 pt-1">
             <div class="text-[11px] text-[var(--text-muted)]">Belum ada transaksi tersimpan.</div>
-          </div>
-        </div>
-
-        <!-- SUPABASE -->
-        <div class="app-elevated p-3 space-y-2">
-          <div class="font-black text-accent">1. Koneksi Database Supabase</div>
-          <div>
-            <label class="block font-bold mb-1">Supabase Project URL *</label>
-            <input id="cfgSbUrl" type="url" placeholder="https://xyzcompany.supabase.co" class="w-full app-input px-3 py-2 font-mono-code" />
-          </div>
-          <div>
-            <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
-            <input id="cfgSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="w-full app-input px-3 py-2 font-mono-code" />
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block font-bold mb-1">Store Key / ID Toko</label>
-              <input id="cfgStoreKey" type="text" value="alhajj-store-01" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
-            </div>
-            <div>
-              <label class="block font-bold mb-1">PIN Admin Halaman Ini</label>
-              <input id="cfgAdminPin" type="text" inputmode="numeric" placeholder="1234" class="w-full app-input px-3 py-2 font-mono-code font-bold" />
-            </div>
           </div>
         </div>
 
@@ -468,7 +484,7 @@
 
       <div class="flex justify-end gap-2 pt-1">
         <button type="button" onclick="closeConfigDrawer()" class="px-3.5 py-2 rounded-xl app-elevated font-extrabold cursor-pointer">Tutup</button>
-        <button id="saveAdminConfigBtn" type="button" onclick="saveGlobalAdminConfig()" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">💾 Simpan Global ke Cloud</button>
+        <button id="saveAdminConfigBtn" type="button" onclick="saveGlobalAdminConfig()" class="px-4 py-2 rounded-xl btn-accent font-extrabold cursor-pointer">⬆️ Push Setingan Toko ke Cloud</button>
       </div>
     </div>
   </div>
@@ -593,6 +609,8 @@
 
     <!-- RIWAYAT & STATUS PESANAN SAYA -->
     <section id="myOrdersSection" class="hidden app-card p-3.5 space-y-3 border-2 border-[var(--border-strong)] closed-grayscale-zone">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
           <div class="flex items-center gap-2">
             <h3 class="text-sm sm:text-base font-black">📦 Status Pesanan & Nota Anda</h3>
             <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-extrabold">Auto-Sync 8d</span>
@@ -1264,7 +1282,7 @@
       return { synced: true, storeKey: targetStoreKey };
     }
 
-    async function loadStoreDataFromSupabase(showFeedback = false) {
+    async function loadStoreDataFromSupabase(showFeedback = false, forceCloudOverwrite = false) {
       const client = getClient();
       if (!client) {
         setConnectionBadge('Atur Supabase (🔒)', 'warn');
@@ -1272,7 +1290,7 @@
         if (showFeedback) {
           showToast('⚠️ Supabase Belum Diatur', 'Klik tombol 🔒 di kanan atas untuk memasukkan URL & Key Supabase.', true);
         }
-        return;
+        return false;
       }
 
       try {
@@ -1338,15 +1356,19 @@
             mergedCloudSettings = pickNewestSettings(mergedCloudSettings, dedicatedSettings);
           }
 
-          const cloudStamp = Date.parse(mergedCloudSettings.updatedAt || '') || 0;
-          const localStamp = Date.parse(globalSettings.updatedAt || '') || 0;
-
-          if (cloudStamp > 0) {
-            globalSettings = localStamp > cloudStamp
-              ? pickNewestSettings(mergedCloudSettings, globalSettings)
-              : mergedCloudSettings;
-          } else if (!hasLoadedLocalCache) {
+          if (forceCloudOverwrite) {
             globalSettings = mergedCloudSettings;
+          } else {
+            const cloudStamp = Date.parse(mergedCloudSettings.updatedAt || '') || 0;
+            const localStamp = Date.parse(globalSettings.updatedAt || '') || 0;
+
+            if (cloudStamp > 0) {
+              globalSettings = localStamp > cloudStamp
+                ? pickNewestSettings(mergedCloudSettings, globalSettings)
+                : mergedCloudSettings;
+            } else if (!hasLoadedLocalCache) {
+              globalSettings = mergedCloudSettings;
+            }
           }
           hasLoadedLocalCache = true;
           saveLocalGlobalCache();
@@ -1377,21 +1399,23 @@
           applyAllGlobalVisuals();
           setConnectionBadge(`Cloud: ${activeStoreKey} (${incomingProducts.length})`, 'ok');
           if (showFeedback) {
-            showToast('✅ Tersinkron Global', `Terhubung ke "${activeStoreKey}" (${incomingProducts.length} produk).`);
+            showToast('✅ Auto Pull Berhasil', `Setingan & katalog ditarik dari "${activeStoreKey}" (${incomingProducts.length} produk).`);
           }
+          return true;
         } else {
           if (dedicatedSettings) {
-            globalSettings = hasLoadedLocalCache
-              ? pickNewestSettings(dedicatedSettings, globalSettings)
-              : dedicatedSettings;
+            globalSettings = forceCloudOverwrite || !hasLoadedLocalCache
+              ? dedicatedSettings
+              : pickNewestSettings(dedicatedSettings, globalSettings);
             storePayload.settings = { ...globalSettings };
             saveLocalGlobalCache();
           }
           applyAllGlobalVisuals();
           setConnectionBadge(`Kosong (${activeStoreKey})`, 'warn');
           if (showFeedback) {
-            showToast('⚠️ Data Kosong', `Baris "${activeStoreKey}" belum punya produk di kasir_cloud_state.`, true);
+            showToast('⚠️ Data Cloud Kosong', `Baris "${activeStoreKey}" belum punya data di kasir_cloud_state.`, true);
           }
+          return false;
         }
       } catch (err) {
         console.error('Supabase load error:', err);
@@ -1399,8 +1423,9 @@
         setConnectionBadge('Gagal Konek', 'err');
         applyAllGlobalVisuals();
         if (showFeedback) {
-          showToast('❌ Koneksi Gagal', detail || 'Periksa URL, Key, dan kebijakan tabel Supabase.', true);
+          showToast('❌ Gagal Pull dari Cloud', detail || 'Periksa URL, Key, dan kebijakan tabel Supabase.', true);
         }
+        return false;
       }
     }
 
@@ -3073,6 +3098,61 @@
       );
     }
 
+    function applySupabaseInputsToConnection() {
+      const url = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
+      const anonKey = document.getElementById('cfgSbKey').value.trim();
+      const storeKey = document.getElementById('cfgStoreKey').value.trim() || DEFAULT_STORE_KEY;
+
+      if (!url || !anonKey) {
+        showToast('⚠️ Data Belum Lengkap', 'Isi Supabase Project URL dan Anon Public Key terlebih dahulu.', true);
+        return false;
+      }
+
+      sbConnection = { url, anonKey, storeKey };
+      supabaseClient = null;
+      const typedPin = document.getElementById('cfgAdminPin').value.trim();
+      if (typedPin) {
+        globalSettings.adminPin = typedPin;
+      }
+      saveLocalGlobalCache();
+      return true;
+    }
+
+    // Simpan URL & Key Supabase SAJA tanpa menimpa/push pengaturan ke Cloud
+    function saveSupabaseConnectionOnly() {
+      if (!applySupabaseInputsToConnection()) return;
+      setConnectionBadge(`Tersimpan (${sbConnection.storeKey})`, 'warn');
+      showToast(
+        '🔑 URL & Key Tersimpan',
+        `Koneksi "${sbConnection.storeKey}" disimpan di perangkat ini tanpa menimpa Cloud. Tekan "Auto Pull dari Cloud" untuk menarik setingan lama.`
+      );
+    }
+
+    // Tarik (Pull) pengaturan & produk dari Cloud ke perangkat ini dan isi ulang form admin
+    async function autoPullSettingsFromCloud() {
+      if (!applySupabaseInputsToConnection()) return;
+
+      const pullBtn = document.getElementById('autoPullCloudBtn');
+      if (pullBtn) {
+        pullBtn.disabled = true;
+        pullBtn.innerHTML = '<span>⏳</span><span>Menarik Data...</span>';
+      }
+
+      try {
+        const ok = await loadStoreDataFromSupabase(true, true);
+        if (ok) {
+          populateAdminConfigForm();
+          updateAdminHoursPreview();
+          renderAdminTransactionsManager();
+        }
+      } finally {
+        if (pullBtn) {
+          pullBtn.disabled = false;
+          pullBtn.innerHTML = '<span>⬇️</span><span>Auto Pull dari Cloud</span>';
+        }
+      }
+    }
+
     async function saveGlobalAdminConfig() {
       const url = document.getElementById('cfgSbUrl').value.trim().replace(/\/+$/, '');
       const anonKey = document.getElementById('cfgSbKey').value.trim();
@@ -3131,7 +3211,7 @@
       } finally {
         if (saveBtn) {
           saveBtn.disabled = false;
-          saveBtn.textContent = '💾 Simpan Global ke Cloud';
+          saveBtn.textContent = '⬆️ Push Setingan Toko ke Cloud';
         }
       }
     }
