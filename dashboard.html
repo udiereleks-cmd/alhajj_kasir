@@ -1131,7 +1131,10 @@
 
           <div class="flex flex-wrap gap-1.5 pt-1">
             <button type="button" onclick="saveSupabaseConfigOnly()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold dash-pill">
-              💾 Simpan Lokal
+              💾 Simpan Lokal (Tanpa Push)
+            </button>
+            <button type="button" onclick="autoPullFromCloudInModal()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold dash-pill text-sky-700 dark:text-sky-300">
+              ⬇️ Auto Pull Cloud
             </button>
             <button type="button" onclick="saveConfigToCloudAndLocal()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold btn-gradient">
               ☁️ Simpan Setelan ke Cloud
@@ -1745,9 +1748,20 @@ with check (true);`;
 
     function saveSupabaseConfigOnly() {
       if (!readFormIntoConfig()) return;
-      showToast('Setelan tersimpan di perangkat ini.', 'success');
-      if (sbConfig.url && sbConfig.anonKey) {
-        pullCloudData(false);
+      showToast('URL & setelan tersimpan lokal (tidak langsung push ke cloud). Klik Auto Pull Cloud untuk ambil data/setelan.', 'success');
+    }
+
+    async function autoPullFromCloudInModal() {
+      if (!readFormIntoConfig()) return;
+      if (!sbConfig.url || !sbConfig.anonKey) {
+        showToast('Isi Supabase URL & Anon Key terlebih dahulu sebelum Auto Pull.', 'warn');
+        return;
+      }
+
+      showToast('Mengambil setelan & data dari Cloud...', 'info');
+      await pullCloudData(true);
+      if (isSettingsUnlocked) {
+        populateSettingsFields();
       }
     }
 
