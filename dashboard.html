@@ -124,7 +124,64 @@
     }
 
     html {
-      font-size: 17.5px;
+      font-size: 16.5px;
+      scroll-behavior: smooth;
+    }
+    @media (min-width: 768px) {
+      html {
+        font-size: 17.5px;
+      }
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-size: 1rem;
+      line-height: 1.5;
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(circle at 8% 4%, var(--glow-1), transparent 38%),
+        radial-gradient(circle at 92% 10%, var(--glow-2), transparent 40%),
+        radial-gradient(circle at 50% 95%, var(--glow-3), transparent 44%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      margin: 0;
+      min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Paksa warna permukaan & teks mengikuti CSS variables agar tema selalu terlihat jelas */
+    .dash-card,
+    .dash-pill,
+    .dash-input,
+    header,
+    nav,
+    section,
+    table,
+    th,
+    td {
+      color: var(--text-main);
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dash-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 1.05rem;
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.06);
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .dash-card:hover {
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.1);
+    }
+
+    html.dark .dash-card,
+    html[data-theme="dark"] .dash-card {
+      box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.55);
     }
     @media (min-width: 768px) {
       html {
@@ -226,259 +283,359 @@
   <!-- TOAST STACK -->
   <div id="toastStack" class="fixed top-3 right-3 z-[100] flex flex-col gap-2 max-w-xs w-[calc(100vw-1.5rem)] pointer-events-none"></div>
 
+  <!-- FLOATING SHOW HEADER BUTTON (WHEN COLLAPSED) -->
+  <div id="floatingExpandHeaderBtn" class="hidden fixed top-2.5 right-3 z-40">
+    <button type="button" onclick="toggleTopHeaderCollapse(false)" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold btn-gradient shadow-md flex items-center gap-1.5">
+      <span>⌄</span>
+      <span>Tampilkan Atas</span>
+    </button>
+  </div>
+
   <!-- COMPACT HEADER -->
-  <header class="sticky top-0 z-40 border-b border-[var(--border-soft)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-2.5 sm:px-5 py-1.5 sm:py-2 flex items-center justify-between gap-2">
+  <header id="mainTopHeader" class="sticky top-0 z-40 border-b border-[var(--border-soft)] bg-[var(--bg-surface)]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
       <!-- Brand / Store Identity -->
       <div class="flex items-center gap-2 min-w-0 flex-1">
-        <div id="headerStoreLogo" class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg btn-gradient flex items-center justify-center text-white font-black text-xs sm:text-sm shrink-0 overflow-hidden">
+        <div id="headerStoreLogo" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg btn-gradient flex items-center justify-center text-white font-black text-xs shrink-0 overflow-hidden">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
             <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
             <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
           </svg>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 id="headerStoreName" class="text-sm sm:text-base font-black tracking-tight truncate">Al-HAJJ_kasir.pro</h1>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-pink-500/15 text-pink-600 dark:text-pink-400 font-mono-num shrink-0">
-              CLOUD
-            </span>
-          </div>
-          <p id="headerStoreTagline" class="hidden md:block text-[11px] text-[var(--text-muted)] truncate">
-            POS Toko Sembako & Supabase Cloud • Monitor Terpadu
-          </p>
+        <div class="min-w-0 flex items-center gap-2">
+          <h1 id="headerStoreName" class="text-xs sm:text-sm font-black tracking-tight truncate">Al-HAJJ_kasir.pro</h1>
+          <p id="headerStoreTagline" class="hidden">POS Toko Sembako & Supabase Cloud • Monitor Terpadu</p>
+          <span id="activeStoreKeyPill" class="hidden sm:inline-block px-2 py-0.5 rounded-lg text-[10px] font-mono-num font-bold dash-pill text-pink-600 dark:text-pink-400 truncate max-w-[120px]">
+            alhajj-store-01
+          </span>
         </div>
       </div>
 
-      <!-- Compact Controls -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <div id="sbConnectionBadge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1.5 dash-pill">
-          <span id="sbStatusDot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+      <!-- Minimal Action Controls -->
+      <div class="flex items-center gap-1 shrink-0">
+        <div id="sbConnectionBadge" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold flex items-center gap-1.5 dash-pill">
+          <span id="sbStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
           <span id="sbStatusLabel">Demo</span>
-          <span id="sbLastSyncLabel" class="hidden lg:inline text-[10px] font-mono-num text-[var(--text-muted)]">• -</span>
+          <span id="sbLastSyncLabel" class="hidden">• -</span>
         </div>
 
-        <label class="dash-pill px-2 py-1 rounded-lg text-[11px] font-extrabold flex items-center gap-1 cursor-pointer select-none" title="Auto sinkronisasi tiap 12 detik">
-          <input id="autoSyncToggle" type="checkbox" onchange="handleAutoSyncToggle()" class="rounded accent-pink-600 w-3.5 h-3.5" />
-          <span class="hidden sm:inline">Auto</span>
+        <label class="hidden sm:flex dash-pill px-2 py-1 rounded-lg text-[10.5px] font-extrabold items-center gap-1 cursor-pointer select-none" title="Auto sinkronisasi tiap 12 detik">
+          <input id="autoSyncToggle" type="checkbox" onchange="handleAutoSyncToggle()" class="rounded accent-pink-600 w-3 h-3" />
+          <span>Auto</span>
         </label>
 
-        <button type="button" onclick="pullCloudData(true)" id="btnPullCloud" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold btn-gradient flex items-center gap-1 shadow-xs">
+        <button type="button" onclick="pullCloudData(true)" id="btnPullCloud" class="px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient flex items-center gap-1" title="Ambil data terbaru dari Cloud">
           <span id="pullIcon">🔄</span>
-          <span>Pull</span>
+          <span class="hidden sm:inline">Pull</span>
         </button>
 
-        <button type="button" onclick="openSupabaseModal()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold dash-pill flex items-center gap-1" title="Pengaturan Koneksi, Tema, Logo & SQL">
+        <button type="button" onclick="openSupabaseModal()" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill flex items-center gap-1" title="Setelan Koneksi, Tema, Logo & PIN">
           <span>🔒</span>
-          <span class="hidden sm:inline">Setelan</span>
+          <span class="hidden md:inline">Setelan</span>
           <span id="headerSavedConfigDot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
         </button>
 
-        <button type="button" onclick="toggleThemeMode()" id="btnQuickTheme" class="w-8 h-8 rounded-lg dash-pill flex items-center justify-center text-xs font-bold shrink-0" title="Ganti Tema Terang / Gelap / Auto">
+        <button type="button" onclick="toggleThemeMode()" id="btnQuickTheme" class="w-7 h-7 rounded-lg dash-pill flex items-center justify-center text-xs font-bold shrink-0" title="Ganti Tema Terang / Gelap / Auto">
           <span id="themeToggleIcon">🌙</span>
+        </button>
+
+        <button type="button" onclick="toggleTopHeaderCollapse(true)" class="w-7 h-7 rounded-lg dash-pill flex items-center justify-center text-xs font-black shrink-0" title="Sembunyikan bagian atas">
+          ⌃
         </button>
       </div>
     </div>
 
-    <!-- FILTER & SEARCH BAR -->
-    <div class="border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/80">
-      <div class="max-w-7xl mx-auto px-2.5 sm:px-5 py-2 flex flex-col md:flex-row md:items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+    <!-- COMPACT FILTER & SEARCH ROW -->
+    <div id="topFilterBar" class="border-t border-[var(--border-soft)] bg-[var(--bg-surface)]/90">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-1.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0">
           <div class="flex items-center gap-1 shrink-0" id="periodButtonsGroup">
-            <button type="button" data-period="today" onclick="setPeriodFilter('today')" class="period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold btn-gradient whitespace-nowrap">Hari Ini</button>
-            <button type="button" data-period="7days" onclick="setPeriodFilter('7days')" class="period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold dash-pill whitespace-nowrap">7 Hari</button>
-            <button type="button" data-period="month" onclick="setPeriodFilter('month')" class="period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold dash-pill whitespace-nowrap">Bulan Ini</button>
-            <button type="button" data-period="all" onclick="setPeriodFilter('all')" class="period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold dash-pill whitespace-nowrap">Semua</button>
-            <button type="button" data-period="custom" onclick="setPeriodFilter('custom')" class="period-btn px-2.5 py-1 rounded-lg text-[11px] font-extrabold dash-pill whitespace-nowrap">Tanggal</button>
+            <button type="button" data-period="today" onclick="setPeriodFilter('today')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient whitespace-nowrap">Hari Ini</button>
+            <button type="button" data-period="7days" onclick="setPeriodFilter('7days')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap">7 Hari</button>
+            <button type="button" data-period="month" onclick="setPeriodFilter('month')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap">Bulan Ini</button>
+            <button type="button" data-period="all" onclick="setPeriodFilter('all')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap">Semua</button>
+            <button type="button" data-period="custom" onclick="setPeriodFilter('custom')" class="period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap">Tanggal</button>
           </div>
 
-          <div id="customDateRangeBox" class="hidden items-center gap-1 text-[11px] shrink-0">
-            <input id="customStartDate" type="date" onchange="renderDashboard()" class="dash-input px-2 py-1 font-mono-num text-[11px]" />
+          <div id="customDateRangeBox" class="hidden items-center gap-1 text-[10.5px] shrink-0">
+            <input id="customStartDate" type="date" onchange="renderDashboard()" class="dash-input px-1.5 py-0.5 font-mono-num text-[10.5px]" />
             <span class="text-[var(--text-muted)]">-</span>
-            <input id="customEndDate" type="date" onchange="renderDashboard()" class="dash-input px-2 py-1 font-mono-num text-[11px]" />
+            <input id="customEndDate" type="date" onchange="renderDashboard()" class="dash-input px-1.5 py-0.5 font-mono-num text-[10.5px]" />
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 w-full md:w-80">
-          <div class="relative flex-1 min-w-0">
-            <input id="globalSearchInput" type="search" oninput="renderDashboard()" placeholder="Cari invoice, produk, pelanggan..." class="w-full dash-input pl-7 pr-2.5 py-1 text-[11.5px] font-medium" />
-            <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-[var(--text-muted)] pointer-events-none">🔍</span>
-          </div>
-          <span id="activeStoreKeyPill" class="px-2.5 py-1 rounded-lg text-[10.5px] font-mono-num font-bold dash-pill text-pink-600 dark:text-pink-400 shrink-0 max-w-[125px] truncate">
-            alhajj-store-01
-          </span>
+        <div class="relative w-36 sm:w-64 shrink-0">
+          <input id="globalSearchInput" type="search" oninput="renderDashboard()" placeholder="Cari..." class="w-full dash-input pl-6 pr-2.5 py-1 text-[11px] font-medium" />
+          <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-[var(--text-muted)] pointer-events-none">🔍</span>
         </div>
       </div>
     </div>
   </header>
 
   <!-- MAIN CONTENT -->
-  <main class="max-w-7xl mx-auto px-2.5 sm:px-5 pt-2.5 sm:pt-3.5 pb-12 space-y-2.5 sm:space-y-3">
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3.5 sm:pt-4 pb-14 space-y-3.5 sm:space-y-4">
 
     <!-- UNCONFIGURED BANNER -->
-    <div id="unconfiguredBanner" class="hidden dash-card p-2.5 sm:p-3 border-l-4 border-l-amber-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div id="unconfiguredBanner" class="hidden dash-card p-3 sm:p-3.5 border-l-4 border-l-amber-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
       <div class="space-y-0.5">
-        <div class="text-[11px] font-black text-amber-700 dark:text-amber-400">
+        <div class="text-[11.5px] font-black text-amber-700 dark:text-amber-400">
           ⚠️ Mode Demo / Lokal — Supabase Belum Terhubung
         </div>
-        <p class="text-[10px] text-[var(--text-muted)]">
+        <p class="text-[10.5px] text-[var(--text-muted)]">
           Buka <b>Setelan</b> (PIN bawaan <code class="font-mono-num">1234</code>) untuk menghubungkan Supabase URL, Anon Key, dan menyimpan setelan ke cloud.
         </p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="openSupabaseModal()" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold btn-gradient">
+        <button type="button" onclick="openSupabaseModal()" class="px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold btn-gradient">
           ⚡ Atur Supabase
         </button>
-        <button type="button" onclick="loadSampleDataset()" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold dash-pill">
+        <button type="button" onclick="loadSampleDataset()" class="px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold dash-pill">
           🧪 Demo
         </button>
       </div>
     </div>
 
     <!-- KPI GRID -->
-    <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2 sm:gap-2.5">
-      <div class="dash-card p-2.5 sm:p-3 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold text-[var(--text-muted)]">Total Transaksi</span>
-          <span class="w-5 h-5 rounded-md bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-[10px]">🧾</span>
+    <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3">
+      <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Transaksi</span>
+          <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xs shrink-0">🧾</span>
         </div>
-        <div class="my-1">
-          <div id="kpiTxCount" class="text-sm sm:text-base font-black font-mono-num">0</div>
-          <div id="kpiOnlineCountSub" class="text-[9.5px] text-[var(--text-muted)]">Order online: 0</div>
+        <div class="my-0.5">
+          <div id="kpiTxCount" class="text-base sm:text-lg font-black font-mono-num leading-tight">0</div>
+          <div id="kpiOnlineCountSub" class="text-[10px] text-[var(--text-muted)] mt-0.5">Order online: 0</div>
         </div>
-        <button type="button" onclick="switchMainTab('sales')" class="text-[9.5px] font-extrabold text-sky-600 dark:text-sky-400 text-left hover:underline">
+        <button type="button" onclick="switchMainTab('sales')" class="text-[10px] font-extrabold text-sky-600 dark:text-sky-400 text-left hover:underline">
           Lihat nota ›
         </button>
       </div>
 
-      <div class="dash-card p-2.5 sm:p-3 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold text-[var(--text-muted)]">Penjualan (Omzet)</span>
-          <span class="w-5 h-5 rounded-md bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center text-[10px]">💰</span>
+      <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Omzet</span>
+          <span class="w-6 h-6 rounded-lg bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center text-xs shrink-0">💰</span>
         </div>
-        <div class="my-1 min-w-0">
-          <div id="kpiSalesOmzet" class="text-xs sm:text-sm font-black font-mono-num text-pink-600 dark:text-pink-400 truncate">Rp 0</div>
-          <div id="kpiHppHint" class="text-[9.5px] text-[var(--text-muted)] font-mono-num truncate">HPP: Rp 0</div>
+        <div class="my-0.5 min-w-0">
+          <div id="kpiSalesOmzet" class="text-sm sm:text-base font-black font-mono-num text-pink-600 dark:text-pink-400 truncate leading-tight">Rp 0</div>
+          <div id="kpiHppHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">HPP: Rp 0</div>
         </div>
-        <span class="text-[9.5px] text-[var(--text-muted)]">Omzet periode</span>
+        <span class="text-[10px] text-[var(--text-muted)]">Penjualan periode</span>
       </div>
 
-      <div class="dash-card p-2.5 sm:p-3 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold text-[var(--text-muted)]">Laba Bersih Riil</span>
-          <span class="w-5 h-5 rounded-md bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-[10px]">✨</span>
+      <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Laba Bersih</span>
+          <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs shrink-0">✨</span>
         </div>
-        <div class="my-1 min-w-0">
-          <div id="kpiNetProfit" class="text-xs sm:text-sm font-black font-mono-num text-emerald-600 dark:text-emerald-400 truncate">Rp 0</div>
-          <div id="kpiGrossProfitHint" class="text-[9.5px] text-[var(--text-muted)] font-mono-num truncate">Laba Kotor: Rp 0</div>
+        <div class="my-0.5 min-w-0">
+          <div id="kpiNetProfit" class="text-sm sm:text-base font-black font-mono-num text-emerald-600 dark:text-emerald-400 truncate leading-tight">Rp 0</div>
+          <div id="kpiGrossProfitHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Laba Kotor: Rp 0</div>
         </div>
-        <span class="text-[9.5px] text-[var(--text-muted)]">Omzet − HPP ± Kas</span>
+        <span class="text-[10px] text-[var(--text-muted)]">Omzet − HPP ± Kas</span>
       </div>
 
-      <div class="dash-card p-2.5 sm:p-3 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold text-[var(--text-muted)]">Pengeluaran</span>
-          <span class="w-5 h-5 rounded-md bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-[10px]">💸</span>
+      <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Pengeluaran</span>
+          <span class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xs shrink-0">💸</span>
         </div>
-        <div class="my-1 min-w-0">
-          <div id="kpiCashOut" class="text-xs sm:text-sm font-black font-mono-num text-rose-600 dark:text-rose-400 truncate">Rp 0</div>
-          <div id="kpiCashInHint" class="text-[9.5px] text-[var(--text-muted)] font-mono-num truncate">Masuk lain: Rp 0</div>
+        <div class="my-0.5 min-w-0">
+          <div id="kpiCashOut" class="text-sm sm:text-base font-black font-mono-num text-rose-600 dark:text-rose-400 truncate leading-tight">Rp 0</div>
+          <div id="kpiCashInHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Masuk lain: Rp 0</div>
         </div>
-        <button type="button" onclick="switchMainTab('cashflow')" class="text-[9.5px] font-extrabold text-rose-600 dark:text-rose-400 text-left hover:underline">
+        <button type="button" onclick="switchMainTab('cashflow')" class="text-[10px] font-extrabold text-rose-600 dark:text-rose-400 text-left hover:underline">
           Arus kas ›
         </button>
       </div>
 
-      <div class="dash-card p-2.5 sm:p-3 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold text-[var(--text-muted)]">Piutang Kasbon</span>
-          <span class="w-5 h-5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-[10px]">📒</span>
+      <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Piutang Kasbon</span>
+          <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs shrink-0">📒</span>
         </div>
-        <div class="my-1 min-w-0">
-          <div id="kpiReceivables" class="text-xs sm:text-sm font-black font-mono-num text-amber-600 dark:text-amber-400 truncate">Rp 0</div>
-          <div id="kpiDebtorCountHint" class="text-[9.5px] text-[var(--text-muted)] truncate">0 pelanggan kasbon</div>
+        <div class="my-0.5 min-w-0">
+          <div id="kpiReceivables" class="text-sm sm:text-base font-black font-mono-num text-amber-600 dark:text-amber-400 truncate leading-tight">Rp 0</div>
+          <div id="kpiDebtorCountHint" class="text-[10px] text-[var(--text-muted)] truncate mt-0.5">0 pelanggan kasbon</div>
         </div>
-        <button type="button" onclick="switchMainTab('customers')" class="text-[9.5px] font-extrabold text-amber-600 dark:text-amber-400 text-left hover:underline">
+        <button type="button" onclick="switchMainTab('customers')" class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 text-left hover:underline">
           Cek pelanggan ›
         </button>
       </div>
 
-      <div class="dash-card p-2.5 sm:p-3 flex flex-col justify-between">
-        <div class="flex items-center justify-between">
-          <span class="text-[9.5px] font-bold text-[var(--text-muted)]">Utang Supplier</span>
-          <span class="w-5 h-5 rounded-md bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center text-[10px]">🚚</span>
+      <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Utang Supplier</span>
+          <span class="w-6 h-6 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xs shrink-0">🚚</span>
         </div>
-        <div class="my-1 min-w-0">
-          <div id="kpiSupplierDebt" class="text-xs sm:text-sm font-black font-mono-num text-violet-600 dark:text-violet-400 truncate">Rp 0</div>
-          <div id="kpiSupplierCountHint" class="text-[9.5px] text-[var(--text-muted)] truncate">0 tagihan supplier</div>
+        <div class="my-0.5 min-w-0">
+          <div id="kpiSupplierDebt" class="text-sm sm:text-base font-black font-mono-num text-violet-600 dark:text-violet-400 truncate leading-tight">Rp 0</div>
+          <div id="kpiSupplierCountHint" class="text-[10px] text-[var(--text-muted)] truncate mt-0.5">0 tagihan supplier</div>
         </div>
-        <button type="button" onclick="switchMainTab('customers')" class="text-[9.5px] font-extrabold text-violet-600 dark:text-violet-400 text-left hover:underline">
+        <button type="button" onclick="switchMainTab('customers')" class="text-[10px] font-extrabold text-violet-600 dark:text-violet-400 text-left hover:underline">
           Rincian utang ›
         </button>
       </div>
     </section>
 
     <!-- CASH DRAWER VS QRIS / TRANSFER -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
-      <div class="dash-card p-3 border border-emerald-500/30 bg-gradient-to-br from-emerald-500/[0.06] to-transparent space-y-2">
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      <div class="dash-card p-3.5 sm:p-4 border border-emerald-500/30 bg-gradient-to-br from-emerald-500/[0.06] to-transparent space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[9.5px] font-extrabold">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
               <span>💵</span>
               <span>UANG TUNAI DI LACI KASIR</span>
             </div>
-            <div id="drawerCashNetRp" class="text-base sm:text-xl font-black font-mono-num text-emerald-700 dark:text-emerald-400 mt-1">
+            <div id="drawerCashNetRp" class="text-lg sm:text-xl font-black font-mono-num text-emerald-700 dark:text-emerald-400 mt-1.5">
               Rp 0
             </div>
           </div>
-          <span id="drawerCashTrxBadge" class="px-2 py-0.5 rounded-lg dash-pill text-[9.5px] font-mono-num font-bold">
+          <span id="drawerCashTrxBadge" class="px-2.5 py-1 rounded-xl dash-pill text-[10px] font-mono-num font-bold shrink-0">
             0 trx tunai
           </span>
         </div>
-        <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-[var(--border-soft)] text-[10px]">
-          <div class="dash-pill p-1.5 rounded-lg">
-            <div class="text-[9px] text-[var(--text-muted)]">Jual Tunai</div>
-            <div id="drawerCashSalesRp" class="text-[11px] font-black font-mono-num text-emerald-700 dark:text-emerald-400 truncate">Rp 0</div>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-soft)] text-[10.5px]">
+          <div class="dash-pill p-2 rounded-xl">
+            <div class="text-[9.5px] text-[var(--text-muted)]">Jual Tunai</div>
+            <div id="drawerCashSalesRp" class="text-xs font-black font-mono-num text-emerald-700 dark:text-emerald-400 truncate mt-0.5">Rp 0</div>
           </div>
-          <div class="dash-pill p-1.5 rounded-lg">
-            <div class="text-[9px] text-[var(--text-muted)]">Kas Masuk Tunai</div>
-            <div id="drawerCashInRp" class="text-[11px] font-black font-mono-num text-sky-600 dark:text-sky-400 truncate">Rp 0</div>
+          <div class="dash-pill p-2 rounded-xl">
+            <div class="text-[9.5px] text-[var(--text-muted)]">Kas Masuk Tunai</div>
+            <div id="drawerCashInRp" class="text-xs font-black font-mono-num text-sky-600 dark:text-sky-400 truncate mt-0.5">Rp 0</div>
           </div>
-          <div class="dash-pill p-1.5 rounded-lg">
-            <div class="text-[9px] text-[var(--text-muted)]">Kas Keluar Tunai</div>
-            <div id="drawerCashOutRp" class="text-[11px] font-black font-mono-num text-rose-600 dark:text-rose-400 truncate">Rp 0</div>
+          <div class="dash-pill p-2 rounded-xl">
+            <div class="text-[9.5px] text-[var(--text-muted)]">Kas Keluar Tunai</div>
+            <div id="drawerCashOutRp" class="text-xs font-black font-mono-num text-rose-600 dark:text-rose-400 truncate mt-0.5">Rp 0</div>
           </div>
         </div>
       </div>
 
-      <div class="dash-card p-3 border border-sky-500/30 bg-gradient-to-br from-sky-500/[0.06] to-transparent space-y-2">
+      <div class="dash-card p-3.5 sm:p-4 border border-sky-500/30 bg-gradient-to-br from-sky-500/[0.06] to-transparent space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div>
-            <div class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[9.5px] font-extrabold">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-extrabold">
               <span>📱</span>
               <span>QRIS & TRANSFER BANK (NON-TUNAI)</span>
             </div>
-            <div id="digitalNetRp" class="text-base sm:text-xl font-black font-mono-num text-sky-700 dark:text-sky-400 mt-1">
+            <div id="digitalNetRp" class="text-lg sm:text-xl font-black font-mono-num text-sky-700 dark:text-sky-400 mt-1.5">
               Rp 0
             </div>
           </div>
-          <span id="digitalTrxBadge" class="px-2 py-0.5 rounded-lg dash-pill text-[9.5px] font-mono-num font-bold">
+          <span id="digitalTrxBadge" class="px-2.5 py-1 rounded-xl dash-pill text-[10px] font-mono-num font-bold shrink-0">
             0 trx non-tunai
           </span>
         </div>
-        <div class="grid grid-cols-3 gap-1.5 pt-1.5 border-t border-[var(--border-soft)] text-[10px]">
-          <div class="dash-pill p-1.5 rounded-lg">
-            <div class="text-[9px] text-[var(--text-muted)]">Total QRIS</div>
-            <div id="digitalQrisAllRp" class="text-[11px] font-black font-mono-num text-sky-700 dark:text-sky-400 truncate">Rp 0</div>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--border-soft)] text-[10.5px]">
+          <div class="dash-pill p-2 rounded-xl">
+            <div class="text-[9.5px] text-[var(--text-muted)]">Total QRIS</div>
+            <div id="digitalQrisAllRp" class="text-xs font-black font-mono-num text-sky-700 dark:text-sky-400 truncate mt-0.5">Rp 0</div>
           </div>
-          <div class="dash-pill p-1.5 rounded-lg">
-            <div class="text-[9px] text-[var(--text-muted)]">Total Transfer</div>
-            <div id="digitalTransferAllRp" class="text-[11px] font-black font-mono-num text-indigo-600 dark:text-indigo-400 truncate">Rp 0</div>
+          <div class="dash-pill p-2 rounded-xl">
+            <div class="text-[9.5px] text-[var(--text-muted)]">Total Transfer</div>
+            <div id="digitalTransferAllRp" class="text-xs font-black font-mono-num text-indigo-600 dark:text-indigo-400 truncate mt-0.5">Rp 0</div>
           </div>
-          <div class="dash-pill p-1.5 rounded-lg">
-            <div class="text-[9px] text-[var(--text-muted)]">Kas Non-Tunai</div>
-            <div id="digitalCashflowNetRp" class="text-[11px] font-black font-mono-num truncate">Rp 0</div>
+          <div class="dash-pill p-2 rounded-xl">
+            <div class="text-[9.5px] text-[var(--text-muted)]">Kas Non-Tunai</div>
+            <div id="digitalCashflowNetRp" class="text-xs font-black font-mono-num truncate mt-0.5">Rp 0</div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHARTS -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <div class="lg:col-span-7 dash-card p-3.5 sm:p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-extrabold">📈 Tren Omzet vs Pengeluaran Harian</h2>
+            <p class="text-[10px] text-[var(--text-muted)]">Perbandingan arus penjualan masuk dan uang keluar</p>
+          </div>
+          <div class="flex items-center gap-2.5 text-[10px] font-bold">
+            <span class="flex items-center gap-1 text-pink-600 dark:text-pink-400"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>Omzet</span>
+            <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Keluar</span>
+          </div>
+        </div>
+        <div class="w-full h-44">
+          <canvas id="trendBarChartCanvas" class="responsive-chart h-44"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 dash-card p-3.5 sm:p-4 space-y-2">
+        <div>
+          <h2 class="text-xs sm:text-sm font-extrabold">💳 Komposisi Metode Pembayaran</h2>
+          <p class="text-[10px] text-[var(--text-muted)]">Tunai Laci, QRIS, Transfer, Kasbon & Online</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2.5">
+          <div class="sm:col-span-6 h-40 flex items-center justify-center">
+            <canvas id="paymentDonutCanvas" class="responsive-chart h-40"></canvas>
+          </div>
+          <div id="paymentBreakdownLegend" class="sm:col-span-6 space-y-1.5 text-[10.5px]"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABS -->
+    <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="mainTabsNav">
+      <button type="button" data-maintab="overview" onclick="switchMainTab('overview')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold btn-gradient shrink-0">
+        📊 Ringkasan
+      </button>
+      <button type="button" data-maintab="online" onclick="switchMainTab('online')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0 flex items-center gap-1.5">
+        <span>🛍️ Pesanan Online</span>
+        <span id="tabOnlineNewBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9.5px] font-mono-num">0</span>
+      </button>
+      <button type="button" data-maintab="sales" onclick="switchMainTab('sales')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
+        🧾 Nota Penjualan
+      </button>
+      <button type="button" data-maintab="cashflow" onclick="switchMainTab('cashflow')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
+        💵 Arus Kas & Laci
+      </button>
+      <button type="button" data-maintab="products" onclick="switchMainTab('products')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
+        📦 Produk & Stok
+      </button>
+      <button type="button" data-maintab="opname" onclick="switchMainTab('opname')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
+        📋 Stok Opname
+      </button>
+      <button type="button" data-maintab="customers" onclick="switchMainTab('customers')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
+        👥 Pelanggan & Poin
+      </button>
+    </nav>
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel space-y-3">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="dash-card p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold">🛍️ Pesanan Online Terbaru</h3>
+            <button type="button" onclick="switchMainTab('online')" class="text-[10.5px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Kelola semua ›</button>
+          </div>
+          <div id="overviewRecentOnlineList" class="space-y-2"></div>
+        </div>
+
+        <div class="dash-card p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold">⚠️ Stok Menipis / Kritis</h3>
+            <button type="button" onclick="switchMainTab('products')" class="text-[10.5px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Lihat stok ›</button>
+          </div>
+          <div id="overviewLowStockList" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div class="dash-card p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold">🏆 Produk Terlaris</h3>
+            <span class="text-[10px] text-[var(--text-muted)]">Periode aktif</span>
+          </div>
+          <div id="overviewTopProductsList" class="space-y-2"></div>
+        </div>
+
+        <div class="dash-card p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold">🧾 Nota Penjualan Terakhir</h3>
+            <button type="button" onclick="switchMainTab('sales')" class="text-[10.5px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Semua nota ›</button>
+          </div>
+          <div id="overviewRecentSalesList" class="space-y-2"></div>
         </div>
       </div>
     </section>
@@ -1018,7 +1175,8 @@ with check (true);`;
       mainTab: 'overview',
       onlineStatus: 'ALL',
       theme: 'light',
-      bgTheme: 'aurora'
+      bgTheme: 'aurora',
+      headerCollapsed: false
     };
 
     let isSettingsUnlocked = false;
@@ -1234,6 +1392,21 @@ with check (true);`;
       applyTheme();
       renderDashboard();
       showToast(`Tema: ${prefs.theme.toUpperCase()}`, 'info');
+    }
+
+    function toggleTopHeaderCollapse(collapsed) {
+      prefs.headerCollapsed = Boolean(collapsed);
+      savePrefs();
+      applyTopHeaderCollapse();
+    }
+
+    function applyTopHeaderCollapse() {
+      const collapsed = Boolean(prefs.headerCollapsed);
+      const header = document.getElementById('mainTopHeader');
+      const floatingBtn = document.getElementById('floatingExpandHeaderBtn');
+      if (header) header.classList.toggle('hidden', collapsed);
+      if (floatingBtn) floatingBtn.classList.toggle('hidden', !collapsed);
+      renderCharts();
     }
 
     function previewThemeSelection() {
@@ -1798,10 +1971,17 @@ with check (true);`;
     }
 
     async function updateOnlineOrderStatus(orderId, nextStatus) {
+      const normalizedStatus = String(nextStatus || '').toUpperCase();
+      if (normalizedStatus === 'PROCESSING') {
+        showToast('Fungsi Terima / Proses pesanan online sedang dinonaktifkan.', 'warn');
+        renderOnlineTab();
+        return;
+      }
+
       const idx = (cloudPayload.onlineOrders || []).findIndex(o => String(o.id) === String(orderId));
       if (idx === -1) return;
 
-      cloudPayload.onlineOrders[idx].status = nextStatus;
+      cloudPayload.onlineOrders[idx].status = normalizedStatus;
       cloudPayload.onlineOrders[idx].updatedAt = new Date().toISOString();
       renderDashboard();
 
@@ -2262,21 +2442,57 @@ with check (true);`;
 
       container.innerHTML = list.map(o => {
         const itemsText = (o.items || []).map(it => `${it.qty}x ${it.name}`).join(', ');
+        const currentStatus = String(o.status || 'NEW').toUpperCase();
+        const isDoneOrCancel = currentStatus === 'DONE' || currentStatus === 'CANCELLED';
+        const statusMeta = {
+          NEW: { label: 'BARU / MENUNGGU', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
+          PROCESSING: { label: 'DITERIMA / DIPROSES', cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' },
+          READY: { label: 'SIAP / DIKIRIM', cls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300' },
+          DONE: { label: 'SELESAI', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
+          CANCELLED: { label: 'DIBATALKAN', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' }
+        };
+        const stBadge = statusMeta[currentStatus] || statusMeta.NEW;
+        const safeId = escapeHtml(String(o.id ?? ''));
+
         return `
-          <div class="dash-card p-3 space-y-2 text-[11px]">
+          <div class="dash-card p-3 space-y-2 text-[11px] border ${currentStatus === 'NEW' ? 'border-amber-500/40' : 'border-[var(--border-soft)]'}">
             <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="font-black font-mono-num">${escapeHtml(o.id)}</div>
-                <div class="font-bold">${escapeHtml(o.customerName || 'Pelanggan')} • <span class="text-[var(--text-muted)] font-mono-num">${escapeHtml(o.phone || '-')}</span></div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-black font-mono-num">${safeId}</span>
+                  <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${stBadge.cls}">${stBadge.label}</span>
+                </div>
+                <div class="font-bold truncate mt-0.5">${escapeHtml(o.customerName || 'Pelanggan')} • <span class="text-[var(--text-muted)] font-mono-num">${escapeHtml(o.phone || '-')}</span></div>
               </div>
-              <span class="font-black font-mono-num text-pink-600 dark:text-pink-400">${formatRp(o.total)}</span>
+              <span class="font-black font-mono-num text-pink-600 dark:text-pink-400 shrink-0">${formatRp(o.total)}</span>
             </div>
             <div class="text-[10px] text-[var(--text-muted)]">${escapeHtml(o.address || '-')}</div>
             <div class="p-2 rounded-lg dash-pill text-[10px]">${escapeHtml(itemsText || '-')}</div>
-            <div class="flex items-center justify-between gap-2 pt-1">
+
+            <!-- Tombol aksi cepat Terima / Proses / Siap / Selesai / Batal -->
+            <div class="flex flex-wrap items-center gap-1 pt-1">
+              ${currentStatus === 'NEW' ? `
+                <button type="button" disabled aria-disabled="true" title="Fungsi Terima / Proses dinonaktifkan" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold dash-pill opacity-50 cursor-not-allowed">
+                  🚫 Terima & Proses (Nonaktif)
+                </button>` : ''}
+              ${currentStatus === 'PROCESSING' ? `
+                <button type="button" onclick="updateOnlineOrderStatus('${safeId}', 'READY')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold btn-gradient">
+                  🚚 Siap / Kirim
+                </button>` : ''}
+              ${currentStatus === 'READY' ? `
+                <button type="button" onclick="updateOnlineOrderStatus('${safeId}', 'DONE')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold btn-gradient">
+                  ✅ Selesai
+                </button>` : ''}
+              ${!isDoneOrCancel ? `
+                <button type="button" onclick="updateOnlineOrderStatus('${safeId}', 'CANCELLED')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-rose-600 dark:text-rose-400 dash-pill">
+                  ✕ Tolak / Batal
+                </button>` : ''}
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border-soft)]">
               <span class="text-[9.5px] text-[var(--text-muted)]">${formatDateTime(o.createdAt)} • ${escapeHtml(o.paymentMethod || 'QRIS')}</span>
-              <select onchange="updateOnlineOrderStatus('${escapeHtml(o.id)}', this.value)" class="dash-input px-2 py-0.5 text-[10px] font-extrabold">
-                ${['NEW', 'PROCESSING', 'READY', 'DONE', 'CANCELLED'].map(st => `<option value="${st}" ${String(o.status).toUpperCase() === st ? 'selected' : ''}>${st}</option>`).join('')}
+              <select aria-label="Status pesanan ${safeId}" onchange="updateOnlineOrderStatus('${safeId}', this.value)" class="dash-input px-2 py-0.5 text-[10px] font-extrabold">
+                ${['NEW', 'PROCESSING', 'READY', 'DONE', 'CANCELLED'].map(st => `<option value="${st}" ${currentStatus === st ? 'selected' : ''} ${st === 'PROCESSING' ? 'disabled' : ''}>${st === 'PROCESSING' ? 'PROCESSING (Nonaktif)' : st}</option>`).join('')}
               </select>
             </div>
           </div>`;
@@ -2286,19 +2502,18 @@ with check (true);`;
     function renderSalesTab() {
       const tbody = document.getElementById('salesTableBody');
       if (!tbody) return;
-      const ch = document.getElementById('salesChannelFilter')?.value || 'ALL';
-      const pm = document.getElementById('salesPaymentFilter')?.value || 'ALL';
+      const chFilter = document.getElementById('salesChannelFilter')?.value || 'ALL';
+      const pmFilter = document.getElementById('salesPaymentFilter')?.value || 'ALL';
 
       const rows = (cloudPayload.transactions || []).filter(t => {
         if (!isWithinPeriod(t.createdAt)) return false;
-        if (ch !== 'ALL' && String(t.channel || 'POS').toUpperCase() !== ch) return false;
-        if (pm !== 'ALL' && String(t.paymentMethod || 'CASH').toUpperCase() !== pm) return false;
-        const itemNames = (t.items || []).map(i => i.name).join(' ');
-        return matchesSearch(`${t.id} ${t.customerName} ${itemNames}`);
+        if (chFilter !== 'ALL' && String(t.channel || 'POS').toUpperCase() !== chFilter) return false;
+        if (pmFilter !== 'ALL' && String(t.paymentMethod || 'CASH').toUpperCase() !== pmFilter) return false;
+        return matchesSearch(`${t.id} ${t.customerName} ${t.paymentMethod} ${t.channel}`);
       });
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-[var(--text-muted)]">Tidak ada nota penjualan.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-[var(--text-muted)]">Belum ada transaksi pada filter ini.</td></tr>`;
         return;
       }
 
@@ -2660,6 +2875,7 @@ with check (true);`;
       loadPrefs();
       loadSbConfig();
       applyTheme();
+      applyTopHeaderCollapse();
       applyStoreIdentity(sbConfig.storeName, sbConfig.storeTagline, sbConfig.storeLogo);
 
       const pill = document.getElementById('activeStoreKeyPill');
