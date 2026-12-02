@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="id" data-theme="pastel-rose">
 <head>
@@ -145,30 +146,52 @@
       max-width: calc(100vw - 24px);
       animation: popSlideDown 0.22s ease-out;
     }
+
+    /* MODE TOKO TUTUP: HITAM PUTIH & TERKUNCI KECUALI CEK POIN & ADMIN */
+    body.store-is-closed .closed-grayscale-zone {
+      filter: grayscale(100%) contrast(0.92);
+      opacity: 0.78;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    body.store-is-closed .closed-grayscale-zone a,
+    body.store-is-closed .closed-grayscale-zone button,
+    body.store-is-closed .closed-grayscale-zone input,
+    body.store-is-closed .closed-grayscale-zone select,
+    body.store-is-closed .closed-grayscale-zone textarea {
+      cursor: not-allowed !important;
+    }
+
+    .point-check-exempt {
+      filter: none !important;
+      opacity: 1 !important;
+      position: relative;
+      z-index: 25;
+    }
   </style>
 </head>
 <body>
 
-  <!-- HEADER TOKO -->
-  <header class="sticky top-0 z-40 bg-[var(--bg-surface)]/95 backdrop-blur border-b border-[var(--border-subtle)] px-3.5 py-2.5">
-    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div id="storeLogoWrap" class="w-10 h-10 rounded-2xl btn-accent flex items-center justify-center font-black text-lg shrink-0 overflow-hidden">
+  <!-- HEADER TOKO (MOBILE-FIRST RAPI & RINGKAS) -->
+  <header class="sticky top-0 z-40 bg-[var(--bg-surface)]/95 backdrop-blur border-b border-[var(--border-subtle)] px-3 py-2">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 closed-grayscale-zone">
+        <div id="storeLogoWrap" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl btn-accent flex items-center justify-center font-black text-base shrink-0 overflow-hidden">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
             <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.22" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
             <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
           </svg>
         </div>
         <div class="min-w-0">
-          <h1 id="storeNameHeading" class="text-sm sm:text-base font-black truncate leading-tight">Al-HAJJ_kasir.pro</h1>
-          <p id="storeSubHeading" class="text-[11px] font-semibold text-[var(--text-secondary)] truncate">Katalog Order Online Sembako</p>
+          <h1 id="storeNameHeading" class="text-[13px] sm:text-base font-black truncate leading-tight">Al-HAJJ_kasir.pro</h1>
+          <p id="storeSubHeading" class="text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)] truncate leading-tight">Katalog Order Online Sembako</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <span id="storeOpenStatusBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700">Buka</span>
-        <span id="cloudConnBadge" class="hidden sm:inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700">Menghubungkan...</span>
-        <button id="adminLockBtn" type="button" onclick="openAdminGate(event)" class="w-9 h-9 rounded-xl app-elevated flex items-center justify-center text-sm font-extrabold cursor-pointer relative z-50" title="Pengaturan Admin Kasir (Terkunci PIN)">🔒</button>
+        <span id="storeOpenStatusBadge" class="px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 whitespace-nowrap">🟢 Buka</span>
+        <span id="cloudConnBadge" class="hidden md:inline-block px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-700">Menghubungkan...</span>
+        <button id="adminLockBtn" type="button" onclick="openAdminGate(event)" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl app-elevated flex items-center justify-center text-xs sm:text-sm font-extrabold cursor-pointer relative z-50 shrink-0" title="Pengaturan Admin Kasir (Terkunci PIN)">🔒</button>
       </div>
     </div>
   </header>
@@ -188,6 +211,12 @@
   <div id="floatingProductBanner" class="hidden floating-top-pill btn-accent px-4 py-2.5 rounded-full shadow-2xl border border-white/30 flex items-center gap-2 text-xs sm:text-sm font-black">
     <span>🛍️</span>
     <span id="floatingProductText" class="truncate">Produk masuk keranjang</span>
+  </div>
+
+  <!-- FLOATING PILL TOKO SEDANG TUTUP (MUNCUL SAAT AREA TERKUNCI DIKLIK) -->
+  <div id="floatingStoreClosedPill" class="hidden floating-top-pill bg-zinc-900 text-white px-4 py-2.5 rounded-full shadow-2xl border border-white/20 flex items-center gap-2 text-xs font-black">
+    <span>🔒</span>
+    <span id="floatingStoreClosedText" class="truncate">Toko lagi tutup • Hanya Cek Poin yang aktif</span>
   </div>
 
   <!-- MODAL NOTA PESANAN PELANGGAN -->
@@ -446,114 +475,87 @@
   </div>
 
   <!-- MAIN CONTENT -->
-  <main class="max-w-4xl mx-auto px-3.5 pt-4 space-y-4">
+  <main class="max-w-4xl mx-auto px-3 pt-3 space-y-3">
 
-    <!-- BANNER TOKO TUTUP (PRODUK TETAP TERLIHAT & TERSEGEL) -->
-    <section id="storeClosedBanner" class="hidden app-card p-3.5 border-2 border-rose-500/45 bg-rose-500/10">
+    <!-- BANNER TOKO TUTUP (PRODUK TERLIHAT & HITAM PUTIH) -->
+    <section id="storeClosedBanner" class="hidden app-card p-3 border-2 border-zinc-500/40 bg-zinc-900 text-white">
       <div class="flex items-start gap-2.5">
-        <span class="text-xl leading-none mt-0.5">🔒</span>
+        <span class="text-lg leading-none mt-0.5">🔒</span>
         <div class="min-w-0">
-          <div id="storeClosedTitle" class="text-xs sm:text-sm font-black text-rose-700">Toko Sedang Tutup • Produk Terlihat & Tersegel</div>
-          <p id="storeClosedDesc" class="text-xs font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">
-            Maaf, toko sedang tutup. Katalog tetap dapat dilihat, namun barang disegel sementara hingga jam buka.
+          <div id="storeClosedTitle" class="text-xs sm:text-sm font-black text-amber-300">Toko Lagi Tutup • Halaman Terkunci</div>
+          <p id="storeClosedDesc" class="text-[11px] sm:text-xs font-semibold text-zinc-200 leading-snug m-0 mt-0.5">
+            Maaf, toko sedang tutup. Seluruh katalog & tombol belanja dinonaktifkan sementara, kecuali fitur Cek Poin di bawah.
           </p>
         </div>
       </div>
     </section>
 
     <!-- PEMBERITAHUAN PESANAN SELESAI & POIN BERTAMBAH -->
-    <section id="completedPointsNoticeBanner" class="hidden app-card p-3.5 border-2 border-emerald-500/45 bg-emerald-500/10">
-      <div class="flex items-start justify-between gap-2.5">
-        <div class="flex items-start gap-2.5 min-w-0">
-          <span class="text-xl leading-none mt-0.5">🎉</span>
+    <section id="completedPointsNoticeBanner" class="hidden app-card p-3 border-2 border-emerald-500/45 bg-emerald-500/10 closed-grayscale-zone">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-start gap-2 min-w-0">
+          <span class="text-lg leading-none mt-0.5">🎉</span>
           <div class="min-w-0">
             <div id="completedNoticeTitle" class="text-xs sm:text-sm font-black text-emerald-800">Pesanan Selesai & Poin Bertambah!</div>
-            <p id="completedNoticeDesc" class="text-xs font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">-</p>
+            <p id="completedNoticeDesc" class="text-[11px] sm:text-xs font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">-</p>
           </div>
         </div>
         <button type="button" onclick="dismissCompletedNotice()" class="text-xs font-extrabold text-[var(--text-secondary)] px-1.5 py-0.5 cursor-pointer">✕</button>
       </div>
     </section>
 
-    <!-- KARTU INFO LOKASI GPS TOKO, JAM BUKA/TUTUP, CATATAN TOKO & KONTAK WA -->
-    <section class="app-card p-3.5 space-y-2.5">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-1 min-w-0">
-          <div class="flex flex-wrap items-center gap-1.5 text-xs font-black text-accent">
-            <span>📍</span><span>Lokasi & Info Toko</span>
-            <span id="storeHoursSummaryText" class="px-2 py-0.5 rounded-full bg-accent-soft text-accent font-mono-code text-[10px]">⏰ 07:00 – 21:00</span>
-          </div>
-          <p id="storeAddressDisplay" class="text-xs font-bold text-[var(--text-primary)] leading-snug m-0">
-            Alamat toko belum diatur oleh admin.
-          </p>
-          <p id="storeGpsCoordText" class="text-[11px] font-mono-code text-[var(--text-muted)] m-0"></p>
+    <!-- KARTU INFO LOKASI GPS TOKO, JAM BUKA/TUTUP & KONTAK WA (TERSUSUN RAPI UNTUK HP) -->
+    <section class="app-card p-3 space-y-2.5 closed-grayscale-zone">
+      <div class="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-2">
+        <div class="flex items-center gap-1.5 text-xs font-black text-accent">
+          <span>📍</span><span>Info & Lokasi Toko</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2 shrink-0">
-          <a id="storeGpsLinkBtn" href="#" target="_blank" rel="noopener noreferrer"
-            class="px-3.5 py-2 rounded-xl app-elevated text-xs font-extrabold text-[var(--text-primary)] flex items-center gap-1.5 border border-[var(--border-strong)]">
-            <span>🗺️</span><span>Buka GPS Toko</span>
-          </a>
-          <a id="storeDirectWaBtn" href="#" target="_blank" rel="noopener noreferrer"
-            class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
-            <span>💬</span><span>Chat WA Toko</span>
-          </a>
-        </div>
+        <span id="storeHoursSummaryText" class="px-2 py-0.5 rounded-full bg-accent-soft text-accent font-mono-code text-[10px] font-extrabold shrink-0">⏰ 07:00 – 21:00</span>
+      </div>
+
+      <div class="space-y-0.5">
+        <p id="storeAddressDisplay" class="text-xs font-bold text-[var(--text-primary)] leading-snug m-0">
+          Alamat toko belum diatur oleh admin.
+        </p>
+        <p id="storeGpsCoordText" class="text-[10px] font-mono-code text-[var(--text-muted)] m-0"></p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <a id="storeGpsLinkBtn" href="#" target="_blank" rel="noopener noreferrer"
+          class="py-2 px-2.5 rounded-xl app-elevated text-[11px] sm:text-xs font-extrabold text-[var(--text-primary)] flex items-center justify-center gap-1.5 border border-[var(--border-strong)] text-center">
+          <span>🗺️</span><span>GPS Toko</span>
+        </a>
+        <a id="storeDirectWaBtn" href="#" target="_blank" rel="noopener noreferrer"
+          class="py-2 px-2.5 rounded-xl bg-emerald-600 text-white text-[11px] sm:text-xs font-extrabold flex items-center justify-center gap-1.5 shadow-sm text-center">
+          <span>💬</span><span>WA Toko</span>
+        </a>
       </div>
 
       <!-- CATATAN TOKO -->
-      <div id="storeNoteBox" class="app-elevated p-3 rounded-xl border border-[var(--border-strong)] flex items-start gap-2.5">
-        <span class="text-base leading-none mt-0.5">📢</span>
+      <div id="storeNoteBox" class="app-elevated p-2.5 rounded-xl border border-[var(--border-strong)] flex items-start gap-2">
+        <span class="text-sm leading-none mt-0.5">📢</span>
         <div class="min-w-0 flex-1">
-          <div class="text-[11px] font-black text-accent uppercase tracking-wide">Catatan & Info Toko</div>
-          <p id="storeNoteDisplay" class="text-xs font-bold text-[var(--text-primary)] leading-relaxed m-0 mt-0.5">
+          <div class="text-[10px] font-black text-accent uppercase tracking-wide">Catatan Toko</div>
+          <p id="storeNoteDisplay" class="text-[11px] sm:text-xs font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">
             Selamat berbelanja! Pembayaran dilakukan di kasir saat ambil barang atau melalui QRIS Toko.
           </p>
         </div>
       </div>
 
       <!-- STATUS POIN MEMBER -->
-      <div id="memberPointBanner" class="hidden app-elevated p-3 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div id="memberPointBanner" class="hidden app-elevated p-2.5 rounded-xl border border-emerald-500/35 bg-emerald-500/10 flex items-center justify-between gap-2 text-xs">
         <div class="min-w-0">
-          <div class="font-black text-emerald-800">⭐ Info Poin Member</div>
-          <p id="memberPointDetail" class="text-[11px] font-bold text-[var(--text-primary)] m-0 mt-0.5"></p>
+          <div class="font-black text-emerald-800 text-[11px]">⭐ Info Poin Member</div>
+          <p id="memberPointDetail" class="text-[11px] font-bold text-[var(--text-primary)] m-0 mt-0.5 leading-snug"></p>
         </div>
-        <span id="memberPointBadge" class="px-2.5 py-1 rounded-full btn-accent font-mono-code font-black text-[11px] shrink-0">0 Poin</span>
-      </div>
-
-      <!-- TAB CEK POIN PELANGGAN (BISA DIMINIMIZE / BUKA) -->
-      <div id="pointCheckBox" class="app-elevated p-3 rounded-xl border border-[var(--border-subtle)] space-y-2 text-xs">
-        <div class="flex items-center justify-between gap-2">
-          <label for="checkPointPhoneInput" class="font-black text-accent flex items-center gap-1.5">
-            <span>🔍</span><span>Cek Poin Pelanggan (Masukkan No. Telp)</span>
-          </label>
-          <div class="flex items-center gap-1.5">
-            <span id="pointCheckSummaryBadge" class="hidden px-2 py-0.5 rounded-full bg-accent-soft text-accent font-mono-code font-black text-[10px]"></span>
-            <button type="button" id="togglePointCheckBtn" onclick="togglePointCheckBox()"
-              class="px-2.5 py-1 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[10px] font-extrabold text-[var(--text-secondary)] cursor-pointer">
-              Minimize
-            </button>
-          </div>
-        </div>
-        <div id="pointCheckBody" class="space-y-2">
-          <div class="flex gap-2">
-            <input id="checkPointPhoneInput" type="tel" inputmode="tel"
-              onkeydown="if(event.key==='Enter'){event.preventDefault();checkCustomerPointsByPhone(true);}"
-              placeholder="Masukkan No. HP / WhatsApp (contoh: 081234567890)"
-              class="flex-1 app-input px-3 py-2 text-xs font-mono-code font-bold" />
-            <button type="button" onclick="checkCustomerPointsByPhone(true)"
-              class="px-3.5 py-2 rounded-xl btn-accent text-xs font-black shrink-0 cursor-pointer">
-              Cek Poin
-            </button>
-          </div>
-          <div id="checkPointResult" class="hidden rounded-xl p-2.5 text-[11px] font-bold border border-[var(--border-subtle)] bg-[var(--bg-surface)]"></div>
-        </div>
+        <span id="memberPointBadge" class="px-2.5 py-1 rounded-full btn-accent font-mono-code font-black text-[10px] shrink-0">0 Poin</span>
       </div>
 
       <!-- NOTIFIKASI BELUM TERDAFTAR -->
-      <div id="unregisteredPhoneNotice" class="hidden app-elevated p-3 rounded-xl border border-amber-500/40 bg-amber-500/10 flex items-start gap-2.5 text-xs">
-        <span class="text-base leading-none mt-0.5">ℹ️</span>
+      <div id="unregisteredPhoneNotice" class="hidden app-elevated p-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 flex items-start gap-2 text-xs">
+        <span class="text-sm leading-none mt-0.5">ℹ️</span>
         <div class="min-w-0 flex-1">
-          <div id="unregisteredPhoneTitle" class="font-black text-amber-800">No. Telepon Belum Terdaftar di Aplikasi Kasir</div>
+          <div id="unregisteredPhoneTitle" class="font-black text-amber-800 text-[11px]">No. Telepon Belum Terdaftar di Aplikasi Kasir</div>
           <p id="unregisteredPhoneDesc" class="text-[11px] font-bold text-[var(--text-primary)] leading-snug m-0 mt-0.5">
             Silahkan daftar ke kasir nama dan no telpon untuk mendapatkan poin dan bisa di tukar kan nanti.
           </p>
@@ -561,10 +563,37 @@
       </div>
     </section>
 
+    <!-- TAB CEK POIN PELANGGAN (TETAP AKTIF & BERWARNA WALAU TOKO TUTUP) -->
+    <section id="pointCheckBox" class="app-card p-3 space-y-2 text-xs border border-[var(--border-strong)] point-check-exempt">
+      <div class="flex items-center justify-between gap-2">
+        <label for="checkPointPhoneInput" class="font-black text-accent flex items-center gap-1.5 text-xs">
+          <span>🔍</span><span>Cek Poin Pelanggan</span>
+        </label>
+        <div class="flex items-center gap-1.5">
+          <span id="pointCheckSummaryBadge" class="hidden px-2 py-0.5 rounded-full bg-accent-soft text-accent font-mono-code font-black text-[10px]"></span>
+          <button type="button" id="togglePointCheckBtn" onclick="togglePointCheckBox()"
+            class="px-2.5 py-1 rounded-lg app-elevated border border-[var(--border-subtle)] text-[10px] font-extrabold text-[var(--text-secondary)] cursor-pointer">
+            Minimize
+          </button>
+        </div>
+      </div>
+      <div id="pointCheckBody" class="space-y-2">
+        <div class="flex gap-1.5">
+          <input id="checkPointPhoneInput" type="tel" inputmode="tel"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();checkCustomerPointsByPhone(true);}"
+            placeholder="No. HP / WA (contoh: 081234567890)"
+            class="flex-1 min-w-0 app-input px-3 py-2 text-xs font-mono-code font-bold" />
+          <button type="button" onclick="checkCustomerPointsByPhone(true)"
+            class="px-3.5 py-2 rounded-xl btn-accent text-xs font-black shrink-0 cursor-pointer">
+            Cek Poin
+          </button>
+        </div>
+        <div id="checkPointResult" class="hidden rounded-xl p-2.5 text-[11px] font-bold border border-[var(--border-subtle)] bg-[var(--bg-elevated)]"></div>
+      </div>
+    </section>
+
     <!-- RIWAYAT & STATUS PESANAN SAYA -->
-    <section id="myOrdersSection" class="hidden app-card p-4 space-y-3 border-2 border-[var(--border-strong)]">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
+    <section id="myOrdersSection" class="hidden app-card p-3.5 space-y-3 border-2 border-[var(--border-strong)] closed-grayscale-zone">
           <div class="flex items-center gap-2">
             <h3 class="text-sm sm:text-base font-black">📦 Status Pesanan & Nota Anda</h3>
             <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-extrabold">Auto-Sync 8d</span>
@@ -580,27 +609,27 @@
     </section>
 
     <!-- KATALOG BARANG -->
-    <section class="app-card p-4 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base font-black">🛍️ Katalog Barang Kebutuhan</h2>
-          <p id="catalogSubtitleText" class="text-[11px] font-semibold text-[var(--text-secondary)]">Ketuk foto barang untuk tambah ke keranjang • Stok tersinkron kasir</p>
+    <section class="app-card p-3.5 space-y-3 closed-grayscale-zone">
+      <div class="flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 class="text-sm sm:text-base font-black">🛍️ Katalog Barang Kebutuhan</h2>
+          <p id="catalogSubtitleText" class="text-[11px] font-semibold text-[var(--text-secondary)] truncate">Ketuk foto barang untuk tambah ke keranjang</p>
         </div>
-        <button type="button" onclick="loadStoreDataFromSupabase(true)" class="px-3 py-1.5 rounded-xl app-elevated text-xs font-extrabold flex items-center gap-1 cursor-pointer">
+        <button type="button" onclick="loadStoreDataFromSupabase(true)" class="px-2.5 py-1.5 rounded-xl app-elevated text-xs font-extrabold flex items-center gap-1 shrink-0 cursor-pointer">
           <span>🔄</span><span>Segarkan</span>
         </button>
       </div>
 
-      <input id="searchInput" type="search" oninput="renderCatalog()" placeholder="Cari beras, minyak goreng, gula, bumbu..." class="w-full app-input px-3.5 py-2.5 text-sm font-medium" />
+      <input id="searchInput" type="search" oninput="renderCatalog()" placeholder="Cari beras, minyak goreng, gula, bumbu..." class="w-full app-input px-3 py-2 text-xs sm:text-sm font-medium" />
       <div id="categoryPills" class="flex items-center gap-1.5 overflow-x-auto pb-1"></div>
 
-      <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5">
+      <div id="catalogGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
         <div class="col-span-full text-center py-8 text-xs text-[var(--text-muted)] app-elevated">Memuat katalog produk dari Supabase...</div>
       </div>
     </section>
 
     <!-- KERANJANG & CHECKOUT -->
-    <section id="checkoutSection" class="app-card p-4 space-y-3.5 scroll-mt-16">
+    <section id="checkoutSection" class="app-card p-3.5 space-y-3 scroll-mt-16 closed-grayscale-zone">
       <div class="flex items-center justify-between">
         <h2 class="text-base font-black">🧺 Keranjang & Checkout Pesanan</h2>
         <button type="button" onclick="clearCart()" class="text-xs font-extrabold text-rose-600 px-2.5 py-1 rounded-xl app-elevated cursor-pointer">Kosongkan</button>
@@ -853,6 +882,7 @@
     let supabaseClient = null;
     let toastTimer = null;
     let floatingProductTimer = null;
+    let floatingClosedTimer = null;
     let tempUploadedQrisDataUrl = '';
     let tempUploadedLogoDataUrl = '';
     let tempUploadedBgDataUrl = '';
@@ -1458,6 +1488,20 @@
       }, 2200);
     }
 
+    function showFloatingStoreClosedNotice() {
+      const pill = document.getElementById('floatingStoreClosedPill');
+      const textEl = document.getElementById('floatingStoreClosedText');
+      if (!pill || !textEl) return;
+      const openTime = globalSettings.openTime || '07:00';
+      const closeTime = globalSettings.closeTime || '21:00';
+      textEl.textContent = `Toko lagi tutup (Buka ${openTime}–${closeTime}) • Hanya Cek Poin aktif`;
+      pill.classList.remove('hidden');
+      if (floatingClosedTimer) clearTimeout(floatingClosedTimer);
+      floatingClosedTimer = setTimeout(() => {
+        pill.classList.add('hidden');
+      }, 2400);
+    }
+
     function applyThemeAppearance(overridePreset = null, overrideBgUrl = null) {
       const presetKey = overridePreset || globalSettings.bgPreset || 'pastel-rose';
       const bgImgUrl = overrideBgUrl !== null ? overrideBgUrl : (globalSettings.bgImageDataUrl || '');
@@ -1643,21 +1687,23 @@
       const submitBtn = document.getElementById('submitOrderBtn');
       const submitLabel = document.getElementById('submitOrderBtnLabel');
 
+      document.body.classList.toggle('store-is-closed', !status.isOpen);
+
       if (badge) {
-        badge.textContent = status.isOpen ? `🟢 Buka (${openTime}–${closeTime})` : `🔒 Tutup (${openTime}–${closeTime})`;
+        badge.textContent = status.isOpen ? `🟢 Buka ${openTime}–${closeTime}` : `🔒 Tutup ${openTime}–${closeTime}`;
         badge.className = status.isOpen
-          ? 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700'
-          : 'px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-500/15 text-rose-700';
+          ? 'px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-emerald-500/15 text-emerald-700 whitespace-nowrap'
+          : 'px-2 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold bg-zinc-900 text-white whitespace-nowrap';
       }
 
       if (hoursPill) {
-        hoursPill.textContent = `⏰ Buka ${openTime} – ${closeTime}`;
+        hoursPill.textContent = `⏰ ${openTime} – ${closeTime}`;
       }
 
       if (catalogSub) {
         catalogSub.textContent = status.isOpen
           ? 'Ketuk foto barang untuk tambah ke keranjang • Stok tersinkron kasir'
-          : `🔒 Toko tutup (${openTime} – ${closeTime}) • Barang tetap tampil & disegel (tidak dapat diklik)`;
+          : `🔒 Toko lagi tutup (${openTime} – ${closeTime}) • Hanya Cek Poin yang aktif`;
       }
 
       if (closedBanner) {
@@ -1666,7 +1712,7 @@
         } else {
           closedBanner.classList.remove('hidden');
           if (closedDesc) {
-            closedDesc.textContent = `${closedMessage} (Jam operasional: ${openTime} – ${closeTime}). Barang tetap dapat dilihat, namun disegel dan tidak dapat diklik.`;
+            closedDesc.textContent = `${closedMessage} (Buka ${openTime} – ${closeTime}). Seluruh halaman dikunci sementara, kecuali Cek Poin di bawah.`;
           }
         }
       }
@@ -3252,6 +3298,29 @@
         safeCall('ensureAudioContext', ensureAudioContext);
       }, { once: true });
 
+      // Pencegat klik global saat toko tutup: blokir semua klik di luar Cek Poin & Modal Admin
+      document.addEventListener('click', (ev) => {
+        if (evaluateStoreOpenState().isOpen) return;
+        const target = ev.target;
+        if (!target || typeof target.closest !== 'function') return;
+
+        // Izinkan area Cek Poin, tombol gembok admin, dan modal-modal admin/toast
+        if (
+          target.closest('#pointCheckBox') ||
+          target.closest('#adminLockBtn') ||
+          target.closest('#adminPinModal') ||
+          target.closest('#configModal') ||
+          target.closest('#toastBanner')
+        ) {
+          return;
+        }
+
+        ev.preventDefault();
+        ev.stopPropagation();
+        ev.stopImmediatePropagation();
+        showFloatingStoreClosedNotice();
+      }, true);
+
       setInterval(() => {
         safeCall('applyStoreHoursState', applyStoreHoursState);
         safeCall('renderCatalog', renderCatalog);
@@ -3263,3 +3332,4 @@
   </script>
 </body>
 </html>
+```
