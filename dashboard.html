@@ -185,6 +185,7 @@
         <button type="button" onclick="openSupabaseModal()" class="px-3 py-1.5 rounded-xl text-xs font-extrabold dash-pill hover:border-pink-500/40 flex items-center gap-1.5 transition">
           <span>⚡</span>
           <span class="hidden sm:inline">Koneksi & SQL</span>
+          <span id="headerSavedConfigDot" class="w-2 h-2 rounded-full bg-amber-500" title="Status penyimpanan setelan"></span>
         </button>
 
         <button type="button" onclick="toggleThemeMode()" class="w-9 h-9 rounded-xl dash-pill flex items-center justify-center text-sm font-bold" title="Ganti Tema Terang / Gelap">
@@ -439,14 +440,17 @@
     <!-- MAIN NAVIGATION TABS -->
     <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="mainTabsNav">
       <button type="button" data-maintab="overview" onclick="switchMainTab('overview')" class="maintab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold btn-gradient shrink-0">
-        📊 Ringkasan & Aktivitas
+        📊 Ringkasan & Grafik
       </button>
       <button type="button" data-maintab="online" onclick="switchMainTab('online')" class="maintab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold dash-pill shrink-0 flex items-center gap-1.5">
         <span>🛍️ Pesanan Online</span>
         <span id="tabOnlineNewBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-mono-num">0</span>
       </button>
       <button type="button" data-maintab="sales" onclick="switchMainTab('sales')" class="maintab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold dash-pill shrink-0">
-        🧾 Nota Penjualan & Kas
+        🧾 Nota Penjualan
+      </button>
+      <button type="button" data-maintab="cashflow" onclick="switchMainTab('cashflow')" class="maintab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold dash-pill shrink-0">
+        💵 Arus Kas & Laci
       </button>
       <button type="button" data-maintab="products" onclick="switchMainTab('products')" class="maintab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold dash-pill shrink-0">
         📦 Produk & Stok
@@ -455,7 +459,7 @@
         📋 Stok Opname
       </button>
       <button type="button" data-maintab="customers" onclick="switchMainTab('customers')" class="maintab-btn px-3.5 py-2 rounded-xl text-xs font-extrabold dash-pill shrink-0">
-        👥 Pelanggan & Kasbon
+        👥 Pelanggan & Poin
       </button>
     </nav>
 
@@ -543,6 +547,33 @@
             <p class="text-xs text-[var(--text-muted)]">Terpisah antara jalur Tunai (Laci Kasir) vs QRIS / Transfer</p>
           </div>
           <div id="cashflowEntriesList" class="space-y-2 max-h-[620px] overflow-y-auto pr-0.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3B: DEDICATED CASHFLOW & DRAWER RECONCILIATION -->
+    <section id="pane-cashflow" class="tab-pane hidden space-y-3.5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
+        <div class="lg:col-span-6 dash-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold">💵 Rekonsiliasi Laci Tunai (Kasir)</h2>
+              <p class="text-xs text-[var(--text-muted)]">Rincian penjualan tunai, kas masuk tunai, dan pengeluaran tunai</p>
+            </div>
+            <span id="cfTabDrawerNetBadge" class="px-3 py-1 rounded-xl bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-black font-mono-num">Rp 0</span>
+          </div>
+          <div id="cashflowDrawerLedger" class="space-y-2 max-h-[540px] overflow-y-auto pr-0.5"></div>
+        </div>
+
+        <div class="lg:col-span-6 dash-card p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-extrabold">📱 Rekonsiliasi QRIS & Transfer Bank</h2>
+              <p class="text-xs text-[var(--text-muted)]">Rincian transaksi non-tunai dan mutasi kas digital</p>
+            </div>
+            <span id="cfTabDigitalNetBadge" class="px-3 py-1 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-300 text-xs font-black font-mono-num">Rp 0</span>
+          </div>
+          <div id="cashflowDigitalLedger" class="space-y-2 max-h-[540px] overflow-y-auto pr-0.5"></div>
         </div>
       </div>
     </section>
@@ -666,56 +697,169 @@
 
   <!-- MODAL: SUPABASE CONNECTION & SQL SETUP -->
   <div id="supabaseConfigModal" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-3.5">
-    <div class="dash-card w-full max-w-xl p-4 sm:p-5 space-y-3.5 max-h-[92dvh] overflow-y-auto">
+    <div class="dash-card w-full max-w-2xl p-4 sm:p-5 space-y-3.5 max-h-[92dvh] overflow-y-auto">
       <div class="flex items-start justify-between gap-2 border-b border-[var(--border-soft)] pb-2.5">
         <div>
           <h3 class="text-base sm:text-lg font-black">⚡ Pengaturan Koneksi Supabase Cloud</h3>
-          <p class="text-xs text-[var(--text-muted)]">Terhubung ke tabel <code class="font-mono-num">kasir_cloud_state</code> milik aplikasi Al-HAJJ_kasir.pro</p>
+          <p class="text-xs text-[var(--text-muted)]">Simpan setelan sekali agar tidak perlu input ulang saat buka link di perangkat lain</p>
         </div>
         <button type="button" onclick="closeModal('supabaseConfigModal')" class="w-8 h-8 rounded-xl dash-pill font-bold flex items-center justify-center">✕</button>
       </div>
 
-      <div class="space-y-2.5 text-xs">
-        <div>
-          <label class="block font-bold mb-1">Supabase Project URL *</label>
-          <input id="modalSbUrl" type="url" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full dash-input px-3 py-2 font-mono-num" />
+      <!-- Persistence Status Strip -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <div id="statusBadgeLocalSave" class="dash-pill p-2.5 rounded-xl flex items-center justify-between gap-1.5">
+          <span class="font-bold text-[var(--text-muted)]">Perangkat Ini</span>
+          <span class="font-black text-amber-600 dark:text-amber-400">Belum Tersimpan</span>
         </div>
-        <div>
-          <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
-          <div class="flex gap-1.5">
-            <input id="modalSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="flex-1 dash-input px-3 py-2 font-mono-num min-w-0" />
-            <button type="button" onclick="toggleModalKeyVisibility()" class="px-3 py-2 rounded-xl dash-pill font-bold shrink-0">👁️</button>
-          </div>
+        <div id="statusBadgeLinkEmbed" class="dash-pill p-2.5 rounded-xl flex items-center justify-between gap-1.5">
+          <span class="font-bold text-[var(--text-muted)]">Tautan Link</span>
+          <span class="font-black text-amber-600 dark:text-amber-400">Tanpa Kredensial</span>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div id="statusBadgeCloudConfig" class="dash-pill p-2.5 rounded-xl flex items-center justify-between gap-1.5">
+          <span class="font-bold text-[var(--text-muted)]">Setelan Cloud</span>
+          <span class="font-black text-[var(--text-muted)]">Siap Disinkron</span>
+        </div>
+      </div>
+
+      <!-- Password / PIN Lock Gate for Supabase Settings -->
+      <div id="sbSettingsLockGate" class="dash-pill p-4 rounded-2xl space-y-3 border border-amber-500/35">
+        <div class="flex items-center justify-between gap-2">
           <div>
-            <label class="block font-bold mb-1">Store Key / ID Toko</label>
-            <input id="modalSbStoreKey" type="text" value="alhajj-store-01" class="w-full dash-input px-3 py-2 font-mono-num font-bold" />
+            <div class="text-xs sm:text-sm font-black flex items-center gap-1.5">
+              <span>🔐</span>
+              <span>Kunci Password / PIN Masuk Setelan Supabase</span>
+            </div>
+            <p class="text-[11px] text-[var(--text-muted)]">
+              Masukkan password/PIN untuk membuka dan mengubah setelan Supabase (bawaan: <code class="font-mono-num">1234</code>).
+            </p>
           </div>
-          <div class="flex items-end">
-            <label class="w-full dash-pill px-3 py-2 rounded-xl flex items-center justify-between font-bold cursor-pointer">
-              <span>Auto-Sync (12 detik)</span>
-              <input id="modalSbAutoSync" type="checkbox" class="rounded accent-pink-600 w-4 h-4" />
-            </label>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono-num">
+            TERKUNCI
+          </span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="sbUnlockPasswordInput" type="password" onkeydown="handleSbUnlockKeydown(event)" placeholder="Masukkan password / PIN (default: 1234)..." class="flex-1 dash-input px-3 py-2 font-mono-num font-bold" />
+          <button type="button" onclick="unlockSupabaseSettings()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-gradient shrink-0">
+            🔓 Buka Setelan
+          </button>
+        </div>
+        <div id="sbUnlockErrorMsg" class="hidden text-xs font-extrabold text-rose-600 dark:text-rose-400"></div>
+      </div>
+
+      <!-- Unlocked Supabase Settings Body -->
+      <div id="sbSettingsUnlockedBody" class="hidden space-y-3.5">
+        <div class="flex items-center justify-between gap-2 dash-pill px-3 py-2 rounded-xl text-xs">
+          <span class="font-bold text-emerald-700 dark:text-emerald-400">🔓 Setelan Supabase Terbuka</span>
+          <button type="button" onclick="lockSupabaseSettings()" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold dash-pill hover:border-rose-500/40">
+            🔒 Kunci Kembali
+          </button>
+        </div>
+
+        <div class="space-y-2.5 text-xs">
+          <div>
+            <label class="block font-bold mb-1">Supabase Project URL *</label>
+            <input id="modalSbUrl" type="url" oninput="refreshDirectShareLinkPreview()" placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full dash-input px-3 py-2 font-mono-num" />
+          </div>
+          <div>
+            <label class="block font-bold mb-1">Supabase Anon Public Key *</label>
+            <div class="flex gap-1.5">
+              <input id="modalSbKey" type="password" oninput="refreshDirectShareLinkPreview()" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." class="flex-1 dash-input px-3 py-2 font-mono-num min-w-0" />
+              <button type="button" onclick="toggleModalKeyVisibility()" class="px-3 py-2 rounded-xl dash-pill font-bold shrink-0">👁️</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label class="block font-bold mb-1">Store Key / ID Toko</label>
+              <input id="modalSbStoreKey" type="text" oninput="refreshDirectShareLinkPreview()" value="alhajj-store-01" class="w-full dash-input px-3 py-2 font-mono-num font-bold" />
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Tema Tampilan (Cloud)</label>
+              <select id="modalThemeModeSelect" onchange="previewThemeSelection()" class="w-full dash-input px-3 py-2 font-bold">
+                <option value="light">☀️ Terang (Light)</option>
+                <option value="dark">🌙 Gelap (Dark)</option>
+                <option value="auto">🖥️ Otomatis (Sistem / Waktu)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold mb-1">Password / PIN Setelan</label>
+              <input id="modalSettingsPinInput" type="text" placeholder="1234" class="w-full dash-input px-3 py-2 font-mono-num font-bold" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold mb-1">Nama Toko *</label>
+              <input id="modalStoreNameInput" type="text" oninput="updateModalLogoPreview(); refreshDirectShareLinkPreview();" placeholder="Al-HAJJ_kasir.pro" class="w-full dash-input px-2.5 py-1.5 font-bold text-xs" />
+            </div>
+            <div class="sm:col-span-5">
+              <label class="block text-[11px] font-bold mb-1">Tagline / Info Toko</label>
+              <input id="modalStoreTaglineInput" type="text" placeholder="POS Toko Sembako & Supabase Cloud" class="w-full dash-input px-2.5 py-1.5 text-xs" />
+            </div>
+            <div class="sm:col-span-2 flex flex-col items-center">
+              <span class="block text-[11px] font-bold mb-1">Preview</span>
+              <div id="modalLogoPreviewBox" class="w-9 h-9 rounded-xl btn-gradient flex items-center justify-center text-white font-black text-sm overflow-hidden shrink-0"></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <div class="sm:col-span-7">
+              <label class="block text-[11px] font-bold mb-1">Logo Toko (URL Gambar / Emoji / Teks)</label>
+              <input id="modalStoreLogoInput" type="text" oninput="updateModalLogoPreview(); refreshDirectShareLinkPreview();" placeholder="Contoh: 🕌 atau https://.../logo.png" class="w-full dash-input px-2.5 py-1.5 font-mono-num text-xs" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[11px] font-bold mb-1">Upload Logo</label>
+              <input id="modalStoreLogoFile" type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="w-full text-[10px] text-[var(--text-muted)] file:mr-1.5 file:py-1 file:px-2 file:rounded-lg file:border-0 file:text-[10px] file:font-extrabold file:bg-pink-500/15 file:text-pink-600 dark:file:text-pink-400" />
+            </div>
+            <div class="sm:col-span-2 flex flex-col justify-end">
+              <button type="button" onclick="resetModalLogoDefault()" class="w-full px-2 py-1.5 rounded-xl dash-pill text-[11px] font-extrabold">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <label class="dash-pill px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between cursor-pointer select-none">
+            <span>Aktifkan Auto-Sync Otomatis (tiap 12 detik)</span>
+            <input id="modalSbAutoSync" type="checkbox" class="rounded accent-pink-600 w-4 h-4" />
+          </label>
+        </div>
+      </div>
+
+      <!-- Direct Link Generator Box -->
+      <div class="dash-pill p-3 rounded-2xl space-y-2 border border-pink-500/25">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="text-xs font-extrabold">🔗 Generator Link Siap Buka (?sb_url=...&sb_key=...&store=...)</div>
+            <p class="text-[11px] text-[var(--text-muted)]">Buka link ini sekali di HP/laptop lain maka kredensial otomatis tersimpan ke perangkat tersebut</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="copyShareableDashboardUrl()" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold btn-gradient">
+              📋 Salin Link Langsung
+            </button>
+            <a id="directShareLinkAnchor" href="?mode=dashboard" target="_blank" class="px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill hover:border-pink-500/40">
+              🚀 Buka Link
+            </a>
           </div>
         </div>
+        <input id="modalShareLinkPreview" type="text" readonly onclick="this.select()" class="w-full dash-input px-2.5 py-1.5 text-[11px] font-mono-num text-[var(--text-muted)]" />
       </div>
 
       <div id="modalSbTestResult" class="hidden dash-pill p-2.5 rounded-xl text-xs font-bold"></div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div class="flex items-center gap-1.5">
+      <div id="sbSettingsActionFooter" class="hidden flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-1.5 flex-wrap">
           <button type="button" onclick="testSupabaseConnectionFromModal()" class="px-3 py-2 rounded-xl text-xs font-extrabold dash-pill">
             🩺 Tes Koneksi
           </button>
-          <button type="button" onclick="copyShareableDashboardUrl()" class="px-3 py-2 rounded-xl text-xs font-extrabold dash-pill">
-            🔗 Salin Link Dashboard
+          <button type="button" onclick="saveAndSyncConfigToCloud()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+            ☁️ Simpan Setelan ke Cloud (Sync Config)
           </button>
         </div>
         <div class="flex items-center gap-1.5">
           <button type="button" onclick="closeModal('supabaseConfigModal')" class="px-3.5 py-2 rounded-xl text-xs font-extrabold dash-pill">Batal</button>
           <button type="button" onclick="saveSupabaseConfigFromModal()" class="px-4 py-2 rounded-xl text-xs font-extrabold btn-gradient">
-            💾 Simpan & Pull
+            💾 Simpan Lokal & Pull
           </button>
         </div>
       </div>
@@ -738,7 +882,12 @@
     // =========================================================================
     const DASH_PREFS_KEY = 'alhajj_online_dashboard_prefs_v1';
     const DEFAULT_STORE_KEY = 'alhajj-store-01';
+    const DEFAULT_SETTINGS_PIN = '1234';
     const ORDER_STATUSES = ['Baru', 'Diterima', 'Diproses', 'Selesai', 'Ditolak'];
+
+    function buildConfigRecordKey(storeKey) {
+      return `_config:${String(storeKey || DEFAULT_STORE_KEY).trim() || DEFAULT_STORE_KEY}`;
+    }
 
     const SUPABASE_SQL_SCRIPT = `-- Jalankan di SQL Editor Supabase jika tabel belum dibuat
 create table if not exists public.kasir_cloud_state (
@@ -971,11 +1120,14 @@ create policy "Allow anon all kasir_cloud_state"
           sbUrl: (urlParams.get('sb_url') || parsed.sbUrl || '').trim(),
           sbKey: (urlParams.get('sb_key') || parsed.sbKey || '').trim(),
           storeKey: (urlParams.get('store') || parsed.storeKey || DEFAULT_STORE_KEY).trim(),
+          settingsPin: String(parsed.settingsPin || DEFAULT_SETTINGS_PIN).trim() || DEFAULT_SETTINGS_PIN,
           autoSync: parsed.autoSync !== undefined ? Boolean(parsed.autoSync) : false,
           period: parsed.period || 'today',
           customStart: parsed.customStart || todayIso(),
           customEnd: parsed.customEnd || todayIso(),
-          lastSyncAt: parsed.lastSyncAt || ''
+          lastSyncAt: parsed.lastSyncAt || '',
+          cloudConfigSyncedAt: parsed.cloudConfigSyncedAt || '',
+          savedStoreIdentity: parsed.savedStoreIdentity || null
         };
       } catch (_) {
         return {
@@ -983,16 +1135,45 @@ create policy "Allow anon all kasir_cloud_state"
           sbUrl: '',
           sbKey: '',
           storeKey: DEFAULT_STORE_KEY,
+          settingsPin: DEFAULT_SETTINGS_PIN,
           autoSync: false,
           period: 'today',
           customStart: todayIso(),
           customEnd: todayIso(),
-          lastSyncAt: ''
+          lastSyncAt: '',
+          cloudConfigSyncedAt: '',
+          savedStoreIdentity: null
         };
       }
     }
 
+    function hydrateFromUrlParams() {
+      const paramUrl = (urlParams.get('sb_url') || '').trim().replace(/\/+$/, '');
+      const paramKey = (urlParams.get('sb_key') || '').trim();
+      const paramStore = (urlParams.get('store') || '').trim();
+
+      let hydrated = false;
+      if (paramUrl) {
+        prefs.sbUrl = paramUrl;
+        hydrated = true;
+      }
+      if (paramKey) {
+        prefs.sbKey = paramKey;
+        hydrated = true;
+      }
+      if (paramStore) {
+        prefs.storeKey = paramStore;
+        hydrated = true;
+      }
+      if (hydrated) {
+        savePrefs();
+      }
+      return hydrated;
+    }
+
     let prefs = loadPrefs();
+    const hydratedFromUrlOnBoot = hydrateFromUrlParams();
+    let isSettingsUnlockedInModal = false;
     let cloudData = createDemoPayload();
     let isUsingDemoData = true;
     let activeMainTab = 'overview';
@@ -1048,6 +1229,37 @@ create policy "Allow anon all kasir_cloud_state"
         .replace(/"/g, '&quot;');
     }
 
+    async function copyTextSafely(text) {
+      const val = String(text || '');
+      if (!val) return false;
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(val);
+          return true;
+        } catch (_) {
+          // Fallback to execCommand below when Clipboard API is blocked by iframe permissions policy
+        }
+      }
+
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = val;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.top = '-9999px';
+        helper.style.left = '-9999px';
+        document.body.appendChild(helper);
+        helper.select();
+        helper.setSelectionRange(0, helper.value.length);
+        const ok = Boolean(document.execCommand('copy'));
+        document.body.removeChild(helper);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function normalizeWa(phone) {
       let digits = String(phone || '').replace(/\D/g, '');
       if (!digits) return '';
@@ -1079,6 +1291,48 @@ create policy "Allow anon all kasir_cloud_state"
       }, 3600);
     }
 
+    function updateConnectionBadge(state, customLabel = '') {
+      const dot = document.getElementById('sbStatusDot');
+      const label = document.getElementById('sbStatusLabel');
+      const lastSyncEl = document.getElementById('sbLastSyncLabel');
+      const banner = document.getElementById('unconfiguredBanner');
+
+      const hasCreds = Boolean((prefs.sbUrl || '').trim() && (prefs.sbKey || '').trim());
+      if (banner) {
+        banner.classList.toggle('hidden', hasCreds && state !== 'unconfigured');
+      }
+
+      const states = {
+        unconfigured: {
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-amber-500',
+          text: 'Belum Diatur'
+        },
+        ready: {
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-sky-500',
+          text: 'Siap Pull'
+        },
+        syncing: {
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-pink-500 animate-ping',
+          text: 'Menyinkron...'
+        },
+        connected: {
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-emerald-500',
+          text: 'Terhubung Cloud'
+        },
+        error: {
+          dotClass: 'w-2.5 h-2.5 rounded-full bg-rose-600',
+          text: 'Gagal Koneksi'
+        }
+      };
+
+      const cfg = states[state] || states.unconfigured;
+      if (dot) dot.className = cfg.dotClass;
+      if (label) label.textContent = customLabel || cfg.text;
+      if (lastSyncEl) {
+        lastSyncEl.textContent = prefs.lastSyncAt ? `• ${prefs.lastSyncAt}` : '• -';
+      }
+    }
+
     function closeModal(id) {
       document.getElementById(id)?.classList.add('hidden');
     }
@@ -1086,25 +1340,66 @@ create policy "Allow anon all kasir_cloud_state"
     // =========================================================================
     // THEME & HEADER SYNC
     // =========================================================================
+    function resolveEffectiveTheme(mode) {
+      if (mode === 'dark') return 'dark';
+      if (mode === 'light') return 'light';
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const hour = new Date().getHours();
+      return (prefersDark || hour >= 18 || hour < 6) ? 'dark' : 'light';
+    }
+
     function applyTheme() {
-      const isDark = prefs.theme === 'dark';
-      document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      const mode = prefs.theme || 'light';
+      const effective = resolveEffectiveTheme(mode);
+      document.documentElement.setAttribute('data-theme', effective);
       const icon = document.getElementById('themeToggleIcon');
-      if (icon) icon.textContent = isDark ? '☀️' : '🌙';
+      if (icon) {
+        icon.textContent = mode === 'auto' ? '🖥️' : (effective === 'dark' ? '☀️' : '🌙');
+        icon.title = `Tema: ${mode.toUpperCase()} (${effective}) — Klik untuk ganti`;
+      }
     }
 
     function toggleThemeMode() {
-      prefs.theme = prefs.theme === 'dark' ? 'light' : 'dark';
+      const order = ['light', 'dark', 'auto'];
+      const curIdx = order.indexOf(prefs.theme || 'light');
+      prefs.theme = order[(curIdx + 1) % order.length];
       savePrefs();
       applyTheme();
       renderCharts();
+      showToast(`Tema diubah ke: ${prefs.theme.toUpperCase()}`, 'info');
+    }
+
+    function renderLogoIntoElement(container, logoVal, storeName) {
+      if (!container) return;
+      const val = String(logoVal || '').trim();
+      const initials = String(storeName || 'AH').trim().slice(0, 2).toUpperCase() || 'AH';
+
+      if (!val) {
+        container.innerHTML = `
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+            <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+            <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+          </svg>`;
+        return;
+      }
+
+      if (/^(https?:\/\/|data:image\/)/i.test(val)) {
+        const fallback = `https://placehold.co/96x96/e11d74/ffffff?text=${encodeURIComponent(initials)}`;
+        container.innerHTML = `<img src="${escapeHtml(val)}" alt="Logo" onerror="this.src='${fallback}'" class="w-full h-full object-cover" />`;
+      } else {
+        container.innerHTML = `<span class="text-base sm:text-lg font-black leading-none">${escapeHtml(val.slice(0, 4))}</span>`;
+      }
     }
 
     function syncStoreHeaderIdentity() {
+      if (prefs.savedStoreIdentity && (!cloudData.storeIdentity || !cloudData.storeIdentity.storeName)) {
+        cloudData.storeIdentity = { ...prefs.savedStoreIdentity };
+      }
       const ident = cloudData.storeIdentity || {};
       const storeName = ident.storeName || 'Al-HAJJ_kasir.pro';
       const tagline = ident.storeTagline || 'POS Toko Sembako & Supabase Cloud';
       const ver = ident.version || 'v2026.12.02-r3';
+      const logoVal = ident.appLogoDataUrl || ident.logo || '';
 
       document.title = `Dashboard Online — ${storeName}`;
       document.getElementById('headerStoreName').textContent = storeName;
@@ -1113,9 +1408,9 @@ create policy "Allow anon all kasir_cloud_state"
       document.getElementById('activeStoreKeyPill').textContent = prefs.storeKey || DEFAULT_STORE_KEY;
 
       const logoBox = document.getElementById('headerStoreLogo');
-      if (logoBox && ident.appLogoDataUrl) {
-        logoBox.innerHTML = `<img src="${ident.appLogoDataUrl}" alt="Logo" class="w-full h-full object-cover" />`;
-      }
+      renderLogoIntoElement(logoBox, logoVal, storeName);
+
+      updatePersistenceIndicators();
 
       // Update public mode links with current params
       const baseHref = window.location.href.split('?')[0].split('#')[0];
@@ -1135,35 +1430,56 @@ create policy "Allow anon all kasir_cloud_state"
       document.getElementById('linkPublicDashMode').href = dashUrl.toString();
     }
 
-    function updateConnectionBadge(statusState, detailText = '') {
-      const dot = document.getElementById('sbStatusDot');
-      const label = document.getElementById('sbStatusLabel');
-      const syncLbl = document.getElementById('sbLastSyncLabel');
-      const banner = document.getElementById('unconfiguredBanner');
+    function buildDirectShareUrl(customUrl = null, customKey = null, customStore = null) {
+      const baseHref = window.location.href.split('?')[0].split('#')[0];
+      const u = new URL(baseHref);
+      const finalUrl = String(customUrl !== null ? customUrl : prefs.sbUrl || '').trim().replace(/\/+$/, '');
+      const finalKey = String(customKey !== null ? customKey : prefs.sbKey || '').trim();
+      const finalStore = String(customStore !== null ? customStore : prefs.storeKey || DEFAULT_STORE_KEY).trim() || DEFAULT_STORE_KEY;
 
-      const hasConfig = Boolean(prefs.sbUrl && prefs.sbKey);
-      if (banner) banner.classList.toggle('hidden', hasConfig && !isUsingDemoData);
+      u.searchParams.set('mode', 'dashboard');
+      u.searchParams.set('store', finalStore);
+      if (finalUrl) u.searchParams.set('sb_url', finalUrl);
+      if (finalKey) u.searchParams.set('sb_key', finalKey);
+      return u.toString();
+    }
 
-      if (!hasConfig) {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
-        label.textContent = 'Belum Diatur';
-      } else if (statusState === 'syncing') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-sky-500 animate-ping';
-        label.textContent = 'Menyinkronkan...';
-      } else if (statusState === 'connected') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-        label.textContent = 'Terhubung Cloud';
-      } else if (statusState === 'error') {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500';
-        label.textContent = detailText || 'Gagal Koneksi';
-      } else {
-        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
-        label.textContent = 'Siap';
+    function updatePersistenceIndicators() {
+      const hasLocal = Boolean((prefs.sbUrl || '').trim() && (prefs.sbKey || '').trim());
+      const hasLinkCreds = Boolean(
+        (urlParams.get('sb_url') || '').trim() && (urlParams.get('sb_key') || '').trim()
+      );
+      const hasCloudSync = Boolean(prefs.cloudConfigSyncedAt);
+
+      const headerDot = document.getElementById('headerSavedConfigDot');
+      if (headerDot) {
+        headerDot.className = hasLocal
+          ? 'w-2 h-2 rounded-full bg-emerald-500'
+          : 'w-2 h-2 rounded-full bg-amber-500';
+        headerDot.title = hasLocal
+          ? 'Kredensial Supabase tersimpan di perangkat ini'
+          : 'Kredensial Supabase belum tersimpan';
       }
 
-      if (syncLbl) {
-        syncLbl.textContent = prefs.lastSyncAt ? `• ${prefs.lastSyncAt}` : (isUsingDemoData ? '• Mode Demo' : '• -');
-        syncLbl.classList.toggle('hidden', false);
+      const localEl = document.getElementById('statusBadgeLocalSave');
+      if (localEl) {
+        localEl.innerHTML = hasLocal
+          ? `<span class="font-bold text-[var(--text-muted)]">Perangkat Ini</span><span class="font-black text-emerald-600 dark:text-emerald-400">Tersimpan ✓</span>`
+          : `<span class="font-bold text-[var(--text-muted)]">Perangkat Ini</span><span class="font-black text-amber-600 dark:text-amber-400">Belum Ada</span>`;
+      }
+
+      const linkEl = document.getElementById('statusBadgeLinkEmbed');
+      if (linkEl) {
+        linkEl.innerHTML = hasLinkCreds
+          ? `<span class="font-bold text-[var(--text-muted)]">Tautan Link</span><span class="font-black text-sky-600 dark:text-sky-400">Auto-Hydrate ✓</span>`
+          : `<span class="font-bold text-[var(--text-muted)]">Tautan Link</span><span class="font-black text-[var(--text-muted)]">Siap Digenerate</span>`;
+      }
+
+      const cloudEl = document.getElementById('statusBadgeCloudConfig');
+      if (cloudEl) {
+        cloudEl.innerHTML = hasCloudSync
+          ? `<span class="font-bold text-[var(--text-muted)]">Setelan Cloud</span><span class="font-black text-emerald-600 dark:text-emerald-400 font-mono-num">${escapeHtml(prefs.cloudConfigSyncedAt)}</span>`
+          : `<span class="font-bold text-[var(--text-muted)]">Setelan Cloud</span><span class="font-black text-[var(--text-muted)]">${hasLocal ? 'Bisa Disync' : 'Menunggu'}</span>`;
       }
     }
 
@@ -1234,13 +1550,16 @@ create policy "Allow anon all kasir_cloud_state"
           const prevOrderIds = new Set((cloudData.onlineOrders || []).map(o => o.id));
           const p = data.payload;
 
+          const mergedIdentity = {
+            ...(createDemoPayload().storeIdentity || {}),
+            ...(prefs.savedStoreIdentity || {}),
+            ...(p.storeIdentity || {})
+          };
+
           cloudData = {
             ...createDemoPayload(),
             ...p,
-            storeIdentity: {
-              ...(createDemoPayload().storeIdentity || {}),
-              ...(p.storeIdentity || {})
-            },
+            storeIdentity: mergedIdentity,
             loyalty: {
               ...(createDemoPayload().loyalty || {}),
               ...(p.loyalty || {})
@@ -1253,6 +1572,17 @@ create policy "Allow anon all kasir_cloud_state"
             customers: Array.isArray(p.customers) ? p.customers : [],
             supplierDebts: Array.isArray(p.supplierDebts) ? p.supplierDebts : []
           };
+
+          if (p.storeIdentity && p.storeIdentity.storeName) {
+            prefs.savedStoreIdentity = { ...mergedIdentity };
+          }
+          if (p.dashboardTheme && ['light', 'dark', 'auto'].includes(p.dashboardTheme)) {
+            prefs.theme = p.dashboardTheme;
+            applyTheme();
+          }
+          if (p.settingsPin && String(p.settingsPin).trim()) {
+            prefs.settingsPin = String(p.settingsPin).trim();
+          }
 
           isUsingDemoData = false;
           prefs.lastSyncAt = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -1317,16 +1647,161 @@ create policy "Allow anon all kasir_cloud_state"
     }
 
     // =========================================================================
-    // SUPABASE MODAL ACTIONS
+    // SUPABASE MODAL ACTIONS & PASSWORD LOCK
     // =========================================================================
+    function applySettingsLockUiState() {
+      const gate = document.getElementById('sbSettingsLockGate');
+      const body = document.getElementById('sbSettingsUnlockedBody');
+      const footer = document.getElementById('sbSettingsActionFooter');
+      const errMsg = document.getElementById('sbUnlockErrorMsg');
+
+      if (gate) gate.classList.toggle('hidden', isSettingsUnlockedInModal);
+      if (body) body.classList.toggle('hidden', !isSettingsUnlockedInModal);
+      if (footer) {
+        footer.classList.toggle('hidden', !isSettingsUnlockedInModal);
+        footer.classList.toggle('flex', isSettingsUnlockedInModal);
+      }
+      if (errMsg && isSettingsUnlockedInModal) {
+        errMsg.classList.add('hidden');
+        errMsg.textContent = '';
+      }
+    }
+
+    function unlockSupabaseSettings() {
+      const inp = document.getElementById('sbUnlockPasswordInput');
+      const errMsg = document.getElementById('sbUnlockErrorMsg');
+      const entered = String(inp?.value || '').trim();
+      const expected = String(prefs.settingsPin || DEFAULT_SETTINGS_PIN).trim() || DEFAULT_SETTINGS_PIN;
+
+      if (entered === expected) {
+        isSettingsUnlockedInModal = true;
+        if (inp) inp.value = '';
+        applySettingsLockUiState();
+        showToast('Password/PIN benar — setelan Supabase dibuka', 'success');
+      } else {
+        isSettingsUnlockedInModal = false;
+        applySettingsLockUiState();
+        if (errMsg) {
+          errMsg.textContent = '❌ Password / PIN salah! Coba lagi.';
+          errMsg.classList.remove('hidden');
+        }
+        inp?.focus();
+      }
+    }
+
+    function lockSupabaseSettings() {
+      isSettingsUnlockedInModal = false;
+      const inp = document.getElementById('sbUnlockPasswordInput');
+      if (inp) inp.value = '';
+      applySettingsLockUiState();
+      showToast('Setelan Supabase dikunci kembali', 'info');
+    }
+
+    function handleSbUnlockKeydown(event) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        unlockSupabaseSettings();
+      }
+    }
+
+    function resolveUpdatedSettingsPin() {
+      const pinInp = document.getElementById('modalSettingsPinInput');
+      const rawPin = String(pinInp?.value || '').trim();
+      if (!rawPin) {
+        return String(prefs.settingsPin || DEFAULT_SETTINGS_PIN).trim() || DEFAULT_SETTINGS_PIN;
+      }
+      return rawPin;
+    }
+
+    function previewThemeSelection() {
+      const sel = document.getElementById('modalThemeModeSelect');
+      if (!sel) return;
+      const effective = resolveEffectiveTheme(sel.value);
+      document.documentElement.setAttribute('data-theme', effective);
+    }
+
+    function updateModalLogoPreview() {
+      const box = document.getElementById('modalLogoPreviewBox');
+      const logoVal = document.getElementById('modalStoreLogoInput')?.value || '';
+      const storeName = document.getElementById('modalStoreNameInput')?.value || 'Al-HAJJ_kasir.pro';
+      renderLogoIntoElement(box, logoVal, storeName);
+    }
+
+    function resetModalLogoDefault() {
+      const inp = document.getElementById('modalStoreLogoInput');
+      if (inp) inp.value = '';
+      updateModalLogoPreview();
+    }
+
+    function handleLogoFileUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      if (file.size > 350 * 1024) {
+        showToast('Ukuran gambar logo sebaiknya ≤ 350KB agar ringan di Cloud', 'warn');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const inp = document.getElementById('modalStoreLogoInput');
+        if (inp && typeof e.target?.result === 'string') {
+          inp.value = e.target.result;
+          updateModalLogoPreview();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function collectStoreIdentityFromModal() {
+      const prev = cloudData.storeIdentity || {};
+      const storeName = (document.getElementById('modalStoreNameInput')?.value || '').trim() || 'Al-HAJJ_kasir.pro';
+      const storeTagline = (document.getElementById('modalStoreTaglineInput')?.value || '').trim() || 'POS Toko Sembako & Supabase Cloud';
+      const appLogoDataUrl = (document.getElementById('modalStoreLogoInput')?.value || '').trim();
+
+      return {
+        ...prev,
+        storeName,
+        storeTagline,
+        appLogoDataUrl
+      };
+    }
+
+    function refreshDirectShareLinkPreview() {
+      const inpUrl = document.getElementById('modalSbUrl');
+      const inpKey = document.getElementById('modalSbKey');
+      const inpStore = document.getElementById('modalSbStoreKey');
+      const preview = document.getElementById('modalShareLinkPreview');
+      const anchor = document.getElementById('directShareLinkAnchor');
+
+      const link = buildDirectShareUrl(
+        inpUrl ? inpUrl.value : prefs.sbUrl,
+        inpKey ? inpKey.value : prefs.sbKey,
+        inpStore ? inpStore.value : prefs.storeKey
+      );
+      if (preview) preview.value = link;
+      if (anchor) anchor.href = link;
+    }
+
     function openSupabaseModal() {
+      const ident = cloudData.storeIdentity || {};
+      isSettingsUnlockedInModal = false;
+      document.getElementById('sbUnlockPasswordInput').value = '';
       document.getElementById('modalSbUrl').value = prefs.sbUrl || '';
       document.getElementById('modalSbKey').value = prefs.sbKey || '';
       document.getElementById('modalSbStoreKey').value = prefs.storeKey || DEFAULT_STORE_KEY;
+      document.getElementById('modalThemeModeSelect').value = prefs.theme || 'light';
+      document.getElementById('modalSettingsPinInput').value = prefs.settingsPin || DEFAULT_SETTINGS_PIN;
+      document.getElementById('modalStoreNameInput').value = ident.storeName || 'Al-HAJJ_kasir.pro';
+      document.getElementById('modalStoreTaglineInput').value = ident.storeTagline || 'POS Toko Sembako & Supabase Cloud';
+      document.getElementById('modalStoreLogoInput').value = ident.appLogoDataUrl || ident.logo || '';
       document.getElementById('modalSbAutoSync').checked = Boolean(prefs.autoSync);
       document.getElementById('modalSqlTextarea').value = SUPABASE_SQL_SCRIPT;
       document.getElementById('modalSbTestResult').classList.add('hidden');
+      applySettingsLockUiState();
+      updateModalLogoPreview();
+      refreshDirectShareLinkPreview();
+      updatePersistenceIndicators();
       document.getElementById('supabaseConfigModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('sbUnlockPasswordInput')?.focus(), 50);
     }
 
     function toggleModalKeyVisibility() {
@@ -1371,33 +1846,181 @@ create policy "Allow anon all kasir_cloud_state"
     }
 
     function saveSupabaseConfigFromModal() {
+      if (!isSettingsUnlockedInModal) {
+        showToast('Buka kunci password/PIN setelan terlebih dahulu', 'warn');
+        return;
+      }
       prefs.sbUrl = (document.getElementById('modalSbUrl').value || '').trim().replace(/\/+$/, '');
       prefs.sbKey = (document.getElementById('modalSbKey').value || '').trim();
       prefs.storeKey = (document.getElementById('modalSbStoreKey').value || '').trim() || DEFAULT_STORE_KEY;
+      prefs.theme = document.getElementById('modalThemeModeSelect').value || 'light';
+      prefs.settingsPin = resolveUpdatedSettingsPin();
       prefs.autoSync = Boolean(document.getElementById('modalSbAutoSync').checked);
+
+      const nextIdentity = collectStoreIdentityFromModal();
+      cloudData.storeIdentity = nextIdentity;
+      prefs.savedStoreIdentity = { ...nextIdentity };
+
       document.getElementById('autoSyncToggle').checked = prefs.autoSync;
+      applyTheme();
       savePrefs();
       configureAutoSyncInterval();
       syncStoreHeaderIdentity();
+      renderCharts();
       closeModal('supabaseConfigModal');
       pullCloudData(true);
     }
 
+    async function saveAndSyncConfigToCloud() {
+      if (!isSettingsUnlockedInModal) {
+        showToast('Buka kunci password/PIN setelan terlebih dahulu', 'warn');
+        return;
+      }
+      const nextUrl = (document.getElementById('modalSbUrl').value || '').trim().replace(/\/+$/, '');
+      const nextKey = (document.getElementById('modalSbKey').value || '').trim();
+      const nextStore = (document.getElementById('modalSbStoreKey').value || '').trim() || DEFAULT_STORE_KEY;
+      const nextTheme = document.getElementById('modalThemeModeSelect').value || 'light';
+      const nextPin = resolveUpdatedSettingsPin();
+      const nextAuto = Boolean(document.getElementById('modalSbAutoSync').checked);
+      const nextIdentity = collectStoreIdentityFromModal();
+
+      if (!nextUrl || !nextKey) {
+        showToast('Isi Supabase URL dan Anon Public Key terlebih dahulu', 'warn');
+        return;
+      }
+
+      prefs.sbUrl = nextUrl;
+      prefs.sbKey = nextKey;
+      prefs.storeKey = nextStore;
+      prefs.theme = nextTheme;
+      prefs.settingsPin = nextPin;
+      prefs.autoSync = nextAuto;
+      prefs.savedStoreIdentity = { ...nextIdentity };
+      cloudData.storeIdentity = { ...nextIdentity };
+
+      document.getElementById('autoSyncToggle').checked = prefs.autoSync;
+      applyTheme();
+      savePrefs();
+      configureAutoSyncInterval();
+      syncStoreHeaderIdentity();
+      renderCharts();
+
+      const client = getSupabaseClient();
+      if (!client) {
+        showToast('Client Supabase tidak dapat diinisialisasi', 'error');
+        return;
+      }
+
+      updateConnectionBadge('syncing');
+      try {
+        const configKey = buildConfigRecordKey(nextStore);
+        const configPayload = {
+          configVersion: 2,
+          storeKey: nextStore,
+          sbUrl: nextUrl,
+          sbKey: nextKey,
+          theme: nextTheme,
+          settingsPin: nextPin,
+          storeIdentity: nextIdentity,
+          autoSync: nextAuto,
+          shareLink: buildDirectShareUrl(nextUrl, nextKey, nextStore),
+          updatedBy: 'Al-HAJJ_kasir.pro Dashboard',
+          syncedAt: new Date().toISOString()
+        };
+
+        const { error: cfgErr } = await client
+          .from('kasir_cloud_state')
+          .upsert({
+            store_key: configKey,
+            updated_at: new Date().toISOString(),
+            payload: configPayload
+          }, { onConflict: 'store_key' });
+
+        if (cfgErr) {
+          updateConnectionBadge('error', 'Gagal Sync Config');
+          showToast(`Gagal sync setelan ke cloud: ${cfgErr.message}`, 'error');
+          return;
+        }
+
+        // Also persist storeIdentity & dashboardTheme inside main store payload if record exists
+        const { data: existingMain } = await client
+          .from('kasir_cloud_state')
+          .select('payload')
+          .eq('store_key', nextStore)
+          .maybeSingle();
+
+        if (existingMain && existingMain.payload && typeof existingMain.payload === 'object') {
+          const updatedMainPayload = {
+            ...existingMain.payload,
+            storeIdentity: {
+              ...(existingMain.payload.storeIdentity || {}),
+              ...nextIdentity
+            },
+            dashboardTheme: nextTheme
+          };
+          await client
+            .from('kasir_cloud_state')
+            .upsert({
+              store_key: nextStore,
+              updated_at: new Date().toISOString(),
+              payload: updatedMainPayload
+            }, { onConflict: 'store_key' });
+        }
+
+        const timeNow = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        prefs.cloudConfigSyncedAt = timeNow;
+        prefs.lastSyncAt = timeNow;
+        savePrefs();
+        syncStoreHeaderIdentity();
+        updateConnectionBadge('connected');
+
+        const box = document.getElementById('modalSbTestResult');
+        if (box) {
+          box.classList.remove('hidden');
+          box.innerHTML = `☁️ <span class="text-emerald-600 dark:text-emerald-400">Nama toko, logo, tema (${escapeHtml(nextTheme)}), dan kredensial Supabase tersimpan ke Cloud (${escapeHtml(configKey)})!</span>`;
+        }
+        showToast('Logo, nama, tema & kredensial tersimpan ke Cloud!', 'success');
+        await pullCloudData(false);
+      } catch (_) {
+        updateConnectionBadge('error', 'Jaringan Gagal');
+        showToast('Gagal menyimpan setelan ke cloud', 'error');
+      }
+    }
+
     function copySqlScript() {
-      navigator.clipboard?.writeText(SUPABASE_SQL_SCRIPT);
-      showToast('Skrip SQL tabel kasir_cloud_state disalin!', 'success');
+      copyTextSafely(SUPABASE_SQL_SCRIPT).then((copied) => {
+        if (copied) {
+          showToast('Skrip SQL tabel kasir_cloud_state disalin!', 'success');
+        } else {
+          showToast('Silakan blok dan salin manual dari kotak SQL', 'warn');
+        }
+      });
     }
 
     function copyShareableDashboardUrl() {
-      const baseHref = window.location.href.split('?')[0].split('#')[0];
-      const u = new URL(baseHref);
-      if (prefs.sbUrl && prefs.sbKey) {
-        u.searchParams.set('sb_url', prefs.sbUrl);
-        u.searchParams.set('sb_key', prefs.sbKey);
-        u.searchParams.set('store', prefs.storeKey || DEFAULT_STORE_KEY);
+      const inpUrl = document.getElementById('modalSbUrl');
+      const inpKey = document.getElementById('modalSbKey');
+      const inpStore = document.getElementById('modalSbStoreKey');
+
+      const finalUrl = inpUrl ? inpUrl.value.trim() : prefs.sbUrl;
+      const finalKey = inpKey ? inpKey.value.trim() : prefs.sbKey;
+      const finalStore = inpStore ? inpStore.value.trim() : prefs.storeKey;
+
+      const shareUrl = buildDirectShareUrl(finalUrl, finalKey, finalStore);
+      const previewInput = document.getElementById('modalShareLinkPreview');
+      if (previewInput) {
+        previewInput.value = shareUrl;
+        previewInput.focus();
+        previewInput.select();
       }
-      navigator.clipboard?.writeText(u.toString());
-      showToast('Tautan Dashboard Online disalin ke clipboard!', 'success');
+
+      copyTextSafely(shareUrl).then((copied) => {
+        if (copied) {
+          showToast('Link langsung siap buka disalin ke clipboard!', 'success');
+        } else {
+          showToast('Link sudah terpilih di kolom — tekan Ctrl+C / Cmd+C untuk menyalin', 'info');
+        }
+      });
     }
 
     // =========================================================================
@@ -1568,6 +2191,7 @@ create policy "Allow anon all kasir_cloud_state"
       renderOverviewTab(m);
       renderOnlineOrdersTab();
       renderSalesAndCashflowTab(m);
+      renderCashflowDedicatedTab(m);
       renderProductsTab();
       renderOpnameTab();
       renderCustomersTab();
@@ -2049,37 +2673,142 @@ create policy "Allow anon all kasir_cloud_state"
           }).join('');
     }
 
+    function renderCashflowDedicatedTab(m = null) {
+      const metrics = m || computeFilteredMetrics();
+      const q = (document.getElementById('globalSearchInput')?.value || '').trim().toLowerCase();
+
+      const drawerNetEl = document.getElementById('cfTabDrawerNetBadge');
+      const digitalNetEl = document.getElementById('cfTabDigitalNetBadge');
+      if (drawerNetEl) drawerNetEl.textContent = formatRp(metrics.netCashInDrawer);
+      if (digitalNetEl) digitalNetEl.textContent = formatRp(metrics.netDigitalBalance);
+
+      const drawerRows = [];
+      (metrics.txList || [])
+        .filter(tx => (tx.paymentMethod || 'Tunai') === 'Tunai')
+        .forEach(tx => {
+          drawerRows.push({
+            title: `Penjualan Tunai (${tx.invoiceNo || 'NOTA'})`,
+            sub: `${tx.customerName || 'Pelanggan Umum'} • ${new Date(tx.createdAt).toLocaleString('id-ID')}`,
+            amount: Number(tx.total || 0),
+            positive: true
+          });
+        });
+      (metrics.cfList || [])
+        .filter(cf => !isDigitalChannel(cf.channel))
+        .forEach(cf => {
+          drawerRows.push({
+            title: `${cf.type === 'in' ? 'Kas Masuk Tunai' : 'Kas Keluar Tunai'}: ${cf.note || cf.category || 'Kas'}`,
+            sub: `${cf.category || 'Kas'} • ${new Date(cf.createdAt).toLocaleString('id-ID')}`,
+            amount: Number(cf.amount || 0),
+            positive: cf.type === 'in'
+          });
+        });
+
+      const filteredDrawer = drawerRows.filter(r =>
+        !q || r.title.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q)
+      );
+
+      const drawerLedger = document.getElementById('cashflowDrawerLedger');
+      if (drawerLedger) {
+        drawerLedger.innerHTML = filteredDrawer.length === 0
+          ? `<div class="dash-pill p-6 rounded-xl text-center text-xs text-[var(--text-muted)]">Belum ada mutasi laci tunai pada periode ini.</div>`
+          : filteredDrawer.map(r => `
+              <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold truncate">${escapeHtml(r.title)}</div>
+                  <div class="text-[10px] font-mono-num text-[var(--text-muted)] truncate">${escapeHtml(r.sub)}</div>
+                </div>
+                <span class="text-xs font-black font-mono-num shrink-0 ${r.positive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
+                  ${r.positive ? '+' : '-'}${formatRp(r.amount)}
+                </span>
+              </div>
+            `).join('');
+      }
+
+      const digitalRows = [];
+      (metrics.txList || [])
+        .filter(tx => isDigitalChannel(tx.paymentMethod))
+        .forEach(tx => {
+          digitalRows.push({
+            title: `${tx.paymentMethod} (${tx.invoiceNo || 'NOTA'})`,
+            sub: `${tx.customerName || 'Pelanggan Umum'} • ${new Date(tx.createdAt).toLocaleString('id-ID')}`,
+            amount: Number(tx.total || 0),
+            positive: true
+          });
+        });
+      (metrics.cfList || [])
+        .filter(cf => isDigitalChannel(cf.channel))
+        .forEach(cf => {
+          digitalRows.push({
+            title: `${cf.type === 'in' ? 'Kas Masuk' : 'Kas Keluar'} ${cf.channel}: ${cf.note || cf.category || 'Non-Tunai'}`,
+            sub: `${cf.channel} • ${new Date(cf.createdAt).toLocaleString('id-ID')}`,
+            amount: Number(cf.amount || 0),
+            positive: cf.type === 'in'
+          });
+        });
+
+      const filteredDigital = digitalRows.filter(r =>
+        !q || r.title.toLowerCase().includes(q) || r.sub.toLowerCase().includes(q)
+      );
+
+      const digitalLedger = document.getElementById('cashflowDigitalLedger');
+      if (digitalLedger) {
+        digitalLedger.innerHTML = filteredDigital.length === 0
+          ? `<div class="dash-pill p-6 rounded-xl text-center text-xs text-[var(--text-muted)]">Belum ada mutasi QRIS / Transfer pada periode ini.</div>`
+          : filteredDigital.map(r => `
+              <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold truncate">${escapeHtml(r.title)}</div>
+                  <div class="text-[10px] font-mono-num text-[var(--text-muted)] truncate">${escapeHtml(r.sub)}</div>
+                </div>
+                <span class="text-xs font-black font-mono-num shrink-0 ${r.positive ? 'text-sky-600 dark:text-sky-400' : 'text-rose-600 dark:text-rose-400'}">
+                  ${r.positive ? '+' : '-'}${formatRp(r.amount)}
+                </span>
+              </div>
+            `).join('');
+      }
+    }
+
     function openTxDetailModal(txId) {
       const tx = (cloudData.transactions || []).find(t => t.id === txId);
       if (!tx) return;
 
-      document.getElementById('txModalInvoice').textContent = tx.invoiceNo || 'NOTA';
-      document.getElementById('txModalMeta').textContent = `${tx.customerName || 'Pelanggan Umum'} • ${new Date(tx.createdAt).toLocaleString('id-ID')}`;
+      document.getElementById('txModalInvoice').textContent = tx.invoiceNo || 'INV-000000';
+      document.getElementById('txModalMeta').textContent =
+        `${new Date(tx.createdAt || Date.now()).toLocaleString('id-ID')} • Kasir: ${tx.cashierName || 'Admin'} • Plg: ${tx.customerName || 'Pelanggan Umum'}`;
 
-      document.getElementById('txModalItemsList').innerHTML = (tx.items || []).map(it => `
-        <div class="dash-pill p-2.5 rounded-xl flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-bold truncate">${escapeHtml(it.name)}</div>
-            <div class="text-[11px] font-mono-num text-[var(--text-muted)]">${it.qty} x ${formatRp(it.unitPrice)}</div>
-          </div>
-          <span class="font-mono-num font-extrabold shrink-0">${formatRp(Number(it.unitPrice || 0) * Number(it.qty || 1))}</span>
-        </div>
-      `).join('');
+      document.getElementById('txModalItemsList').innerHTML = (tx.items || []).length === 0
+        ? `<div class="dash-pill p-2.5 rounded-xl text-center text-[var(--text-muted)]">Tidak ada rincian barang.</div>`
+        : (tx.items || []).map(it => {
+            const lineTotal = Number(it.unitPrice || 0) * Number(it.qty || 1);
+            return `
+              <div class="dash-pill p-2 rounded-xl flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-bold truncate">${escapeHtml(it.name)}</div>
+                  <div class="text-[10px] font-mono-num text-[var(--text-muted)]">${it.qty} ${escapeHtml(it.unit || 'pcs')} × ${formatRp(it.unitPrice || 0)}</div>
+                </div>
+                <span class="font-mono-num font-bold shrink-0">${formatRp(lineTotal)}</span>
+              </div>
+            `;
+          }).join('');
 
-      document.getElementById('txModalSubtotal').textContent = formatRp(tx.subtotal ?? tx.total);
+      document.getElementById('txModalSubtotal').textContent = formatRp(tx.subtotal ?? tx.total ?? 0);
       document.getElementById('txModalDiscount').textContent = `- ${formatRp(tx.discount || 0)}`;
-      document.getElementById('txModalTotal').textContent = formatRp(tx.total);
+      document.getElementById('txModalTotal').textContent = formatRp(tx.total || 0);
       document.getElementById('txModalMethod').textContent = tx.paymentMethod || 'Tunai';
 
-      const ptBox = document.getElementById('txModalPointsInfo');
-      if (Number(tx.pointsEarned || 0) > 0 || Number(tx.pointsRedeemed || 0) > 0) {
-        ptBox.classList.remove('hidden');
-        ptBox.innerHTML = `
-          <span>⭐ Poin: +${tx.pointsEarned || 0} / -${tx.pointsRedeemed || 0}</span>
-          <span class="font-mono-num">Saldo: ${tx.customerPointsAfter ?? '-'} pt</span>
+      const ptsBox = document.getElementById('txModalPointsInfo');
+      const earned = Number(tx.pointsEarned || 0);
+      const redeemed = Number(tx.pointsRedeemed || 0);
+      if (earned > 0 || redeemed > 0) {
+        ptsBox.classList.remove('hidden');
+        ptsBox.innerHTML = `
+          <span>Poin: ${redeemed > 0 ? `-${redeemed} pt ` : ''}${earned > 0 ? `+${earned} pt` : ''}</span>
+          <span>Saldo Akhir: ${Number(tx.customerPointsAfter ?? 0)} pt</span>
         `;
       } else {
-        ptBox.classList.add('hidden');
+        ptsBox.classList.add('hidden');
+        ptsBox.innerHTML = '';
       }
 
       document.getElementById('txDetailModal').classList.remove('hidden');
@@ -2292,6 +3021,9 @@ create policy "Allow anon all kasir_cloud_state"
 
       if (prefs.sbUrl && prefs.sbKey) {
         updateConnectionBadge('ready');
+        if (hydratedFromUrlOnBoot) {
+          showToast('Kredensial Supabase dari link dimuat & disimpan ke perangkat ini', 'success');
+        }
         pullCloudData(false);
       } else {
         updateConnectionBadge('unconfigured');
