@@ -507,9 +507,9 @@
         </div>
         <div class="my-0.5 min-w-0">
           <div id="kpiNetProfit" class="text-sm sm:text-base font-black font-mono-num text-emerald-600 dark:text-emerald-400 truncate leading-tight">Rp 0</div>
-          <div id="kpiGrossProfitHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Laba Kotor: Rp 0</div>
+          <div id="kpiGrossProfitHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Omzet − HPP</div>
         </div>
-        <span class="text-[10px] text-[var(--text-muted)]">Omzet − HPP ± Kas</span>
+        <span class="text-[10px] text-[var(--text-muted)]">Omzet − HPP</span>
       </div>
 
       <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
@@ -613,66 +613,9 @@
             <div id="digitalTransferAllRp" class="text-xs font-black font-mono-num text-indigo-600 dark:text-indigo-400 truncate mt-0.5">Rp 0</div>
           </div>
           <div class="dash-pill p-2 rounded-xl">
-        <div class="text-[9.5px] text-[var(--text-muted)]">Kas Non-Tunai</div>
-        <div id="digitalCashflowNetRp" class="text-xs font-black font-mono-num truncate mt-0.5">Rp 0</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- TABS -->
-<nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="mainTabsNav">
-      <button type="button" data-maintab="overview" onclick="switchMainTab('overview')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold btn-gradient shrink-0">
-        📊 Ringkasan
-      </button>
-      <button type="button" data-maintab="online" onclick="switchMainTab('online')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0 flex items-center gap-1.5">
-        <span>🛍️ Pesanan Online</span>
-        <span id="tabOnlineNewBadge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9.5px] font-mono-num">0</span>
-      </button>
-      <button type="button" data-maintab="sales" onclick="switchMainTab('sales')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
-        🧾 Nota Penjualan
-      </button>
-      <button type="button" data-maintab="cashflow" onclick="switchMainTab('cashflow')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
-        💵 Arus Kas & Laci
-      </button>
-      <button type="button" data-maintab="products" onclick="switchMainTab('products')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
-        📦 Produk & Stok
-      </button>
-      <button type="button" data-maintab="opname" onclick="switchMainTab('opname')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
-        📋 Stok Opname
-      </button>
-      <button type="button" data-maintab="customers" onclick="switchMainTab('customers')" class="maintab-btn px-3 py-1.5 rounded-xl text-[11px] font-extrabold dash-pill shrink-0">
-        👥 Pelanggan & Poin
-      </button>
-    </nav>
-
-    <!-- TAB 1: OVERVIEW -->
-    <section id="tab-overview" class="tab-panel space-y-3">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div class="dash-card p-3.5 sm:p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-extrabold">🛍️ Pesanan Online Terbaru</h3>
-            <button type="button" onclick="switchMainTab('online')" class="text-[10.5px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Kelola semua ›</button>
+            <div class="text-[9.5px] text-[var(--text-muted)]">Kas Non-Tunai</div>
+            <div id="digitalCashflowNetRp" class="text-xs font-black font-mono-num truncate mt-0.5">Rp 0</div>
           </div>
-          <div id="overviewRecentOnlineList" class="space-y-2"></div>
-        </div>
-
-        <div class="dash-card p-3.5 sm:p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-extrabold">⚠️ Stok Menipis / Kritis</h3>
-            <button type="button" onclick="switchMainTab('products')" class="text-[10.5px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Lihat stok ›</button>
-          </div>
-          <div id="overviewLowStockList" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-        <div class="dash-card p-3.5 sm:p-4 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs sm:text-sm font-extrabold">🧾 Nota Penjualan Terakhir</h3>
-            <button type="button" onclick="switchMainTab('sales')" class="text-[10.5px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Semua nota ›</button>
-          </div>
-          <div id="overviewRecentSalesList" class="space-y-2"></div>
         </div>
       </div>
     </section>
@@ -916,6 +859,7 @@
                 <th class="py-2 px-3">Kategori</th>
                 <th class="py-2 px-3 text-right">HPP</th>
                 <th class="py-2 px-3 text-right">Harga Jual</th>
+                <th class="py-2 px-3 text-right">Laba Bersih</th>
                 <th class="py-2 px-3 text-right">Stok</th>
                 <th class="py-2 px-3 text-center">Status</th>
               </tr>
@@ -1131,10 +1075,7 @@
 
           <div class="flex flex-wrap gap-1.5 pt-1">
             <button type="button" onclick="saveSupabaseConfigOnly()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold dash-pill">
-              💾 Simpan Lokal (Tanpa Push)
-            </button>
-            <button type="button" onclick="autoPullFromCloudInModal()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold dash-pill text-sky-700 dark:text-sky-300">
-              ⬇️ Auto Pull Cloud
+              💾 Simpan Lokal
             </button>
             <button type="button" onclick="saveConfigToCloudAndLocal()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold btn-gradient">
               ☁️ Simpan Setelan ke Cloud
@@ -1534,6 +1475,14 @@ with check (true);`;
       showToast(`Background: ${draftBgThemeInModal}`, 'info');
     }
 
+    function previewThemeSelection() {
+      const mode = document.getElementById('modalThemeModeSelect')?.value || 'light';
+      prefs.theme = mode;
+      savePrefs();
+      applyTheme();
+      renderDashboard();
+    }
+
     function renderLogoIntoContainer(container, logoVal, fallbackName) {
       if (!container) return;
       const val = String(logoVal || '').trim();
@@ -1748,20 +1697,9 @@ with check (true);`;
 
     function saveSupabaseConfigOnly() {
       if (!readFormIntoConfig()) return;
-      showToast('URL & setelan tersimpan lokal (tidak langsung push ke cloud). Klik Auto Pull Cloud untuk ambil data/setelan.', 'success');
-    }
-
-    async function autoPullFromCloudInModal() {
-      if (!readFormIntoConfig()) return;
-      if (!sbConfig.url || !sbConfig.anonKey) {
-        showToast('Isi Supabase URL & Anon Key terlebih dahulu sebelum Auto Pull.', 'warn');
-        return;
-      }
-
-      showToast('Mengambil setelan & data dari Cloud...', 'info');
-      await pullCloudData(true);
-      if (isSettingsUnlocked) {
-        populateSettingsFields();
+      showToast('Setelan tersimpan di perangkat ini.', 'success');
+      if (sbConfig.url && sbConfig.anonKey) {
+        pullCloudData(false);
       }
     }
 
@@ -2285,6 +2223,80 @@ with check (true);`;
       return String(text || '').toLowerCase().includes(q);
     }
 
+    function extractNumericField(obj, keys) {
+      if (!obj || typeof obj !== 'object') return 0;
+      for (const k of keys) {
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
+          const val = Number(obj[k]);
+          if (!Number.isNaN(val) && val > 0) return val;
+        }
+      }
+      return 0;
+    }
+
+    const HPP_FIELD_KEYS = [
+      'hpp', 'hppPrice', 'hargaBeli', 'harga_beli', 'buyPrice', 'buy_price',
+      'purchasePrice', 'purchase_price', 'hargaModal', 'harga_modal',
+      'modal', 'cost', 'costPrice', 'cost_price', 'basePrice', 'base_price'
+    ];
+
+    const TX_TOTAL_HPP_KEYS = [
+      'hppTotal', 'totalHpp', 'total_hpp', 'hpp', 'modalTotal', 'totalModal',
+      'total_modal', 'totalCost', 'costTotal', 'totalBuyPrice'
+    ];
+
+    function resolveProductUnitHpp(product) {
+      return extractNumericField(product, HPP_FIELD_KEYS);
+    }
+
+    function resolveTxHpp(tx) {
+      if (!tx || typeof tx !== 'object') return 0;
+      const directHpp = extractNumericField(tx, TX_TOTAL_HPP_KEYS);
+      if (directHpp > 0) return directHpp;
+
+      const items = Array.isArray(tx.items)
+        ? tx.items
+        : (Array.isArray(tx.cart) ? tx.cart : (Array.isArray(tx.details) ? tx.details : []));
+      if (!items.length) return 0;
+
+      const productHppById = new Map();
+      const productHppByName = new Map();
+      (cloudPayload.products || []).forEach(p => {
+        const pHpp = resolveProductUnitHpp(p);
+        if (pHpp > 0) {
+          if (p.id != null) productHppById.set(String(p.id), pHpp);
+          if (p.sku) productHppById.set(String(p.sku), pHpp);
+          if (p.barcode) productHppById.set(String(p.barcode), pHpp);
+          if (p.name) productHppByName.set(String(p.name).trim().toLowerCase(), pHpp);
+        }
+      });
+
+      return items.reduce((sum, it) => {
+        const qty = Number(it.qty ?? it.quantity ?? it.jumlah ?? 1) || 1;
+        // Cek apakah item menyimpan total HPP baris atau HPP satuan
+        const lineTotalHpp = extractNumericField(it, ['totalHpp', 'hppTotal', 'subtotalHpp', 'totalModal', 'totalCost']);
+        if (lineTotalHpp > 0) return sum + lineTotalHpp;
+
+        let unitHpp = extractNumericField(it, HPP_FIELD_KEYS);
+        if (unitHpp <= 0) {
+          const lookupIds = [it.productId, it.product_id, it.id, it.sku, it.barcode].filter(v => v != null);
+          for (const lid of lookupIds) {
+            if (productHppById.has(String(lid))) {
+              unitHpp = productHppById.get(String(lid));
+              break;
+            }
+          }
+        }
+        if (unitHpp <= 0) {
+          const itemName = String(it.name ?? it.productName ?? it.title ?? '').trim().toLowerCase();
+          if (itemName && productHppByName.has(itemName)) {
+            unitHpp = productHppByName.get(itemName);
+          }
+        }
+        return sum + unitHpp * qty;
+      }, 0);
+    }
+
     function computeFilteredMetrics() {
       const txs = (cloudPayload.transactions || []).filter(t => isWithinPeriod(t.createdAt));
       const cfs = (cloudPayload.cashflow || []).filter(c => isWithinPeriod(c.createdAt));
@@ -2301,7 +2313,7 @@ with check (true);`;
 
       txs.forEach(t => {
         const total = Number(t.total) || 0;
-        const hpp = Number(t.hppTotal) || 0;
+        const hpp = resolveTxHpp(t);
         const pm = String(t.paymentMethod || 'CASH').toUpperCase();
         omzet += total;
         hppTotal += hpp;
@@ -2349,8 +2361,9 @@ with check (true);`;
       const drawerCashNet = cashSales + drawerCashIn - drawerCashOut;
       const digitalSalesTotal = qrisSales + transferSales;
       const digitalNet = digitalSalesTotal + digitalCashNet;
+      // Laba Bersih = Omzet - HPP
       const grossProfit = omzet - hppTotal;
-      const netProfit = grossProfit + cashInAll - cashOutAll;
+      const netProfit = omzet - hppTotal;
 
       const receivables = (cloudPayload.customers || []).reduce((acc, c) => acc + (Number(c.debt) || 0), 0);
       const debtorCount = (cloudPayload.customers || []).filter(c => (Number(c.debt) || 0) > 0).length;
@@ -2397,8 +2410,10 @@ with check (true);`;
       document.getElementById('kpiOnlineCountSub').textContent = `Order online: ${formatNumber(m.onlineCount)}`;
       document.getElementById('kpiSalesOmzet').textContent = formatRp(m.omzet);
       document.getElementById('kpiHppHint').textContent = `HPP: ${formatRp(m.hppTotal)}`;
-      document.getElementById('kpiNetProfit').textContent = formatRp(m.netProfit);
-      document.getElementById('kpiGrossProfitHint').textContent = `Laba Kotor: ${formatRp(m.grossProfit)}`;
+      const kpiNetProfitEl = document.getElementById('kpiNetProfit');
+      kpiNetProfitEl.textContent = formatRp(m.netProfit);
+      kpiNetProfitEl.className = `text-sm sm:text-base font-black font-mono-num truncate leading-tight ${m.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
+      document.getElementById('kpiGrossProfitHint').textContent = `${formatRp(m.omzet)} − ${formatRp(m.hppTotal)}`;
       document.getElementById('kpiCashOut').textContent = formatRp(m.cashOutAll);
       document.getElementById('kpiCashInHint').textContent = `Masuk lain: ${formatRp(m.cashInAll)}`;
       document.getElementById('kpiReceivables').textContent = formatRp(m.receivables);
@@ -2623,7 +2638,7 @@ with check (true);`;
       }
 
       tbody.innerHTML = rows.map(t => {
-        const profit = (Number(t.total) || 0) - (Number(t.hppTotal) || 0);
+        const profit = (Number(t.total) || 0) - resolveTxHpp(t);
         return `
           <tr class="hover:bg-[var(--bg-subtle)]/50">
             <td class="py-2 px-3 font-mono-num font-bold">${escapeHtml(t.id)}</td>
@@ -2632,7 +2647,7 @@ with check (true);`;
             <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-md dash-pill text-[9.5px] font-bold">${escapeHtml(t.channel || 'POS')}</span></td>
             <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-md dash-pill text-[9.5px] font-bold">${escapeHtml(t.paymentMethod || 'CASH')}</span></td>
             <td class="py-2 px-3 text-right font-mono-num font-black text-pink-600 dark:text-pink-400">${formatRp(t.total)}</td>
-            <td class="py-2 px-3 text-right font-mono-num font-bold text-emerald-700 dark:text-emerald-400">${formatRp(profit)}</td>
+            <td class="py-2 px-3 text-right font-mono-num font-bold ${profit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatRp(profit)}</td>
             <td class="py-2 px-3 text-center">
               <button type="button" onclick="openTxDetailModal('${escapeHtml(t.id)}')" class="px-2 py-0.5 rounded-md dash-pill text-[10px] font-extrabold">Detail</button>
             </td>
@@ -2647,6 +2662,9 @@ with check (true);`;
       document.getElementById('txModalTitle').textContent = `Nota ${tx.id}`;
       document.getElementById('txModalSubtitle').textContent = `${formatDateTime(tx.createdAt)} • ${tx.customerName || 'Umum'} • ${tx.paymentMethod || 'CASH'}`;
 
+      const txHpp = resolveTxHpp(tx);
+      const txNetProfit = (Number(tx.total) || 0) - txHpp;
+
       const itemsHtml = (tx.items || []).length
         ? (tx.items || []).map(it => `
             <div class="flex items-center justify-between py-1.5 border-b border-[var(--border-soft)]">
@@ -2660,9 +2678,19 @@ with check (true);`;
 
       document.getElementById('txModalBody').innerHTML = `
         <div class="space-y-1">${itemsHtml}</div>
-        <div class="p-2.5 rounded-xl dash-pill flex items-center justify-between font-black">
-          <span>Total Nota</span>
-          <span class="font-mono-num text-pink-600 dark:text-pink-400">${formatRp(tx.total)}</span>
+        <div class="p-2.5 rounded-xl dash-pill space-y-1">
+          <div class="flex items-center justify-between font-black">
+            <span>Total Omzet Nota</span>
+            <span class="font-mono-num text-pink-600 dark:text-pink-400">${formatRp(tx.total)}</span>
+          </div>
+          <div class="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
+            <span>Total HPP</span>
+            <span class="font-mono-num">${formatRp(txHpp)}</span>
+          </div>
+          <div class="flex items-center justify-between font-extrabold border-t border-[var(--border-soft)] pt-1">
+            <span>Laba Bersih (Omzet − HPP)</span>
+            <span class="font-mono-num ${txNetProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatRp(txNetProfit)}</span>
+          </div>
         </div>`;
 
       document.getElementById('txDetailModal')?.classList.remove('hidden');
@@ -2729,21 +2757,25 @@ with check (true);`;
       document.getElementById('productSummaryBadge').textContent = `${rows.length} item`;
 
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-[var(--text-muted)]">Tidak ada produk sesuai filter.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-[var(--text-muted)]">Tidak ada produk sesuai filter.</td></tr>`;
         return;
       }
 
       tbody.innerHTML = rows.map(p => {
-        const stock = Number(p.stock) || 0;
-        const minStock = Number(p.minStock) || 5;
+        const hpp = resolveProductUnitHpp(p);
+        const price = Number(p.price ?? p.sellPrice ?? p.hargaJual ?? p.harga_jual ?? 0) || 0;
+        const unitNetProfit = price - hpp;
+        const stock = Number(p.stock ?? p.stok ?? 0) || 0;
+        const minStock = Number(p.minStock ?? p.min_stock ?? 5) || 5;
         const isLow = stock <= minStock;
         return `
           <tr>
             <td class="py-2 px-3 font-bold">${escapeHtml(p.name)}</td>
             <td class="py-2 px-3 font-mono-num text-[10px] text-[var(--text-muted)]">${escapeHtml(p.sku || '-')}</td>
             <td class="py-2 px-3 text-[10px]">${escapeHtml(p.category || '-')}</td>
-            <td class="py-2 px-3 text-right font-mono-num">${formatRp(p.hpp)}</td>
-            <td class="py-2 px-3 text-right font-mono-num font-bold">${formatRp(p.price)}</td>
+            <td class="py-2 px-3 text-right font-mono-num">${formatRp(hpp)}</td>
+            <td class="py-2 px-3 text-right font-mono-num font-bold">${formatRp(price)}</td>
+            <td class="py-2 px-3 text-right font-mono-num font-extrabold ${unitNetProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatRp(unitNetProfit)}</td>
             <td class="py-2 px-3 text-right font-mono-num font-black">${formatNumber(stock)}</td>
             <td class="py-2 px-3 text-center">
               <span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold ${isLow ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}">
