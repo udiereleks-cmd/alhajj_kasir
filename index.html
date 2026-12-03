@@ -1920,6 +1920,13 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
             <input id="pubCustomerName" type="text" placeholder="Nama Pemesan *" class="app-input px-3 py-2.5 font-semibold" />
             <input id="pubCustomerPhone" type="tel" placeholder="No. WhatsApp *" class="app-input px-3 py-2.5 font-mono-code" />
+            <div class="sm:col-span-2">
+              <label class="block text-[10px] font-bold text-[var(--text-secondary)] mb-1">Metode Pembayaran *</label>
+              <select id="pubPaymentMethod" class="w-full app-input px-3 py-2.5 font-extrabold">
+                <option value="Tunai">💵 Tunai (Bayar di Tempat / COD / Kasir)</option>
+                <option value="QRIS">📱 QRIS (Non-Tunai)</option>
+              </select>
+            </div>
             <input id="pubCustomerAddress" type="text" placeholder="Alamat Pengantaran / Ambil di Toko" class="sm:col-span-2 app-input px-3 py-2.5" />
           </div>
           <button type="button" onclick="submitPublicOnlineOrder()" class="w-full py-3 rounded-2xl btn-accent text-sm font-black">🚀 KIRIM PESANAN SEKARANG</button>
@@ -3492,14 +3499,12 @@ create policy "Allow anon all kasir_cloud_state"
         const total = Number(t.total || 0);
         const cashPaid = Number(t.cashPaid || 0);
 
-        if (method === 'Tunai') {
+        if (method === 'Tunai' || method === 'Online') {
           salesCashIn += total;
         } else if (method === 'QRIS') {
           salesQrisIn += total;
         } else if (method === 'Transfer') {
           salesTransferIn += total;
-        } else if (method === 'Online') {
-          salesOnlineIn += total;
         } else if (method === 'Kasbon') {
           if (cashPaid > 0) salesCashIn += Math.min(total, cashPaid);
         }
@@ -5203,14 +5208,16 @@ create policy "Allow anon all kasir_cloud_state"
       document.getElementById('onlineOrdersList').innerHTML = filtered.length === 0
         ? `<div class="col-span-full app-elevated p-5 text-center text-xs text-[var(--text-muted)]">Belum ada pesanan online pada status ini.</div>`
         : filtered.map(ord => {
-            const isConverted = Boolean(ord.convertedTxId || ord.status === 'Selesai');
+            const isFinished = Boolean(ord.convertedTxId || ord.status === 'Selesai');
             const linkedTx = ord.convertedTxId ? state.transactions.find(t => t.id === ord.convertedTxId) : null;
             return `
-            <div class="app-elevated p-3 space-y-2.5 text-xs border ${isConverted ? 'border-emerald-500/40' : 'border-[var(--border-subtle)]'}">
+            <div class="app-elevated p-3 space-y-2.5 text-xs border ${isFinished ? 'border-emerald-500/40' : 'border-[var(--border-subtle)]'}">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0">
                   <div class="font-black text-sm truncate">${escapeHtml(ord.customerName)} <span class="text-[11px] font-mono-code text-[var(--text-secondary)]">(${escapeHtml(ord.customerPhone || '-')})</span></div>
-                  <div class="text-[11px] text-[var(--text-secondary)] truncate">${escapeHtml(ord.address || 'Ambil di Toko')}</div>
+                  <div class="text-[11px] text-[var(--text-secondary)] truncate">
+                    <span class="font-extrabold ${ord.paymentMethod === 'QRIS' ? 'text-sky-600' : 'text-emerald-600'}">${ord.paymentMethod === 'QRIS' ? '📱 QRIS' : '💵 Tunai'}</span> • ${escapeHtml(ord.address || 'Ambil di Toko')}
+                  </div>
                 </div>
                 <span class="px-2.5 py-1 rounded-full text-[11px] font-black shrink-0 ${
                   ord.status === 'Baru' ? 'bg-pink-500/15 text-pink-600' :
@@ -5241,13 +5248,11 @@ create policy "Allow anon all kasir_cloud_state"
               <div class="flex items-center justify-between gap-2 pt-1">
                 <span class="font-black font-mono-code text-accent text-sm">${formatRp(ord.total)}</span>
                 <div class="flex items-center gap-1.5">
-                  ${isConverted
-                    ? `<button type="button" onclick="convertOnlineOrderToPosSale('${ord.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600/15 text-emerald-700 border border-emerald-500/35 font-extrabold flex items-center gap-1">
-                        <span>✔️</span><span>Sudah Jadi Nota${linkedTx ? ' (' + escapeHtml(linkedTx.invoiceNo) + ')' : ''}</span>
+                  ${isFinished
+                    ? `<button type="button" onclick="viewOnlineOrderReceipt('${ord.id}')" class="px-3 py-1.5 rounded-xl btn-accent font-extrabold flex items-center gap-1 shadow-sm">
+                        <span>🧾</span><span>Lihat Nota${linkedTx ? ' (' + escapeHtml(linkedTx.invoiceNo) + ')' : ''}</span>
                       </button>`
-                    : `<button type="button" onclick="convertOnlineOrderToPosSale('${ord.id}')" class="px-3 py-1.5 rounded-xl btn-accent font-extrabold flex items-center gap-1">
-                        <span>✅</span><span>Proses ke Nota POS</span>
-                      </button>`
+                    : `<span class="px-2.5 py-1 rounded-lg app-card text-[10px] font-bold text-[var(--text-muted)]">Klik <b>Selesai</b> untuk catat nota</span>`
                   }
                   <button type="button" onclick="deleteSingleOnlineOrder('${ord.id}')" class="px-2 py-1.5 rounded-xl bg-rose-500/15 text-rose-600 font-extrabold" title="Hapus Pesanan">🗑️</button>
                 </div>
@@ -5260,6 +5265,12 @@ create policy "Allow anon all kasir_cloud_state"
     function updateOnlineOrderStatus(orderId, newStatus) {
       const ord = state.onlineOrders.find(o => o.id === orderId);
       if (!ord) return;
+
+      if (newStatus === 'Selesai') {
+        completeOnlineOrderAndRecordTx(orderId, true);
+        return;
+      }
+
       if (ord.status === newStatus) {
         playSound('click');
         showStatusToast(`ℹ️ Status pesanan sudah "${newStatus}"`, false);
@@ -5273,26 +5284,27 @@ create policy "Allow anon all kasir_cloud_state"
       showStatusToast(`✅ Status pesanan ${ord.customerName} diubah ke "${newStatus}"`, false);
     }
 
-    function convertOnlineOrderToPosSale(orderId) {
+    function completeOnlineOrderAndRecordTx(orderId, openModalAfter = false) {
       const ord = state.onlineOrders.find(o => o.id === orderId);
-      if (!ord) return;
+      if (!ord) return null;
 
-      if (processingOnlineOrderIds.has(orderId) || ord.convertedTxId || ord.status === 'Selesai') {
-        playSound('warn');
-        const existingTx = ord.convertedTxId ? state.transactions.find(t => t.id === ord.convertedTxId) : null;
-        showStatusToast(
-          existingTx
-            ? `ℹ️ Transaksi sudah dilakukan (${existingTx.invoiceNo}) — tidak diproses dua kali!`
-            : `ℹ️ Transaksi pesanan ${ord.customerName} sudah dilakukan!`,
-          false
-        );
+      if (ord.convertedTxId) {
+        ord.status = 'Selesai';
+        const existingTx = state.transactions.find(t => t.id === ord.convertedTxId);
+        saveState();
+        renderOnlineOrdersModule();
+        updateGlobalBadges();
         if (existingTx) {
-          openReceiptModalById(existingTx.id);
+          playSound('item');
+          showStatusToast(`✅ Transaksi tercatat (${existingTx.invoiceNo})`, false);
+          if (openModalAfter) openReceiptModalById(existingTx.id);
+          return existingTx;
         }
-        return;
       }
 
+      if (processingOnlineOrderIds.has(orderId)) return null;
       processingOnlineOrderIds.add(orderId);
+
       try {
         let total = 0, totalModal = 0;
         const items = (ord.items || []).map(it => {
@@ -5314,10 +5326,11 @@ create policy "Allow anon all kasir_cloud_state"
 
         const txId = 'tx-' + Date.now();
         const invoiceNo = 'ONL-' + String(Date.now()).slice(-6);
+        const resolvedMethod = (ord.paymentMethod === 'QRIS') ? 'QRIS' : 'Tunai';
         const txObj = {
           id: txId, invoiceNo, createdAt: new Date().toISOString(),
           cashierName: isAdminMode() ? 'Admin (Online)' : 'Kasir (Online)', customerName: ord.customerName, customerPhone: ord.customerPhone || '',
-          paymentMethod: 'Online', items, subtotal: total, discount: 0, savings: 0, totalModal, total, cashPaid: total, change: 0, debtAdded: 0,
+          paymentMethod: resolvedMethod, items, subtotal: total, discount: 0, savings: 0, totalModal, total, cashPaid: total, change: 0, debtAdded: 0,
           pointsEarned, pointsRedeemed: 0, customerPointsAfter: 0
         };
 
@@ -5328,12 +5341,28 @@ create policy "Allow anon all kasir_cloud_state"
         playSound('checkout');
         saveState();
         renderOnlineOrdersModule();
+        renderHomeDashboard();
         updateGlobalBadges();
-        showStatusToast(`✅ Transaksi berhasil diproses ke Nota POS (${invoiceNo})!`, false);
-        openReceiptModalById(txObj.id);
+        showStatusToast(`✅ Pesanan Selesai! Transaksi berhasil dicatat (${invoiceNo})`, false);
+        if (openModalAfter) openReceiptModalById(txObj.id);
+        return txObj;
       } finally {
         setTimeout(() => processingOnlineOrderIds.delete(orderId), 1500);
       }
+    }
+
+    function viewOnlineOrderReceipt(orderId) {
+      const ord = state.onlineOrders.find(o => o.id === orderId);
+      if (!ord) return;
+      if (ord.convertedTxId) {
+        const existingTx = state.transactions.find(t => t.id === ord.convertedTxId);
+        if (existingTx) {
+          playSound('click');
+          openReceiptModalById(existingTx.id);
+          return;
+        }
+      }
+      completeOnlineOrderAndRecordTx(orderId, true);
     }
 
     function deleteSingleOnlineOrder(orderId) {
@@ -5480,6 +5509,7 @@ create policy "Allow anon all kasir_cloud_state"
       if (cart.length === 0) { playSound('warn'); showStatusToast('Pilih minimal 1 barang terlebih dahulu', true); return; }
       const customerName = (document.getElementById('pubCustomerName')?.value || '').trim();
       const customerPhone = (document.getElementById('pubCustomerPhone')?.value || '').trim();
+      const paymentMethod = (document.getElementById('pubPaymentMethod')?.value === 'QRIS') ? 'QRIS' : 'Tunai';
       const address = (document.getElementById('pubCustomerAddress')?.value || '').trim();
       if (!customerName || !customerPhone) {
         playSound('warn');
@@ -5494,6 +5524,7 @@ create policy "Allow anon all kasir_cloud_state"
         status: 'Baru',
         customerName,
         customerPhone,
+        paymentMethod,
         address: address || 'Ambil di Toko',
         items: cart.map(c => ({ productId: c.productId, name: c.name, price: c.price, qty: c.qty })),
         total
@@ -5544,7 +5575,7 @@ create policy "Allow anon all kasir_cloud_state"
               </div>
               <div class="text-[11px] text-[var(--text-secondary)] truncate">${(ord.items || []).map(i => `${i.qty}x ${i.name}`).join(', ')}</div>
               <div class="flex justify-between items-center pt-1 font-mono-code">
-                <span class="text-[10px] text-[var(--text-muted)]">${new Date(ord.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
+                <span class="text-[10px] text-[var(--text-muted)]">${ord.paymentMethod === 'QRIS' ? '📱 QRIS' : '💵 Tunai'} • ${new Date(ord.createdAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
                 <span class="font-black text-accent">${formatRp(ord.total)}</span>
               </div>
             </div>
