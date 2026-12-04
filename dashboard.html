@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     if (typeof window.tailwind !== 'undefined') {
       window.tailwind.config = {
@@ -53,98 +54,6 @@
       --glow-3: rgba(139, 92, 246, 0.10);
     }
 
-    /* Background Presets */
-    html[data-bg-theme="emerald"] {
-      --bg-canvas: #f1fbf7;
-      --glow-1: rgba(16, 185, 129, 0.12);
-      --glow-2: rgba(20, 184, 166, 0.10);
-      --glow-3: rgba(132, 204, 22, 0.08);
-    }
-    html.dark[data-bg-theme="emerald"],
-    html[data-theme="dark"][data-bg-theme="emerald"] {
-      --bg-canvas: #07120f;
-      --bg-surface: #0d1c18;
-      --bg-subtle: #142822;
-      --glow-1: rgba(16, 185, 129, 0.15);
-      --glow-2: rgba(45, 212, 191, 0.11);
-      --glow-3: rgba(52, 211, 153, 0.09);
-    }
-
-    html[data-bg-theme="ocean"] {
-      --bg-canvas: #f0f6fe;
-      --glow-1: rgba(2, 132, 199, 0.12);
-      --glow-2: rgba(99, 102, 241, 0.10);
-      --glow-3: rgba(6, 182, 212, 0.10);
-    }
-    html.dark[data-bg-theme="ocean"],
-    html[data-theme="dark"][data-bg-theme="ocean"] {
-      --bg-canvas: #070d18;
-      --bg-surface: #0d182a;
-      --bg-subtle: #14243e;
-      --glow-1: rgba(14, 165, 233, 0.15);
-      --glow-2: rgba(99, 102, 241, 0.12);
-      --glow-3: rgba(34, 211, 238, 0.10);
-    }
-
-    html[data-bg-theme="sunset"] {
-      --bg-canvas: #fff6f0;
-      --glow-1: rgba(249, 115, 22, 0.12);
-      --glow-2: rgba(244, 63, 94, 0.10);
-      --glow-3: rgba(245, 158, 11, 0.10);
-    }
-    html.dark[data-bg-theme="sunset"],
-    html[data-theme="dark"][data-bg-theme="sunset"] {
-      --bg-canvas: #140b08;
-      --bg-surface: #20130f;
-      --bg-subtle: #2e1b16;
-      --glow-1: rgba(251, 146, 60, 0.15);
-      --glow-2: rgba(244, 63, 94, 0.12);
-      --glow-3: rgba(251, 191, 36, 0.10);
-    }
-
-    html[data-bg-theme="slate"] {
-      --bg-canvas: #edf1f6;
-      --glow-1: rgba(71, 85, 105, 0.11);
-      --glow-2: rgba(100, 116, 139, 0.09);
-      --glow-3: rgba(148, 163, 184, 0.09);
-    }
-    html.dark[data-bg-theme="slate"],
-    html[data-theme="dark"][data-bg-theme="slate"] {
-      --bg-canvas: #080b0f;
-      --bg-surface: #11161d;
-      --bg-subtle: #18202b;
-      --glow-1: rgba(148, 163, 184, 0.11);
-      --glow-2: rgba(100, 116, 139, 0.09);
-      --glow-3: rgba(71, 85, 105, 0.09);
-    }
-
-    html[data-bg-theme="clean"] body,
-    body.bg-clean-mode {
-      background-image: none !important;
-    }
-
-    /* Override background warna per tema secara eksplisit pada html & body */
-    html[data-bg-theme="aurora"],
-    html[data-bg-theme="aurora"] body {
-      --bg-canvas: #f8e8f2;
-      --bg-surface: #fffdfd;
-      --bg-subtle: #f3dce9;
-      --glow-1: rgba(225, 29, 116, 0.20);
-      --glow-2: rgba(124, 58, 237, 0.16);
-      --glow-3: rgba(244, 114, 182, 0.16);
-    }
-    html.dark[data-bg-theme="aurora"],
-    html.dark[data-bg-theme="aurora"] body,
-    html[data-theme="dark"][data-bg-theme="aurora"],
-    html[data-theme="dark"][data-bg-theme="aurora"] body {
-      --bg-canvas: #190914;
-      --bg-surface: #24101e;
-      --bg-subtle: #32162a;
-      --glow-1: rgba(244, 63, 142, 0.25);
-      --glow-2: rgba(139, 92, 246, 0.20);
-      --glow-3: rgba(236, 72, 153, 0.16);
-    }
-
     html[data-bg-theme="emerald"],
     html[data-bg-theme="emerald"] body {
       --bg-canvas: #e3f9ef;
@@ -155,15 +64,10 @@
       --glow-3: rgba(132, 204, 22, 0.14);
     }
     html.dark[data-bg-theme="emerald"],
-    html.dark[data-bg-theme="emerald"] body,
-    html[data-theme="dark"][data-bg-theme="emerald"],
-    html[data-theme="dark"][data-bg-theme="emerald"] body {
+    html.dark[data-bg-theme="emerald"] body {
       --bg-canvas: #061914;
       --bg-surface: #0c261f;
       --bg-subtle: #13362c;
-      --glow-1: rgba(16, 185, 129, 0.26);
-      --glow-2: rgba(45, 212, 191, 0.18);
-      --glow-3: rgba(52, 211, 153, 0.15);
     }
 
     html[data-bg-theme="ocean"],
@@ -176,87 +80,19 @@
       --glow-3: rgba(6, 182, 212, 0.16);
     }
     html.dark[data-bg-theme="ocean"],
-    html.dark[data-bg-theme="ocean"] body,
-    html[data-theme="dark"][data-bg-theme="ocean"],
-    html[data-theme="dark"][data-bg-theme="ocean"] body {
+    html.dark[data-bg-theme="ocean"] body {
       --bg-canvas: #071326;
       --bg-surface: #0d1f3b;
       --bg-subtle: #152d52;
-      --glow-1: rgba(14, 165, 233, 0.26);
-      --glow-2: rgba(99, 102, 241, 0.18);
-      --glow-3: rgba(34, 211, 238, 0.16);
-    }
-
-    html[data-bg-theme="sunset"],
-    html[data-bg-theme="sunset"] body {
-      --bg-canvas: #ffece0;
-      --bg-surface: #fffdfb;
-      --bg-subtle: #fed8c2;
-      --glow-1: rgba(249, 115, 22, 0.22);
-      --glow-2: rgba(244, 63, 94, 0.16);
-      --glow-3: rgba(245, 158, 11, 0.16);
-    }
-    html.dark[data-bg-theme="sunset"],
-    html.dark[data-bg-theme="sunset"] body,
-    html[data-theme="dark"][data-bg-theme="sunset"],
-    html[data-theme="dark"][data-bg-theme="sunset"] body {
-      --bg-canvas: #1f0e08;
-      --bg-surface: #2e160e;
-      --bg-subtle: #402016;
-      --glow-1: rgba(251, 146, 60, 0.26);
-      --glow-2: rgba(244, 63, 94, 0.18);
-      --glow-3: rgba(251, 191, 36, 0.15);
-    }
-
-    html[data-bg-theme="slate"],
-    html[data-bg-theme="slate"] body {
-      --bg-canvas: #e2e8f0;
-      --bg-surface: #f8fafc;
-      --bg-subtle: #cbd5e1;
-      --glow-1: rgba(71, 85, 105, 0.18);
-      --glow-2: rgba(100, 116, 139, 0.15);
-      --glow-3: rgba(148, 163, 184, 0.14);
-    }
-    html.dark[data-bg-theme="slate"],
-    html.dark[data-bg-theme="slate"] body,
-    html[data-theme="dark"][data-bg-theme="slate"],
-    html[data-theme="dark"][data-bg-theme="slate"] body {
-      --bg-canvas: #0b0f17;
-      --bg-surface: #131a26;
-      --bg-subtle: #1e293b;
-      --glow-1: rgba(148, 163, 184, 0.18);
-      --glow-2: rgba(100, 116, 139, 0.14);
-      --glow-3: rgba(71, 85, 105, 0.14);
-    }
-
-    html[data-bg-theme="clean"],
-    html[data-bg-theme="clean"] body {
-      --bg-canvas: #ffffff;
-      --bg-surface: #ffffff;
-      --bg-subtle: #f1f5f9;
-      --glow-1: transparent;
-      --glow-2: transparent;
-      --glow-3: transparent;
-    }
-    html.dark[data-bg-theme="clean"],
-    html.dark[data-bg-theme="clean"] body,
-    html[data-theme="dark"][data-bg-theme="clean"],
-    html[data-theme="dark"][data-bg-theme="clean"] body {
-      --bg-canvas: #090d16;
-      --bg-surface: #111827;
-      --bg-subtle: #1f2937;
-      --glow-1: transparent;
-      --glow-2: transparent;
-      --glow-3: transparent;
     }
 
     html {
-      font-size: 16.5px;
+      font-size: 16px;
       scroll-behavior: smooth;
     }
     @media (min-width: 768px) {
       html {
-        font-size: 17.5px;
+        font-size: 17px;
       }
     }
 
@@ -277,16 +113,12 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Paksa warna permukaan & teks mengikuti CSS variables agar tema selalu terlihat jelas */
     .dash-card,
     .dash-pill,
     .dash-input,
     header,
     nav,
-    section,
-    table,
-    th,
-    td {
+    section {
       color: var(--text-main);
     }
 
@@ -300,15 +132,10 @@
       border: 1px solid var(--border-soft);
       border-radius: 1.05rem;
       box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.06);
-      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .dash-card:hover {
-      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.1);
-    }
-
-    html.dark .dash-card,
-    html[data-theme="dark"] .dash-card {
+    html.dark .dash-card {
       box-shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.55);
     }
 
@@ -316,7 +143,7 @@
       background-color: var(--bg-subtle);
       border: 1px solid var(--border-soft);
       color: var(--text-main);
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
     .dash-input {
@@ -360,7 +187,7 @@
   <!-- TOAST STACK -->
   <div id="toastStack" class="fixed top-3 right-3 z-[100] flex flex-col gap-2 max-w-xs w-[calc(100vw-1.5rem)] pointer-events-none"></div>
 
-  <!-- FLOATING SHOW HEADER BUTTON (WHEN COLLAPSED) -->
+  <!-- FLOATING SHOW HEADER BUTTON -->
   <div id="floatingExpandHeaderBtn" class="hidden fixed top-2.5 right-3 z-40">
     <button type="button" onclick="toggleTopHeaderCollapse(false)" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold btn-gradient shadow-md flex items-center gap-1.5">
       <span>⌄</span>
@@ -371,7 +198,6 @@
   <!-- COMPACT HEADER -->
   <header id="mainTopHeader" class="border-b border-[var(--border-soft)] bg-[var(--bg-surface)]">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 flex items-center justify-between gap-2">
-      <!-- Brand / Store Identity -->
       <div class="flex items-center gap-2 min-w-0 flex-1">
         <div id="headerStoreLogo" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg btn-gradient flex items-center justify-center text-white font-black text-xs shrink-0 overflow-hidden">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
@@ -381,19 +207,16 @@
         </div>
         <div class="min-w-0 flex items-center gap-2">
           <h1 id="headerStoreName" class="text-xs sm:text-sm font-black tracking-tight truncate">Al-HAJJ_kasir.pro</h1>
-          <p id="headerStoreTagline" class="hidden">POS Toko Sembako & Supabase Cloud • Monitor Terpadu</p>
-          <span id="activeStoreKeyPill" class="hidden sm:inline-block px-2 py-0.5 rounded-lg text-[10px] font-mono-num font-bold dash-pill text-pink-600 dark:text-pink-400 truncate max-w-[120px]">
+          <span id="activeStoreKeyPill" class="hidden sm:inline-block px-2 py-0.5 rounded-lg text-[10px] font-mono-num font-bold dash-pill text-pink-600 dark:text-pink-400 truncate max-w-[130px]">
             alhajj-store-01
           </span>
         </div>
       </div>
 
-      <!-- Minimal Action Controls -->
       <div class="flex items-center gap-1 shrink-0">
         <div id="sbConnectionBadge" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold flex items-center gap-1.5 dash-pill">
           <span id="sbStatusDot" class="w-1.5 h-1.5 rounded-full bg-slate-400 shrink-0"></span>
-          <span id="sbStatusLabel">Demo</span>
-          <span id="sbLastSyncLabel" class="hidden">• -</span>
+          <span id="sbStatusLabel">Lokal</span>
         </div>
 
         <label class="hidden sm:flex dash-pill px-2 py-1 rounded-lg text-[10.5px] font-extrabold items-center gap-1 cursor-pointer select-none" title="Auto sinkronisasi tiap 12 detik">
@@ -406,13 +229,12 @@
           <span class="hidden sm:inline">Pull</span>
         </button>
 
-        <button type="button" onclick="openSupabaseModal()" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill flex items-center gap-1" title="Setelan Koneksi, Tema, Logo & PIN">
-          <span>🔒</span>
+        <button type="button" onclick="openSupabaseModal()" class="px-2 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill flex items-center gap-1" title="Setelan Koneksi Supabase">
+          <span>⚙️</span>
           <span class="hidden md:inline">Setelan</span>
-          <span id="headerSavedConfigDot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
         </button>
 
-        <button type="button" onclick="toggleThemeMode()" id="btnQuickTheme" class="w-7 h-7 rounded-lg dash-pill flex items-center justify-center text-xs font-bold shrink-0" title="Ganti Tema Terang / Gelap / Auto">
+        <button type="button" onclick="toggleThemeMode()" id="btnQuickTheme" class="w-7 h-7 rounded-lg dash-pill flex items-center justify-center text-xs font-bold shrink-0" title="Ganti Tema Terang / Gelap">
           <span id="themeToggleIcon">🌙</span>
         </button>
 
@@ -442,7 +264,7 @@
         </div>
 
         <div class="relative w-36 sm:w-64 shrink-0">
-          <input id="globalSearchInput" type="search" oninput="renderDashboard()" placeholder="Cari..." class="w-full dash-input pl-6 pr-2.5 py-1 text-[11px] font-medium" />
+          <input id="globalSearchInput" type="search" oninput="renderDashboard()" placeholder="Cari nota, nama..." class="w-full dash-input pl-6 pr-2.5 py-1 text-[11px] font-medium" />
           <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-[var(--text-muted)] pointer-events-none">🔍</span>
         </div>
       </div>
@@ -459,7 +281,7 @@
           ⚠️ Mode Demo / Lokal — Supabase Belum Terhubung
         </div>
         <p class="text-[10.5px] text-[var(--text-muted)]">
-          Buka <b>Setelan</b> (PIN bawaan <code class="font-mono-num">1234</code>) untuk menghubungkan Supabase URL, Anon Key, dan menyimpan setelan ke cloud.
+          Buka <b>Setelan</b> untuk menghubungkan Supabase URL & Anon Key, atau muat data contoh untuk menguji pemisahan Uang Laci vs TF & QRIS.
         </p>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
@@ -467,7 +289,7 @@
           ⚡ Atur Supabase
         </button>
         <button type="button" onclick="loadSampleDataset()" class="px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold dash-pill">
-          🧪 Demo
+          🧪 Muat Data Contoh
         </button>
       </div>
     </div>
@@ -507,9 +329,9 @@
         </div>
         <div class="my-0.5 min-w-0">
           <div id="kpiNetProfit" class="text-sm sm:text-base font-black font-mono-num text-emerald-600 dark:text-emerald-400 truncate leading-tight">Rp 0</div>
-          <div id="kpiGrossProfitHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Omzet − HPP</div>
+          <div id="kpiGrossProfitHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Omzet − HPP − Keluar</div>
         </div>
-        <span class="text-[10px] text-[var(--text-muted)]">Omzet − HPP</span>
+        <span class="text-[10px] text-[var(--text-muted)]">Profit riil</span>
       </div>
 
       <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
@@ -555,9 +377,10 @@
       </div>
     </section>
 
-    <!-- CASH DRAWER VS QRIS / TRANSFER -->
+    <!-- PEMISAHAN UANG LACI (TUNAI) VS QRIS & TRANSFER BANK -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-3">
-      <div class="dash-card p-3.5 sm:p-4 border border-emerald-500/30 bg-gradient-to-br from-emerald-500/[0.06] to-transparent space-y-2.5">
+      <!-- KARTU 1: UANG TUNAI DI LACI KASIR -->
+      <div class="dash-card p-3.5 sm:p-4 border border-emerald-500/35 bg-gradient-to-br from-emerald-500/[0.06] to-transparent space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">
@@ -588,7 +411,8 @@
         </div>
       </div>
 
-      <div class="dash-card p-3.5 sm:p-4 border border-sky-500/30 bg-gradient-to-br from-sky-500/[0.06] to-transparent space-y-2.5">
+      <!-- KARTU 2: QRIS & TRANSFER BANK (NON-TUNAI) -->
+      <div class="dash-card p-3.5 sm:p-4 border border-sky-500/35 bg-gradient-to-br from-sky-500/[0.06] to-transparent space-y-2.5">
         <div class="flex items-start justify-between gap-2">
           <div>
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-700 dark:text-sky-300 text-[10px] font-extrabold">
@@ -622,7 +446,6 @@
 
     <!-- COLLAPSIBLE CHARTS SECTION -->
     <section id="chartsSection" class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-      <!-- Kolom besar: Tren Omzet vs Pengeluaran Harian -->
       <div id="trendChartCard" class="lg:col-span-8 dash-card p-3.5 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -634,7 +457,7 @@
               <span class="flex items-center gap-1 text-pink-600 dark:text-pink-400"><span class="w-2 h-2 rounded-full bg-pink-500"></span>Omzet</span>
               <span class="flex items-center gap-1 text-rose-600 dark:text-rose-400"><span class="w-2 h-2 rounded-full bg-rose-500"></span>Keluar</span>
             </div>
-            <button type="button" id="btnToggleTrendChart" onclick="toggleChartCardMinimize('trend')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1" title="Minimize / Tampilkan grafik tren omzet">
+            <button type="button" id="btnToggleTrendChart" onclick="toggleChartCardMinimize('trend')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1">
               <span id="trendMinimizeIcon">−</span>
               <span id="trendMinimizeText">Minimize</span>
             </button>
@@ -645,14 +468,13 @@
         </div>
       </div>
 
-      <!-- Kolom pendamping: Komposisi Metode Pembayaran -->
       <div id="paymentChartCard" class="lg:col-span-4 dash-card p-3.5 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-xs sm:text-sm font-extrabold">💳 Metode Pembayaran</h2>
             <p class="text-[10px] text-[var(--text-muted)]">Tunai, QRIS, Transfer & Kasbon</p>
           </div>
-          <button type="button" id="btnTogglePaymentChart" onclick="toggleChartCardMinimize('payment')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1 shrink-0" title="Minimize / Tampilkan grafik metode pembayaran">
+          <button type="button" id="btnTogglePaymentChart" onclick="toggleChartCardMinimize('payment')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1 shrink-0">
             <span id="paymentMinimizeIcon">−</span>
             <span id="paymentMinimizeText">Minimize</span>
           </button>
@@ -705,550 +527,167 @@
 
         <div class="dash-card p-3 space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold">⚠️ Stok Menipis / Kritis</h3>
+            <h3 class="text-xs font-extrabold">⚠️ Stok Menipis & Produk Terlaris</h3>
             <button type="button" onclick="switchMainTab('products')" class="text-[10px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Lihat stok ›</button>
           </div>
-          <div id="overviewLowStockList" class="space-y-1.5"></div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
-        <div class="dash-card p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold">🏆 Produk Terlaris</h3>
-            <span class="text-[9.5px] text-[var(--text-muted)]">Periode aktif</span>
-          </div>
-          <div id="overviewTopProductsList" class="space-y-1.5"></div>
-        </div>
-
-        <div class="dash-card p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold">🧾 Nota Penjualan Terakhir</h3>
-            <button type="button" onclick="switchMainTab('sales')" class="text-[10px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">Semua nota ›</button>
-          </div>
-          <div id="overviewRecentSalesList" class="space-y-1.5"></div>
+          <div id="overviewStockAlertsList" class="space-y-1.5"></div>
         </div>
       </div>
     </section>
 
-    <!-- TAB 2: ONLINE ORDERS -->
+    <!-- TAB 2: PESANAN ONLINE -->
     <section id="tab-online" class="tab-panel hidden space-y-2.5">
-      <div class="dash-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h3 class="text-xs font-extrabold">🛍️ Manajemen Pesanan Online</h3>
-          <p class="text-[9.5px] text-[var(--text-muted)]">Update status pesanan dan kirim sinkronisasi ke Supabase</p>
+      <div class="dash-card p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-extrabold">🛍️ Daftar Pesanan Online Masuk</h3>
+          <span id="onlineSummaryPill" class="px-2.5 py-0.5 rounded-full dash-pill text-[10px] font-mono-num font-bold">0 order</span>
         </div>
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="onlineStatusFilterGroup">
-          <button type="button" data-ostatus="ALL" onclick="setOnlineStatusFilter('ALL')" class="ostatus-btn px-2 py-1 rounded-lg text-[10px] font-extrabold btn-gradient whitespace-nowrap">Semua</button>
-          <button type="button" data-ostatus="NEW" onclick="setOnlineStatusFilter('NEW')" class="ostatus-btn px-2 py-1 rounded-lg text-[10px] font-extrabold dash-pill whitespace-nowrap">Baru</button>
-          <button type="button" data-ostatus="PROCESSING" onclick="setOnlineStatusFilter('PROCESSING')" class="ostatus-btn px-2 py-1 rounded-lg text-[10px] font-extrabold dash-pill whitespace-nowrap">Diproses</button>
-          <button type="button" data-ostatus="READY" onclick="setOnlineStatusFilter('READY')" class="ostatus-btn px-2 py-1 rounded-lg text-[10px] font-extrabold dash-pill whitespace-nowrap">Siap / Dikirim</button>
-          <button type="button" data-ostatus="DONE" onclick="setOnlineStatusFilter('DONE')" class="ostatus-btn px-2 py-1 rounded-lg text-[10px] font-extrabold dash-pill whitespace-nowrap">Selesai</button>
-          <button type="button" data-ostatus="CANCELLED" onclick="setOnlineStatusFilter('CANCELLED')" class="ostatus-btn px-2 py-1 rounded-lg text-[10px] font-extrabold dash-pill whitespace-nowrap">Batal</button>
-        </div>
+        <div id="onlineOrdersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
       </div>
-
-      <div id="onlineOrdersContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-2.5"></div>
     </section>
 
-    <!-- TAB 3: SALES -->
+    <!-- TAB 3: NOTA PENJUALAN -->
     <section id="tab-sales" class="tab-panel hidden space-y-2.5">
-      <div class="dash-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h3 class="text-xs font-extrabold">🧾 Riwayat Nota Penjualan</h3>
-          <p class="text-[9.5px] text-[var(--text-muted)]">Klik baris atau tombol Detail untuk melihat rincian item nota</p>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <select id="salesChannelFilter" onchange="renderSalesTab()" class="dash-input px-2 py-1 text-[10px] font-bold">
-            <option value="ALL">Semua Channel</option>
-            <option value="POS">Kasir POS</option>
-            <option value="ONLINE">Pesanan Online</option>
-          </select>
-          <select id="salesPaymentFilter" onchange="renderSalesTab()" class="dash-input px-2 py-1 text-[10px] font-bold">
-            <option value="ALL">Semua Metode</option>
-            <option value="CASH">Tunai</option>
-            <option value="QRIS">QRIS</option>
-            <option value="TRANSFER">Transfer</option>
-            <option value="DEBT">Kasbon</option>
+      <div class="dash-card p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-extrabold">🧾 Riwayat Nota Penjualan</h3>
+          <select id="salesMethodFilter" onchange="renderDashboard()" class="dash-input px-2.5 py-1 text-[11px] font-extrabold">
+            <option value="Semua">Semua Metode</option>
+            <option value="Tunai">💵 Tunai (Laci)</option>
+            <option value="QRIS">📱 QRIS</option>
+            <option value="Transfer">🏦 Transfer</option>
+            <option value="Kasbon">📝 Kasbon</option>
           </select>
         </div>
-      </div>
-
-      <div class="dash-card overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-[11px]">
-            <thead>
-              <tr class="border-b border-[var(--border-soft)] bg-[var(--bg-subtle)]/60 text-[9.5px] font-extrabold uppercase text-[var(--text-muted)]">
-                <th class="py-2 px-3">Invoice</th>
-                <th class="py-2 px-3">Waktu</th>
-                <th class="py-2 px-3">Pelanggan</th>
-                <th class="py-2 px-3">Channel</th>
-                <th class="py-2 px-3">Metode</th>
-                <th class="py-2 px-3 text-right">Total</th>
-                <th class="py-2 px-3 text-right">Laba</th>
-                <th class="py-2 px-3 text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="salesTableBody" class="divide-y divide-[var(--border-soft)]"></tbody>
-          </table>
-        </div>
+        <div id="salesTransactionsList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
     </section>
 
-    <!-- TAB 4: CASHFLOW & DRAWER -->
+    <!-- TAB 4: ARUS KAS & LACI -->
     <section id="tab-cashflow" class="tab-panel hidden space-y-2.5">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        <div class="dash-card p-3 space-y-1.5 border border-emerald-500/30">
-          <div class="text-[10px] font-extrabold text-emerald-700 dark:text-emerald-400">💵 RINCIAN LACI TUNAI KASIR</div>
-          <div id="cfTabDrawerNet" class="text-lg font-black font-mono-num text-emerald-700 dark:text-emerald-400">Rp 0</div>
-          <p class="text-[9.5px] text-[var(--text-muted)]">Penjualan Tunai + Kas Masuk Tunai − Kas Keluar Tunai</p>
-        </div>
-        <div class="dash-card p-3 space-y-1.5 border border-sky-500/30">
-          <div class="text-[10px] font-extrabold text-sky-700 dark:text-sky-400">📱 RINCIAN QRIS & TRANSFER BANK</div>
-          <div id="cfTabDigitalNet" class="text-lg font-black font-mono-num text-sky-700 dark:text-sky-400">Rp 0</div>
-          <p class="text-[9.5px] text-[var(--text-muted)]">Penjualan QRIS & Transfer + Kas Non-Tunai</p>
-        </div>
-      </div>
-
-      <div class="dash-card overflow-hidden">
-        <div class="p-3 border-b border-[var(--border-soft)] flex items-center justify-between">
-          <h3 class="text-xs font-extrabold">📒 Buku Kas Masuk & Pengeluaran</h3>
-          <span id="cashflowCountBadge" class="text-[10px] font-mono-num font-bold text-[var(--text-muted)]">0 catatan</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-[11px]">
-            <thead>
-              <tr class="border-b border-[var(--border-soft)] bg-[var(--bg-subtle)]/60 text-[9.5px] font-extrabold uppercase text-[var(--text-muted)]">
-                <th class="py-2 px-3">Waktu</th>
-                <th class="py-2 px-3">Jenis</th>
-                <th class="py-2 px-3">Metode</th>
-                <th class="py-2 px-3">Kategori / Keterangan</th>
-                <th class="py-2 px-3 text-right">Nominal</th>
-              </tr>
-            </thead>
-            <tbody id="cashflowTableBody" class="divide-y divide-[var(--border-soft)]"></tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 5: PRODUCTS -->
-    <section id="tab-products" class="tab-panel hidden space-y-2.5">
-      <div class="dash-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-        <div>
-          <h3 class="text-xs font-extrabold">📦 Katalog Produk & Posisi Stok</h3>
-          <p class="text-[9.5px] text-[var(--text-muted)]">Harga jual, HPP, dan stok tersinkronisasi dari POS</p>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <select id="productStockFilter" onchange="renderProductsTab()" class="dash-input px-2 py-1 text-[10px] font-bold">
-            <option value="ALL">Semua Stok</option>
-            <option value="LOW">Stok Menipis / Habis</option>
-            <option value="OK">Stok Aman</option>
+      <div class="dash-card p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-extrabold">💵 Catatan Arus Kas (Uang Laci Tunai vs Rekening Non-Tunai)</h3>
+          <select id="cashflowAccountFilter" onchange="renderDashboard()" class="dash-input px-2.5 py-1 text-[11px] font-extrabold">
+            <option value="Semua">Semua Akun Kas</option>
+            <option value="Tunai">💵 Uang Laci (Tunai)</option>
+            <option value="NonTunai">📱 Rekening / QRIS / TF</option>
           </select>
-          <span id="productSummaryBadge" class="px-2 py-1 rounded-lg dash-pill text-[10px] font-mono-num font-bold">0 item</span>
         </div>
-      </div>
-
-      <div class="dash-card overflow-hidden">
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-[11px]">
-            <thead>
-              <tr class="border-b border-[var(--border-soft)] bg-[var(--bg-subtle)]/60 text-[9.5px] font-extrabold uppercase text-[var(--text-muted)]">
-                <th class="py-2 px-3">Produk</th>
-                <th class="py-2 px-3">SKU / Barcode</th>
-                <th class="py-2 px-3">Kategori</th>
-                <th class="py-2 px-3 text-right">HPP</th>
-                <th class="py-2 px-3 text-right">Harga Jual</th>
-                <th class="py-2 px-3 text-right">Laba Bersih</th>
-                <th class="py-2 px-3 text-right">Stok</th>
-                <th class="py-2 px-3 text-center">Status</th>
-              </tr>
-            </thead>
-            <tbody id="productsTableBody" class="divide-y divide-[var(--border-soft)]"></tbody>
-          </table>
-        </div>
+        <div id="cashflowList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
     </section>
 
-    <!-- TAB 6: OPNAME -->
+    <!-- TAB 5: PRODUK & STOK -->
+    <section id="tab-products" class="tab-panel hidden space-y-2.5">
+      <div class="dash-card p-3.5 space-y-2.5">
+        <h3 class="text-xs sm:text-sm font-extrabold">📦 Katalog Produk & Sisa Stok</h3>
+        <div id="productsStockGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: STOK OPNAME -->
     <section id="tab-opname" class="tab-panel hidden space-y-2.5">
-      <div class="dash-card p-3 flex items-center justify-between">
-        <div>
-          <h3 class="text-xs font-extrabold">📋 Riwayat Stok Opname</h3>
-          <p class="text-[9.5px] text-[var(--text-muted)]">Selisih stok fisik vs sistem dari aplikasi POS</p>
-        </div>
-        <span id="opnameCountBadge" class="px-2 py-1 rounded-lg dash-pill text-[10px] font-mono-num font-bold">0 sesi</span>
+      <div class="dash-card p-3.5 space-y-2.5">
+        <h3 class="text-xs sm:text-sm font-extrabold">📋 Riwayat Mutasi Stok Opname (IN / OUT)</h3>
+        <div id="opnameHistoryList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
-      <div id="opnameListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
     </section>
 
-    <!-- TAB 7: CUSTOMERS -->
+    <!-- TAB 7: PELANGGAN & POIN -->
     <section id="tab-customers" class="tab-panel hidden space-y-2.5">
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5">
-        <div class="dash-card p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold">👥 Data Pelanggan, Kasbon & Poin</h3>
-            <span id="customerCountBadge" class="text-[10px] font-mono-num font-bold text-[var(--text-muted)]">0</span>
-          </div>
-          <div id="customersListContainer" class="space-y-1.5"></div>
-        </div>
-
-        <div class="dash-card p-3 space-y-2">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-extrabold">🚚 Tagihan & Utang Supplier</h3>
-            <span id="supplierCountBadge" class="text-[10px] font-mono-num font-bold text-[var(--text-muted)]">0</span>
-          </div>
-          <div id="suppliersListContainer" class="space-y-1.5"></div>
-        </div>
+      <div class="dash-card p-3.5 space-y-2.5">
+        <h3 class="text-xs sm:text-sm font-extrabold">👥 Pelanggan, Poin Loyalitas & Buku Kasbon / Utang Supplier</h3>
+        <div id="customersAndDebtsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
     </section>
+
   </main>
 
-  <!-- TX DETAIL MODAL -->
-  <div id="txDetailModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
-    <div class="dash-card max-w-lg w-full p-4 space-y-3 max-h-[90vh] overflow-y-auto">
+  <!-- MODAL SETELAN KONEKSI SUPABASE -->
+  <div id="supabaseSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="dash-card w-full max-w-md p-4 space-y-3 text-xs">
       <div class="flex items-center justify-between border-b border-[var(--border-soft)] pb-2">
+        <h3 class="text-sm font-black">⚙️ Setelan Koneksi Supabase Cloud</h3>
+        <button type="button" onclick="closeSupabaseModal()" class="px-2 py-0.5 rounded-lg dash-pill font-extrabold">✕</button>
+      </div>
+
+      <div class="space-y-2">
         <div>
-          <h3 id="txModalTitle" class="text-sm font-black">Detail Nota</h3>
-          <p id="txModalSubtitle" class="text-[10px] text-[var(--text-muted)] font-mono-num"></p>
+          <label class="block text-[10.5px] font-bold text-[var(--text-muted)] mb-1">Supabase Project URL</label>
+          <input id="modalSbUrl" type="url" placeholder="https://xyz.supabase.co" class="w-full dash-input px-3 py-2 font-mono-num" />
         </div>
-        <button type="button" onclick="closeTxDetailModal()" class="w-7 h-7 rounded-lg dash-pill font-bold text-xs">✕</button>
-      </div>
-      <div id="txModalBody" class="space-y-2 text-[11px]"></div>
-      <div class="flex justify-end pt-2 border-t border-[var(--border-soft)]">
-        <button type="button" onclick="closeTxDetailModal()" class="px-3 py-1 rounded-lg text-[11px] font-extrabold btn-gradient">Tutup</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- SUPABASE, THEME, LOGO & PIN MODAL -->
-  <div id="supabaseModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-4">
-    <div class="dash-card max-w-2xl w-full p-3.5 sm:p-5 space-y-3.5 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-[var(--border-soft)] pb-2.5">
         <div>
-          <h3 class="text-sm sm:text-base font-black flex items-center gap-1.5">
-            <span>⚡</span>
-            <span>Setelan Cloud, Tema, Logo & Keamanan PIN</span>
-          </h3>
-          <p class="text-[10px] text-[var(--text-muted)]">PIN bawaan: <code class="font-mono-num font-bold">1234</code> • Tersimpan ke perangkat & Cloud Supabase</p>
+          <label class="block text-[10.5px] font-bold text-[var(--text-muted)] mb-1">Supabase Anon Public Key</label>
+          <input id="modalSbKey" type="password" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full dash-input px-3 py-2 font-mono-num" />
         </div>
-        <button type="button" onclick="closeSupabaseModal()" class="w-7 h-7 rounded-lg dash-pill font-bold text-xs">✕</button>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10.5px] font-bold text-[var(--text-muted)] mb-1">Store Key</label>
+            <input id="modalStoreKey" type="text" placeholder="alhajj-store-01" class="w-full dash-input px-3 py-2 font-mono-num font-bold" />
+          </div>
+          <div>
+            <label class="block text-[10.5px] font-bold text-[var(--text-muted)] mb-1">Tema Warna Latar</label>
+            <select id="modalBgThemeSelect" onchange="applyBgThemePreset(this.value)" class="w-full dash-input px-2.5 py-2 font-bold">
+              <option value="aurora">🌸 Pastel Rose</option>
+              <option value="emerald">🍃 Mint Emerald</option>
+              <option value="ocean">🌊 Ocean Blue</option>
+            </select>
+          </div>
+        </div>
       </div>
 
-      <!-- PIN LOCK GATE -->
-      <div id="sbPinLockGate" class="p-3.5 rounded-xl dash-pill space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div class="text-xs font-black">🔒 Masukkan PIN / Password Setelan</div>
-          <span class="text-[9.5px] font-mono-num text-[var(--text-muted)]">Default: 1234</span>
-        </div>
-        <p class="text-[10.5px] text-[var(--text-muted)]">
-          Kunci ini melindungi pengaturan URL/Key Supabase, identitas toko, tema, dan perubahan PIN.
-        </p>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input id="sbPinUnlockInput" type="password" inputmode="numeric" onkeydown="if(event.key==='Enter') verifySettingsPin()" placeholder="Masukkan PIN (bawaan: 1234)" class="flex-1 dash-input px-3 py-1.5 text-xs font-mono-num font-bold" />
-          <button type="button" onclick="verifySettingsPin()" class="px-4 py-1.5 rounded-lg text-xs font-extrabold btn-gradient shrink-0">
-            🔓 Buka Setelan
-          </button>
-        </div>
-        <div id="sbUnlockErrorMsg" class="hidden text-[10.5px] font-bold text-rose-600 dark:text-rose-400"></div>
-      </div>
-
-      <!-- UNLOCKED SETTINGS BODY -->
-      <div id="sbSettingsUnlockedBody" class="hidden space-y-4">
-        <!-- 1. IDENTITAS TOKO & LOGO -->
-        <div class="p-3 rounded-xl dash-pill space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-black">🏪 Identitas Toko & Logo</span>
-            <button type="button" onclick="resetStoreIdentityToDefault()" class="px-2 py-0.5 rounded-md text-[9.5px] font-extrabold dash-pill">
-              Reset Bawaan
-            </button>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
-            <div class="sm:col-span-3 flex flex-col items-center gap-1.5">
-              <div id="modalLogoPreviewBox" class="w-14 h-14 rounded-xl btn-gradient flex items-center justify-center text-white font-black text-lg overflow-hidden border border-[var(--border-soft)]"></div>
-              <span class="text-[9px] text-[var(--text-muted)]">Preview Logo</span>
-            </div>
-            <div class="sm:col-span-9 space-y-2">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[9.5px] font-extrabold text-[var(--text-muted)] mb-0.5">Nama Toko / Judul</label>
-                  <input id="modalStoreNameInput" type="text" oninput="previewStoreIdentityInModal()" placeholder="Al-HAJJ_kasir.pro" class="w-full dash-input px-2.5 py-1 text-xs font-bold" />
-                </div>
-                <div>
-                  <label class="block text-[9.5px] font-extrabold text-[var(--text-muted)] mb-0.5">Tagline / Subjudul</label>
-                  <input id="modalStoreTaglineInput" type="text" oninput="previewStoreIdentityInModal()" placeholder="POS Toko Sembako & Supabase Cloud" class="w-full dash-input px-2.5 py-1 text-xs" />
-                </div>
-              </div>
-              <div class="flex flex-col sm:flex-row gap-1.5">
-                <input id="modalStoreLogoInput" type="text" oninput="previewStoreIdentityInModal()" placeholder="URL gambar logo, emoji (🏪), atau teks singkat" class="flex-1 dash-input px-2.5 py-1 text-xs" />
-                <label class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold dash-pill cursor-pointer flex items-center justify-center gap-1 shrink-0">
-                  <span>📁 Upload</span>
-                  <input id="modalStoreLogoFile" type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="hidden" />
-                </label>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. TEMA WARNA & TEMA BACKGROUND -->
-        <div class="p-3 rounded-xl dash-pill space-y-2.5">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-black">🎨 Tema Tampilan & Background</span>
-            <span class="text-[9.5px] font-mono-num text-[var(--text-muted)]">BG: <b id="modalBgThemePreviewLabel">aurora</b></span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
-            <div>
-              <label class="block text-[9.5px] font-extrabold text-[var(--text-muted)] mb-1">Mode Terang / Gelap</label>
-              <select id="modalThemeModeSelect" onchange="previewThemeSelection()" class="w-full dash-input px-2.5 py-1.5 text-xs font-bold">
-                <option value="light">☀️ Terang (Light)</option>
-                <option value="dark">🌙 Gelap (Dark)</option>
-                <option value="auto">🖥️ Otomatis (Sistem / Waktu)</option>
-              </select>
-            </div>
-            <div class="text-[10px] text-[var(--text-muted)]">
-              Perubahan tema dan background langsung diterapkan dan ikut tersimpan ke cloud saat tombol <b>Simpan ke Cloud</b> diklik.
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[9.5px] font-extrabold text-[var(--text-muted)] mb-1">Pilih Tema Background</label>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
-              <button type="button" data-bgtheme="aurora" onclick="selectBgThemeInModal('aurora')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
-                <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-pink-500 to-violet-500 shrink-0"></span>
-                <span>Aurora Rose</span>
-              </button>
-              <button type="button" data-bgtheme="emerald" onclick="selectBgThemeInModal('emerald')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
-                <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-400 shrink-0"></span>
-                <span>Emerald Mint</span>
-              </button>
-              <button type="button" data-bgtheme="ocean" onclick="selectBgThemeInModal('ocean')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
-                <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-sky-500 to-indigo-500 shrink-0"></span>
-                <span>Ocean Breeze</span>
-              </button>
-              <button type="button" data-bgtheme="sunset" onclick="selectBgThemeInModal('sunset')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
-                <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-orange-500 to-rose-500 shrink-0"></span>
-                <span>Sunset Amber</span>
-              </button>
-              <button type="button" data-bgtheme="slate" onclick="selectBgThemeInModal('slate')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
-                <span class="w-3 h-3 rounded-full bg-gradient-to-tr from-slate-500 to-slate-700 shrink-0"></span>
-                <span>Midnight Slate</span>
-              </button>
-              <button type="button" data-bgtheme="clean" onclick="selectBgThemeInModal('clean')" class="bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill">
-                <span class="w-3 h-3 rounded-full border border-current shrink-0"></span>
-                <span>Polos Bersih</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. KREDENSIAL SUPABASE & PIN -->
-        <div class="p-3 rounded-xl dash-pill space-y-2.5">
-          <div class="text-[11px] font-black">☁️ Koneksi Supabase & Ganti PIN</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[9.5px] font-extrabold text-[var(--text-muted)] mb-0.5">Supabase Project URL</label>
-              <input id="modalSbUrl" type="url" placeholder="https://xxxx.supabase.co" class="w-full dash-input px-2.5 py-1 text-xs font-mono-num" />
-            </div>
-            <div>
-              <label class="block text-[9.5px] font-extrabold text-[var(--text-muted)] mb-0.5">Store Key</label>
-              <input id="modalSbStoreKey" type="text" placeholder="alhajj-store-01" class="w-full dash-input px-2.5 py-1 text-xs font-mono-num" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[9.5px] font-extrabold text-[var(--text-muted)] mb-0.5">Supabase Anon Public Key</label>
-            <input id="modalSbKey" type="password" placeholder="eyJhbGciOi..." class="w-full dash-input px-2.5 py-1 text-xs font-mono-num" />
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center pt-1">
-            <div>
-              <label class="block text-[9.5px] font-extrabold text-[var(--text-muted)] mb-0.5">PIN / Password Baru (opsional)</label>
-              <input id="modalNewPinInput" type="text" placeholder="Kosongkan jika tidak diubah (min 4 karakter)" class="w-full dash-input px-2.5 py-1 text-xs font-mono-num" />
-            </div>
-            <label class="flex items-center gap-2 text-[10.5px] font-bold cursor-pointer pt-3">
-              <input id="modalSbAutoSync" type="checkbox" class="rounded accent-pink-600 w-3.5 h-3.5" />
-              <span>Aktifkan Auto-Sync (tiap 12 detik)</span>
-            </label>
-          </div>
-
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <button type="button" onclick="saveSupabaseConfigOnly()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold dash-pill">
-              💾 Simpan Lokal
-            </button>
-            <button type="button" onclick="saveConfigToCloudAndLocal()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold btn-gradient">
-              ☁️ Simpan Setelan ke Cloud
-            </button>
-            <button type="button" onclick="testSupabaseConnection()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold dash-pill">
-              🔌 Tes Koneksi
-            </button>
-            <button type="button" onclick="clearSavedConfig()" class="px-3 py-1.5 rounded-lg text-[10.5px] font-extrabold text-rose-600 dark:text-rose-400 dash-pill">
-              🗑️ Hapus Setelan
-            </button>
-          </div>
-          <div id="modalTestResultBox" class="hidden p-2 rounded-lg text-[10.5px] font-semibold"></div>
-        </div>
-
-        <!-- 4. LINK SIAP BUKA DI PERANGKAT LAIN -->
-        <div class="p-3 rounded-xl dash-pill space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-black">🔗 Link Langsung Buka (Tanpa Input Ulang)</span>
-            <button type="button" onclick="refreshShareableDashboardUrl()" class="text-[9.5px] font-extrabold text-pink-600 dark:text-pink-400 hover:underline">
-              Refresh Link
-            </button>
-          </div>
-          <div class="flex gap-1.5">
-            <input id="shareableDashboardUrlInput" type="text" readonly class="flex-1 dash-input px-2.5 py-1 text-[10px] font-mono-num" />
-            <button type="button" onclick="copyShareableDashboardUrl()" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold btn-gradient shrink-0">
-              📋 Salin
-            </button>
-            <button type="button" onclick="openShareableDashboardUrl()" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold dash-pill shrink-0">
-              ↗ Buka
-            </button>
-          </div>
-        </div>
-
-        <!-- 5. SKRIP SQL TABEL SUPABASE -->
-        <div class="p-3 rounded-xl dash-pill space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-black">🗄️ SQL Setup Tabel kasir_cloud_state</span>
-            <button type="button" onclick="copySqlScript()" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold btn-gradient">
-              📋 Salin SQL
-            </button>
-          </div>
-          <pre id="supabaseSqlCodeBlock" class="p-2.5 rounded-lg bg-slate-950 text-emerald-300 text-[9.5px] font-mono-num overflow-x-auto leading-relaxed"></pre>
-        </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-[var(--border-soft)]">
+        <button type="button" onclick="closeSupabaseModal()" class="px-3.5 py-2 rounded-xl dash-pill font-extrabold">Batal</button>
+        <button type="button" onclick="saveSupabaseModalConfig()" class="px-4 py-2 rounded-xl btn-gradient font-extrabold">💾 Simpan & Hubungkan</button>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEYS = {
-      SB_CONFIG: 'alhajj_sb_config_v1',
-      PREFS: 'alhajj_dash_prefs_v1',
-      CACHE_PREFIX: 'alhajj_dash_cache_'
-    };
+    const DASH_CONFIG_KEY = 'alhajj_dashboard_cloud_cfg_v2';
+    const MAIN_POS_STORAGE_KEY = 'alhajj_kasir_pro_sb_v1';
 
-    const DEFAULT_STORE_IDENTITY = {
-      storeName: 'Al-HAJJ_kasir.pro',
-      storeTagline: 'POS Toko Sembako & Supabase Cloud • Monitor Terpadu',
-      storeLogo: ''
-    };
-
-    const SUPABASE_SQL_SCRIPT = `create table if not exists public.kasir_cloud_state (
-  store_key text primary key,
-  payload jsonb not null default '{}'::jsonb,
-  updated_at timestamptz not null default now()
-);
-
-alter table public.kasir_cloud_state enable row level security;
-
-drop policy if exists "allow_anon_read_write_kasir_cloud_state" on public.kasir_cloud_state;
-create policy "allow_anon_read_write_kasir_cloud_state"
-on public.kasir_cloud_state
-for all
-to anon, authenticated
-using (true)
-with check (true);`;
-
-    let sbConfig = {
-      url: '',
-      anonKey: '',
+    let cfg = {
+      sbUrl: '',
+      sbKey: '',
       storeKey: 'alhajj-store-01',
-      autoSync: false,
-      settingsPin: '1234',
-      storeName: DEFAULT_STORE_IDENTITY.storeName,
-      storeTagline: DEFAULT_STORE_IDENTITY.storeTagline,
-      storeLogo: DEFAULT_STORE_IDENTITY.storeLogo
+      autoSync: true,
+      darkMode: false,
+      bgTheme: 'aurora'
     };
 
-    let prefs = {
-      period: 'today',
-      customStart: '',
-      customEnd: '',
-      mainTab: 'overview',
-      onlineStatus: 'ALL',
-      theme: 'light',
-      bgTheme: 'aurora',
-      headerCollapsed: false,
-      trendChartMinimized: false,
-      paymentChartMinimized: false
+    let storeData = {
+      settings: { storeName: 'Al-HAJJ_kasir.pro' },
+      products: [],
+      transactions: [],
+      cashflow: [],
+      customers: [],
+      supplierDebts: [],
+      onlineOrders: [],
+      opnameLogs: []
     };
 
-    let isSettingsUnlocked = false;
-    let draftBgThemeInModal = 'aurora';
-    let cloudPayload = createEmptyPayload();
-    let autoSyncTimer = null;
-    let isPulling = false;
-    let lastSyncTime = null;
+    let currentPeriod = 'today';
+    let currentTab = 'overview';
+    let autoSyncIntervalId = null;
+    let trendChartMinimized = false;
+    let paymentChartMinimized = false;
 
-    function createEmptyPayload() {
-      return {
-        appMeta: { version: 'v2026.12.02-r3' },
-        products: [],
-        transactions: [],
-        cashflow: [],
-        onlineOrders: [],
-        customers: [],
-        suppliers: [],
-        stockOpname: []
-      };
+    // =========================================================================
+    // HELPER KLASIFIKASI PEMBAYARAN: UANG LACI (TUNAI) VS QRIS VS TRANSFER
+    // =========================================================================
+    function classifyPaymentChannel(rawMethod) {
+      const m = String(rawMethod || '').trim().toLowerCase();
+      if (!m || m.includes('tunai') || m === 'cash' || m === 'cod') return 'cash';
+      if (m.includes('kasbon') || m.includes('piutang') || m.includes('utang') || m.includes('tempo')) return 'kasbon';
+      if (m.includes('qris')) return 'qris';
+      if (m.includes('transfer') || m === 'tf' || m.includes('bank') || m.includes('debit') || m.includes('edc') || m.includes('non')) return 'transfer';
+      return 'cash';
     }
 
-    function showToast(message, type = 'info') {
-      const stack = document.getElementById('toastStack');
-      if (!stack) return;
-      const styles = {
-        success: 'border-emerald-500/40 bg-emerald-950/90 text-emerald-200',
-        error: 'border-rose-500/40 bg-rose-950/90 text-rose-200',
-        warn: 'border-amber-500/40 bg-amber-950/90 text-amber-200',
-        info: 'border-slate-500/40 bg-slate-900/90 text-slate-100'
-      };
-      const el = document.createElement('div');
-      el.className = `pointer-events-auto px-3 py-2 rounded-xl border text-[11px] font-bold shadow-lg ${styles[type] || styles.info}`;
-      el.textContent = message;
-      stack.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 2800);
-    }
-
-    function copyTextSafely(text) {
-      if (!text) return Promise.resolve(false);
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackCopy(text));
-      }
-      return Promise.resolve(fallbackCopy(text));
-    }
-
-    function fallbackCopy(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.left = '-9999px';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        return true;
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function formatRp(num) {
-      const n = Number(num) || 0;
-      const sign = n < 0 ? '-' : '';
-      return sign + 'Rp ' + Math.abs(Math.round(n)).toLocaleString('id-ID');
-    }
-
-    function formatNumber(num) {
-      return (Number(num) || 0).toLocaleString('id-ID');
+    function formatRp(val) {
+      return 'Rp ' + Math.round(Number(val) || 0).toLocaleString('id-ID');
     }
 
     function escapeHtml(str) {
@@ -1256,1817 +695,729 @@ with check (true);`;
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+        .replace(/"/g, '&quot;');
     }
 
-    function formatDateTime(ts) {
-      if (!ts) return '-';
-      const d = new Date(ts);
-      if (Number.isNaN(d.getTime())) return String(ts);
-      return d.toLocaleString('id-ID', {
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit'
-      });
+    function parseSafeDate(raw) {
+      if (!raw) return new Date();
+      if (raw instanceof Date) return isNaN(raw.getTime()) ? new Date() : raw;
+      const d = new Date(raw);
+      return isNaN(d.getTime()) ? new Date() : d;
     }
 
-    function toLocalDateKey(ts) {
-      const d = new Date(ts);
-      if (Number.isNaN(d.getTime())) return '';
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+    function getLocalDateKey(dateObj = new Date()) {
+      const d = parseSafeDate(dateObj);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function savePrefs() {
+    function formatDateTimeId(raw) {
+      const d = parseSafeDate(raw);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ' ' +
+             d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function showToast(msg, isErr = false) {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      el.className = `dash-card px-3 py-2 text-[11px] font-extrabold border-l-4 ${isErr ? 'border-l-rose-500 text-rose-600' : 'border-l-emerald-500'} shadow-lg pointer-events-auto`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    // =========================================================================
+    // INISIALISASI CONFIG & URL PARAMS (?sb_url=...&sb_key=...&store_key=...)
+    // =========================================================================
+    function initConfigAndData() {
       try {
-        localStorage.setItem(STORAGE_KEYS.PREFS, JSON.stringify(prefs));
-      } catch (e) {}
-    }
+        const savedCfg = JSON.parse(localStorage.getItem(DASH_CONFIG_KEY) || '{}');
+        cfg = { ...cfg, ...savedCfg };
+      } catch (_) {}
 
-    function loadPrefs() {
+      // Baca juga konfigurasi lokal dari aplikasi kasir utama jika dibuka di browser yang sama
       try {
-        const raw = localStorage.getItem(STORAGE_KEYS.PREFS);
-        if (raw) {
-          prefs = { ...prefs, ...JSON.parse(raw) };
+        const mainRaw = JSON.parse(localStorage.getItem(MAIN_POS_STORAGE_KEY) || 'null');
+        if (mainRaw) {
+          storeData = { ...storeData, ...mainRaw };
+          if (mainRaw.supabase?.url && !cfg.sbUrl) cfg.sbUrl = mainRaw.supabase.url;
+          if (mainRaw.supabase?.anonKey && !cfg.sbKey) cfg.sbKey = mainRaw.supabase.anonKey;
+          if (mainRaw.supabase?.storeKey) cfg.storeKey = mainRaw.supabase.storeKey;
         }
-      } catch (e) {}
-    }
+      } catch (_) {}
 
-    function saveSbConfig() {
-      try {
-        localStorage.setItem(STORAGE_KEYS.SB_CONFIG, JSON.stringify(sbConfig));
-      } catch (e) {}
-      updateSavedConfigIndicator();
-    }
-
-    function loadSbConfig() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEYS.SB_CONFIG);
-        if (raw) {
-          sbConfig = { ...sbConfig, ...JSON.parse(raw) };
-        }
-      } catch (e) {}
-
+      // Override dari parameter URL bila link dibagikan
       const params = new URLSearchParams(window.location.search);
-      const qUrl = (params.get('sb_url') || '').trim();
-      const qKey = (params.get('sb_key') || '').trim();
-      const qStore = (params.get('store') || '').trim();
-      const qTheme = (params.get('theme') || '').trim();
-      const qBg = (params.get('bg') || '').trim();
+      if (params.get('sb_url')) cfg.sbUrl = params.get('sb_url');
+      if (params.get('sb_key')) cfg.sbKey = params.get('sb_key');
+      if (params.get('store_key')) cfg.storeKey = params.get('store_key');
+      if (params.get('store_name')) storeData.settings.storeName = params.get('store_name');
 
-      let updatedFromUrl = false;
-      if (qUrl) { sbConfig.url = qUrl.replace(/\/+$/, ''); updatedFromUrl = true; }
-      if (qKey) { sbConfig.anonKey = qKey; updatedFromUrl = true; }
-      if (qStore) { sbConfig.storeKey = qStore; updatedFromUrl = true; }
-      if (['light', 'dark', 'auto'].includes(qTheme)) { prefs.theme = qTheme; savePrefs(); }
-      if (['aurora', 'emerald', 'ocean', 'sunset', 'slate', 'clean'].includes(qBg)) { prefs.bgTheme = qBg; savePrefs(); }
+      applyThemeAndHeader();
+      updateConnectionBadge();
 
-      if (!sbConfig.settingsPin) sbConfig.settingsPin = '1234';
-      if (updatedFromUrl) saveSbConfig();
-      updateSavedConfigIndicator();
-    }
-
-    function updateSavedConfigIndicator() {
-      const dot = document.getElementById('headerSavedConfigDot');
-      const hasConn = Boolean(sbConfig.url && sbConfig.anonKey);
-      if (dot) {
-        dot.className = hasConn
-          ? 'w-1.5 h-1.5 rounded-full bg-emerald-500'
-          : 'w-1.5 h-1.5 rounded-full bg-amber-500';
+      if (cfg.sbUrl && cfg.sbKey) {
+        document.getElementById('unconfiguredBanner')?.classList.add('hidden');
+        pullCloudData(false);
+        setupAutoSyncTimer();
+      } else {
+        document.getElementById('unconfiguredBanner')?.classList.remove('hidden');
       }
     }
 
-    // =========================================================================
-    // THEME & STORE IDENTITY
-    // =========================================================================
-    function resolveEffectiveTheme(mode) {
-      if (mode === 'dark') return 'dark';
-      if (mode === 'light') return 'light';
-      const sysDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const hour = new Date().getHours();
-      return (sysDark || hour >= 18 || hour < 6) ? 'dark' : 'light';
-    }
-
-    function applyTheme() {
-      const mode = prefs.theme || 'light';
-      const effective = resolveEffectiveTheme(mode);
-      const isDark = effective === 'dark';
-      const bgTheme = prefs.bgTheme || 'aurora';
-
-      const bgColorMap = {
-        aurora: isDark ? '#190914' : '#f8e8f2',
-        emerald: isDark ? '#061914' : '#e3f9ef',
-        ocean: isDark ? '#071326' : '#e2effd',
-        sunset: isDark ? '#1f0e08' : '#ffece0',
-        slate: isDark ? '#0b0f17' : '#e2e8f0',
-        clean: isDark ? '#090d16' : '#ffffff'
-      };
-      const chosenBg = bgColorMap[bgTheme] || bgColorMap.aurora;
-
-      // Terapkan ke <html> dan <body> secara eksplisit agar semua selector & Tailwind dark: sinkron
-      document.documentElement.setAttribute('data-theme', effective);
-      document.documentElement.setAttribute('data-bg-theme', bgTheme);
-      document.documentElement.classList.toggle('dark', isDark);
-      document.documentElement.classList.toggle('light', !isDark);
-      document.documentElement.style.backgroundColor = chosenBg;
-
-      if (document.body) {
-        document.body.setAttribute('data-theme', effective);
-        document.body.setAttribute('data-bg-theme', bgTheme);
-        document.body.classList.toggle('dark', isDark);
-        document.body.classList.toggle('light', !isDark);
-        document.body.classList.toggle('bg-clean-mode', bgTheme === 'clean');
-        document.body.style.backgroundColor = chosenBg;
-      }
-
-      const modalThemeSel = document.getElementById('modalThemeModeSelect');
-      if (modalThemeSel && modalThemeSel.value !== mode) {
-        modalThemeSel.value = mode;
-      }
-      syncBgThemeButtonsUi(bgTheme);
-
-      const icon = document.getElementById('themeToggleIcon');
-      if (icon) {
-        icon.textContent = mode === 'auto' ? '🖥️' : (isDark ? '☀️' : '🌙');
-      }
-      const btn = document.getElementById('btnQuickTheme');
-      if (btn) {
-        btn.title = `Tema: ${mode.toUpperCase()} (${effective}) • BG: ${bgTheme}`;
-      }
+    function applyThemeAndHeader() {
+      document.documentElement.classList.toggle('dark', Boolean(cfg.darkMode));
+      document.documentElement.setAttribute('data-theme', cfg.darkMode ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-bg-theme', cfg.bgTheme || 'aurora');
+      document.getElementById('themeToggleIcon').textContent = cfg.darkMode ? '☀️' : '🌙';
+      document.getElementById('headerStoreName').textContent = storeData.settings?.storeName || 'Al-HAJJ_kasir.pro';
+      document.getElementById('activeStoreKeyPill').textContent = cfg.storeKey || 'alhajj-store-01';
+      document.getElementById('autoSyncToggle').checked = Boolean(cfg.autoSync);
     }
 
     function toggleThemeMode() {
-      const order = ['light', 'dark', 'auto'];
-      const idx = order.indexOf(prefs.theme || 'light');
-      prefs.theme = order[(idx + 1) % order.length];
-      savePrefs();
-      applyTheme();
-      renderDashboard();
-      showToast(`Tema: ${prefs.theme.toUpperCase()}`, 'info');
-    }
-
-    function toggleTopHeaderCollapse(collapsed) {
-      prefs.headerCollapsed = Boolean(collapsed);
-      savePrefs();
-      applyTopHeaderCollapse();
-    }
-
-    function applyTopHeaderCollapse() {
-      const collapsed = Boolean(prefs.headerCollapsed);
-      const header = document.getElementById('mainTopHeader');
-      const floatingBtn = document.getElementById('floatingExpandHeaderBtn');
-      if (header) header.classList.toggle('hidden', collapsed);
-      if (floatingBtn) floatingBtn.classList.toggle('hidden', !collapsed);
-    }
-
-    function toggleChartCardMinimize(chartKey) {
-      if (chartKey === 'trend') {
-        prefs.trendChartMinimized = !Boolean(prefs.trendChartMinimized);
-      } else if (chartKey === 'payment') {
-        prefs.paymentChartMinimized = !Boolean(prefs.paymentChartMinimized);
-      }
-      savePrefs();
-      applyChartMinimizeState();
-      renderCharts();
-    }
-
-    function applyChartMinimizeState() {
-      const trendMin = Boolean(prefs.trendChartMinimized);
-      const payMin = Boolean(prefs.paymentChartMinimized);
-
-      const trendBody = document.getElementById('trendChartBody');
-      const trendLegend = document.getElementById('trendChartLegend');
-      const trendIcon = document.getElementById('trendMinimizeIcon');
-      const trendText = document.getElementById('trendMinimizeText');
-      if (trendBody) trendBody.classList.toggle('hidden', trendMin);
-      if (trendLegend) trendLegend.classList.toggle('hidden', trendMin);
-      if (trendIcon) trendIcon.textContent = trendMin ? '+' : '−';
-      if (trendText) trendText.textContent = trendMin ? 'Buka' : 'Minimize';
-
-      const payBody = document.getElementById('paymentChartBody');
-      const payIcon = document.getElementById('paymentMinimizeIcon');
-      const payText = document.getElementById('paymentMinimizeText');
-      if (payBody) payBody.classList.toggle('hidden', payMin);
-      if (payIcon) payIcon.textContent = payMin ? '+' : '−';
-      if (payText) payText.textContent = payMin ? 'Buka' : 'Minimize';
-    }
-
-    function syncBgThemeButtonsUi(activeBg) {
-      const lbl = document.getElementById('modalBgThemePreviewLabel');
-      if (lbl) lbl.textContent = activeBg || 'aurora';
-      document.querySelectorAll('.bgtheme-btn').forEach(btn => {
-        const isSel = btn.getAttribute('data-bgtheme') === activeBg;
-        btn.className = isSel
-          ? 'bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left btn-gradient'
-          : 'bgtheme-btn px-2.5 py-2 rounded-xl text-[11px] font-extrabold flex items-center gap-2 text-left dash-pill hover:border-pink-500/40';
-      });
-    }
-
-    function selectBgThemeInModal(bgKey) {
-      draftBgThemeInModal = bgKey || 'aurora';
-      prefs.bgTheme = draftBgThemeInModal;
-      savePrefs();
-      applyTheme();
-      renderDashboard();
-      showToast(`Background: ${draftBgThemeInModal}`, 'info');
-    }
-
-    function previewThemeSelection() {
-      const mode = document.getElementById('modalThemeModeSelect')?.value || 'light';
-      prefs.theme = mode;
-      savePrefs();
-      applyTheme();
+      cfg.darkMode = !cfg.darkMode;
+      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      applyThemeAndHeader();
       renderDashboard();
     }
 
-    function renderLogoIntoContainer(container, logoVal, fallbackName) {
-      if (!container) return;
-      const val = String(logoVal || '').trim();
-      const isImage = /^https?:\/\//i.test(val) || /^data:image\//i.test(val) || /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(val);
-
-      if (isImage) {
-        container.innerHTML = `<img src="${escapeHtml(val)}" alt="Logo" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<span class=\\'font-black\\'>${escapeHtml((fallbackName || 'A').slice(0, 2).toUpperCase())}</span>'" />`;
-        return;
-      }
-
-      if (val) {
-        container.innerHTML = `<span class="font-black leading-none truncate px-1">${escapeHtml(val.slice(0, 4))}</span>`;
-        return;
-      }
-
-      container.innerHTML = `
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none">
-          <path d="M4 9.5L6.2 4.5h11.6L20 9.5v9.2a1.3 1.3 0 0 1-1.3 1.3H5.3A1.3 1.3 0 0 1 4 18.7V9.5z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
-          <path d="M4 9.5h16M9.5 14h5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
-        </svg>`;
+    function applyBgThemePreset(theme) {
+      cfg.bgTheme = theme;
+      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      applyThemeAndHeader();
     }
 
-    function applyStoreIdentity(nameVal, taglineVal, logoVal) {
-      const finalName = (nameVal || '').trim() || DEFAULT_STORE_IDENTITY.storeName;
-      const finalTagline = (taglineVal || '').trim() || DEFAULT_STORE_IDENTITY.storeTagline;
-      const finalLogo = (logoVal ?? '').trim();
-
-      const hName = document.getElementById('headerStoreName');
-      const hTag = document.getElementById('headerStoreTagline');
-      const hLogo = document.getElementById('headerStoreLogo');
-
-      if (hName) hName.textContent = finalName;
-      if (hTag) hTag.textContent = finalTagline;
-      renderLogoIntoContainer(hLogo, finalLogo, finalName);
-      document.title = `${finalName} — Dashboard Cloud Online`;
+    function toggleTopHeaderCollapse(collapse) {
+      document.getElementById('mainTopHeader')?.classList.toggle('hidden', collapse);
+      document.getElementById('floatingExpandHeaderBtn')?.classList.toggle('hidden', !collapse);
     }
 
-    function previewStoreIdentityInModal() {
-      const nameVal = document.getElementById('modalStoreNameInput')?.value || '';
-      const tagVal = document.getElementById('modalStoreTaglineInput')?.value || '';
-      const logoVal = document.getElementById('modalStoreLogoInput')?.value || '';
-      applyStoreIdentity(nameVal, tagVal, logoVal);
-      renderLogoIntoContainer(document.getElementById('modalLogoPreviewBox'), logoVal, nameVal);
-    }
-
-    function handleLogoFileUpload(event) {
-      const file = event.target?.files?.[0];
-      if (!file) return;
-      if (file.size > 450 * 1024) {
-        showToast('Ukuran gambar logo sebaiknya di bawah 450 KB agar ringan di cloud.', 'warn');
-      }
-      const reader = new FileReader();
-      reader.onload = () => {
-        const input = document.getElementById('modalStoreLogoInput');
-        if (input && typeof reader.result === 'string') {
-          input.value = reader.result;
-          previewStoreIdentityInModal();
-        }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function resetStoreIdentityToDefault() {
-      const nEl = document.getElementById('modalStoreNameInput');
-      const tEl = document.getElementById('modalStoreTaglineInput');
-      const lEl = document.getElementById('modalStoreLogoInput');
-      if (nEl) nEl.value = DEFAULT_STORE_IDENTITY.storeName;
-      if (tEl) tEl.value = DEFAULT_STORE_IDENTITY.storeTagline;
-      if (lEl) lEl.value = DEFAULT_STORE_IDENTITY.storeLogo;
-      previewStoreIdentityInModal();
-      showToast('Identitas toko dikembalikan ke bawaan.', 'info');
-    }
-
-    // =========================================================================
-    // PIN LOCK & MODAL CONTROLS
-    // =========================================================================
-    function openSupabaseModal() {
-      const modal = document.getElementById('supabaseModal');
-      const sqlBlock = document.getElementById('supabaseSqlCodeBlock');
-      if (sqlBlock) sqlBlock.textContent = SUPABASE_SQL_SCRIPT;
-
-      const lockGate = document.getElementById('sbPinLockGate');
-      const unlockedBody = document.getElementById('sbSettingsUnlockedBody');
-      const pinInput = document.getElementById('sbPinUnlockInput');
-      const errMsg = document.getElementById('sbUnlockErrorMsg');
-
-      if (errMsg) errMsg.classList.add('hidden');
-      if (pinInput) pinInput.value = '';
-
-      if (isSettingsUnlocked) {
-        lockGate?.classList.add('hidden');
-        unlockedBody?.classList.remove('hidden');
-        populateSettingsFields();
+    function toggleChartCardMinimize(which) {
+      if (which === 'trend') {
+        trendChartMinimized = !trendChartMinimized;
+        document.getElementById('trendChartBody')?.classList.toggle('hidden', trendChartMinimized);
+        document.getElementById('trendMinimizeIcon').textContent = trendChartMinimized ? '+' : '−';
+        document.getElementById('trendMinimizeText').textContent = trendChartMinimized ? 'Tampilkan' : 'Minimize';
       } else {
-        lockGate?.classList.remove('hidden');
-        unlockedBody?.classList.add('hidden');
+        paymentChartMinimized = !paymentChartMinimized;
+        document.getElementById('paymentChartBody')?.classList.toggle('hidden', paymentChartMinimized);
+        document.getElementById('paymentMinimizeIcon').textContent = paymentChartMinimized ? '+' : '−';
+        document.getElementById('paymentMinimizeText').textContent = paymentChartMinimized ? 'Tampilkan' : 'Minimize';
       }
-
-      modal?.classList.remove('hidden');
-      if (!isSettingsUnlocked) {
-        setTimeout(() => pinInput?.focus(), 60);
-      }
-    }
-
-    function verifySettingsPin() {
-      const input = document.getElementById('sbPinUnlockInput');
-      const errMsg = document.getElementById('sbUnlockErrorMsg');
-      const entered = (input?.value || '').trim();
-      const expected = String(sbConfig.settingsPin || '1234').trim();
-
-      if (entered === expected) {
-        isSettingsUnlocked = true;
-        errMsg?.classList.add('hidden');
-        document.getElementById('sbPinLockGate')?.classList.add('hidden');
-        document.getElementById('sbSettingsUnlockedBody')?.classList.remove('hidden');
-        populateSettingsFields();
-        showToast('PIN diterima. Setelan terbuka.', 'success');
-      } else {
-        if (errMsg) {
-          errMsg.textContent = 'PIN salah! PIN bawaan adalah 1234.';
-          errMsg.classList.remove('hidden');
-        }
-        input?.select();
-      }
-    }
-
-    function populateSettingsFields() {
-      const nameInput = document.getElementById('modalStoreNameInput');
-      const tagInput = document.getElementById('modalStoreTaglineInput');
-      const logoInput = document.getElementById('modalStoreLogoInput');
-      const themeSel = document.getElementById('modalThemeModeSelect');
-      const urlInput = document.getElementById('modalSbUrl');
-      const keyInput = document.getElementById('modalSbKey');
-      const storeInput = document.getElementById('modalSbStoreKey');
-      const newPinInput = document.getElementById('modalNewPinInput');
-      const autoSyncChk = document.getElementById('modalSbAutoSync');
-      const testBox = document.getElementById('modalTestResultBox');
-
-      if (nameInput) nameInput.value = sbConfig.storeName || DEFAULT_STORE_IDENTITY.storeName;
-      if (tagInput) tagInput.value = sbConfig.storeTagline || DEFAULT_STORE_IDENTITY.storeTagline;
-      if (logoInput) logoInput.value = sbConfig.storeLogo || '';
-      if (themeSel) themeSel.value = prefs.theme || 'light';
-      if (urlInput) urlInput.value = sbConfig.url || '';
-      if (keyInput) keyInput.value = sbConfig.anonKey || '';
-      if (storeInput) storeInput.value = sbConfig.storeKey || 'alhajj-store-01';
-      if (newPinInput) newPinInput.value = '';
-      if (autoSyncChk) autoSyncChk.checked = Boolean(sbConfig.autoSync);
-      if (testBox) testBox.classList.add('hidden');
-
-      draftBgThemeInModal = prefs.bgTheme || 'aurora';
-      syncBgThemeButtonsUi(draftBgThemeInModal);
-      renderLogoIntoContainer(
-        document.getElementById('modalLogoPreviewBox'),
-        logoInput?.value || '',
-        nameInput?.value || DEFAULT_STORE_IDENTITY.storeName
-      );
-      refreshShareableDashboardUrl();
-    }
-
-    function closeSupabaseModal() {
-      document.getElementById('supabaseModal')?.classList.add('hidden');
-    }
-
-    function readFormIntoConfig() {
-      const url = (document.getElementById('modalSbUrl')?.value || '').trim().replace(/\/+$/, '');
-      const anonKey = (document.getElementById('modalSbKey')?.value || '').trim();
-      const storeKey = (document.getElementById('modalSbStoreKey')?.value || '').trim() || 'alhajj-store-01';
-      const autoSync = Boolean(document.getElementById('modalSbAutoSync')?.checked);
-      const storeName = (document.getElementById('modalStoreNameInput')?.value || '').trim() || DEFAULT_STORE_IDENTITY.storeName;
-      const storeTagline = (document.getElementById('modalStoreTaglineInput')?.value || '').trim() || DEFAULT_STORE_IDENTITY.storeTagline;
-      const storeLogo = (document.getElementById('modalStoreLogoInput')?.value || '').trim();
-      const themeMode = document.getElementById('modalThemeModeSelect')?.value || prefs.theme || 'light';
-      const newPin = (document.getElementById('modalNewPinInput')?.value || '').trim();
-
-      if (newPin) {
-        if (newPin.length < 4) {
-          showToast('PIN baru minimal 4 karakter.', 'warn');
-          return false;
-        }
-        sbConfig.settingsPin = newPin;
-        const pinEl = document.getElementById('modalNewPinInput');
-        if (pinEl) pinEl.value = '';
-      }
-
-      sbConfig = {
-        ...sbConfig,
-        url,
-        anonKey,
-        storeKey,
-        autoSync,
-        storeName,
-        storeTagline,
-        storeLogo
-      };
-
-      prefs.theme = themeMode;
-      prefs.bgTheme = draftBgThemeInModal || prefs.bgTheme || 'aurora';
-      savePrefs();
-      saveSbConfig();
-      applyTheme();
-      applyStoreIdentity(sbConfig.storeName, sbConfig.storeTagline, sbConfig.storeLogo);
-
-      const pill = document.getElementById('activeStoreKeyPill');
-      if (pill) pill.textContent = sbConfig.storeKey;
-
-      const mainAuto = document.getElementById('autoSyncToggle');
-      if (mainAuto) mainAuto.checked = sbConfig.autoSync;
-      handleAutoSyncToggle();
-      refreshShareableDashboardUrl();
-      return true;
-    }
-
-    function saveSupabaseConfigOnly() {
-      if (!readFormIntoConfig()) return;
-      showToast('Setelan tersimpan di perangkat ini.', 'success');
-      if (sbConfig.url && sbConfig.anonKey) {
-        pullCloudData(false);
-      }
-    }
-
-    async function saveConfigToCloudAndLocal() {
-      if (!readFormIntoConfig()) return;
-      if (!sbConfig.url || !sbConfig.anonKey) {
-        showToast('Isi Supabase URL & Anon Key terlebih dahulu.', 'warn');
-        return;
-      }
-
-      const configRowKey = `_config:${sbConfig.storeKey}`;
-      const configPayload = {
-        type: 'dashboard_config',
-        storeKey: sbConfig.storeKey,
-        url: sbConfig.url,
-        anonKey: sbConfig.anonKey,
-        storeName: sbConfig.storeName,
-        storeTagline: sbConfig.storeTagline,
-        storeLogo: sbConfig.storeLogo,
-        theme: prefs.theme,
-        bgTheme: prefs.bgTheme,
-        settingsPin: sbConfig.settingsPin,
-        updatedAt: new Date().toISOString()
-      };
-
-      try {
-        const res = await fetch(`${sbConfig.url}/rest/v1/kasir_cloud_state?on_conflict=store_key`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': sbConfig.anonKey,
-            'Authorization': `Bearer ${sbConfig.anonKey}`,
-            'Prefer': 'resolution=merge-duplicates,return=minimal'
-          },
-          body: JSON.stringify([{
-            store_key: configRowKey,
-            payload: configPayload,
-            updated_at: new Date().toISOString()
-          }])
-        });
-
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText}`);
-        }
-
-        showToast('Setelan (logo, nama, tema, PIN & koneksi) tersimpan ke Cloud!', 'success');
-        pullCloudData(false);
-      } catch (err) {
-        showToast(`Gagal simpan ke cloud: ${err.message}`, 'error');
-      }
-    }
-
-    function clearSavedConfig() {
-      localStorage.removeItem(STORAGE_KEYS.SB_CONFIG);
-      sbConfig = {
-        url: '',
-        anonKey: '',
-        storeKey: 'alhajj-store-01',
-        autoSync: false,
-        settingsPin: '1234',
-        storeName: DEFAULT_STORE_IDENTITY.storeName,
-        storeTagline: DEFAULT_STORE_IDENTITY.storeTagline,
-        storeLogo: DEFAULT_STORE_IDENTITY.storeLogo
-      };
-      updateSavedConfigIndicator();
-      populateSettingsFields();
-      applyStoreIdentity(sbConfig.storeName, sbConfig.storeTagline, sbConfig.storeLogo);
-      updateConnectionBadge('unconfigured', 'Belum Diatur');
-      document.getElementById('unconfiguredBanner')?.classList.remove('hidden');
-      showToast('Setelan koneksi dihapus.', 'info');
-    }
-
-    function refreshShareableDashboardUrl() {
-      const input = document.getElementById('shareableDashboardUrlInput');
-      if (!input) return;
-      const base = `${window.location.origin}${window.location.pathname}`;
-      const params = new URLSearchParams();
-      if (sbConfig.url) params.set('sb_url', sbConfig.url);
-      if (sbConfig.anonKey) params.set('sb_key', sbConfig.anonKey);
-      if (sbConfig.storeKey) params.set('store', sbConfig.storeKey);
-      if (prefs.theme) params.set('theme', prefs.theme);
-      if (prefs.bgTheme) params.set('bg', prefs.bgTheme);
-      const qs = params.toString();
-      input.value = qs ? `${base}?${qs}` : base;
-    }
-
-    function copyShareableDashboardUrl() {
-      refreshShareableDashboardUrl();
-      const input = document.getElementById('shareableDashboardUrlInput');
-      if (!input) return;
-      input.select();
-      copyTextSafely(input.value).then(ok => {
-        showToast(ok ? 'Link dashboard berhasil disalin!' : 'Silakan salin link dari kolom yang sudah terpilih.', ok ? 'success' : 'info');
-      });
-    }
-
-    function openShareableDashboardUrl() {
-      refreshShareableDashboardUrl();
-      const url = document.getElementById('shareableDashboardUrlInput')?.value;
-      if (url) window.open(url, '_blank', 'noopener,noreferrer');
-    }
-
-    function copySqlScript() {
-      copyTextSafely(SUPABASE_SQL_SCRIPT).then(ok => {
-        showToast(ok ? 'Skrip SQL berhasil disalin!' : 'Gagal menyalin SQL.', ok ? 'success' : 'warn');
-      });
+      if (!trendChartMinimized || !paymentChartMinimized) renderCharts();
     }
 
     // =========================================================================
     // SUPABASE CLOUD SYNC
     // =========================================================================
-    function updateConnectionBadge(state, customLabel) {
+    function updateConnectionBadge() {
       const dot = document.getElementById('sbStatusDot');
-      const label = document.getElementById('sbStatusLabel');
-      const syncLbl = document.getElementById('sbLastSyncLabel');
-
-      const map = {
-        connected: { dot: 'bg-emerald-500', text: 'Terhubung' },
-        syncing: { dot: 'bg-sky-500 animate-pulse', text: 'Sync...' },
-        error: { dot: 'bg-rose-500', text: 'Error' },
-        unconfigured: { dot: 'bg-amber-500', text: 'Demo' }
-      };
-      const st = map[state] || map.unconfigured;
-      if (dot) dot.className = `w-1.5 h-1.5 rounded-full shrink-0 ${st.dot}`;
-      if (label) label.textContent = customLabel || st.text;
-      if (syncLbl && lastSyncTime) {
-        syncLbl.textContent = `• ${lastSyncTime.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+      const lbl = document.getElementById('sbStatusLabel');
+      const cfgDot = document.getElementById('headerSavedConfigDot');
+      if (cfg.sbUrl && cfg.sbKey) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0';
+        lbl.textContent = 'Cloud Live';
+        if (cfgDot) cfgDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0';
+        lbl.textContent = 'Lokal';
+        if (cfgDot) cfgDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
       }
-    }
-
-    async function testSupabaseConnection() {
-      readFormIntoConfig();
-      const box = document.getElementById('modalTestResultBox');
-      if (!sbConfig.url || !sbConfig.anonKey) {
-        if (box) {
-          box.className = 'p-2 rounded-lg text-[10.5px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300';
-          box.textContent = 'URL atau Anon Key masih kosong.';
-          box.classList.remove('hidden');
-        }
-        return;
-      }
-
-      if (box) {
-        box.className = 'p-2 rounded-lg text-[10.5px] font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300';
-        box.textContent = 'Menguji koneksi ke tabel kasir_cloud_state...';
-        box.classList.remove('hidden');
-      }
-
-      try {
-        const endpoint = `${sbConfig.url}/rest/v1/kasir_cloud_state?select=store_key,updated_at&limit=5`;
-        const res = await fetch(endpoint, {
-          headers: {
-            'apikey': sbConfig.anonKey,
-            'Authorization': `Bearer ${sbConfig.anonKey}`
-          }
-        });
-        if (!res.ok) {
-          const txt = await res.text();
-          throw new Error(`HTTP ${res.status}: ${txt}`);
-        }
-        const rows = await res.json();
-        if (box) {
-          box.className = 'p-2 rounded-lg text-[10.5px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-          box.textContent = `Koneksi sukses! Ditemukan ${rows.length} baris pada kasir_cloud_state.`;
-          box.classList.remove('hidden');
-        }
-        showToast('Koneksi Supabase berhasil!', 'success');
-      } catch (err) {
-        if (box) {
-          box.className = 'p-2 rounded-lg text-[10.5px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300';
-          box.textContent = `Gagal terhubung: ${err.message}`;
-          box.classList.remove('hidden');
-        }
-        showToast('Tes koneksi gagal.', 'error');
-      }
-    }
-
-    function normalizePayload(raw) {
-      const p = raw && typeof raw === 'object' ? raw : {};
-      return {
-        appMeta: p.appMeta || { version: 'v2026.12.02-r3' },
-        products: Array.isArray(p.products) ? p.products : [],
-        transactions: Array.isArray(p.transactions) ? p.transactions : [],
-        cashflow: Array.isArray(p.cashflow) ? p.cashflow : [],
-        onlineOrders: Array.isArray(p.onlineOrders) ? p.onlineOrders : [],
-        customers: Array.isArray(p.customers) ? p.customers : [],
-        suppliers: Array.isArray(p.suppliers) ? p.suppliers : [],
-        stockOpname: Array.isArray(p.stockOpname) ? p.stockOpname : []
-      };
-    }
-
-    function applyCloudConfigRecord(cfgPayload) {
-      if (!cfgPayload || typeof cfgPayload !== 'object') return;
-      let changed = false;
-
-      if (cfgPayload.storeName && cfgPayload.storeName !== sbConfig.storeName) {
-        sbConfig.storeName = cfgPayload.storeName;
-        changed = true;
-      }
-      if (typeof cfgPayload.storeTagline === 'string' && cfgPayload.storeTagline !== sbConfig.storeTagline) {
-        sbConfig.storeTagline = cfgPayload.storeTagline;
-        changed = true;
-      }
-      if (typeof cfgPayload.storeLogo === 'string' && cfgPayload.storeLogo !== sbConfig.storeLogo) {
-        sbConfig.storeLogo = cfgPayload.storeLogo;
-        changed = true;
-      }
-      if (cfgPayload.settingsPin && cfgPayload.settingsPin !== sbConfig.settingsPin) {
-        sbConfig.settingsPin = cfgPayload.settingsPin;
-        changed = true;
-      }
-      if (cfgPayload.theme && ['light', 'dark', 'auto'].includes(cfgPayload.theme) && cfgPayload.theme !== prefs.theme) {
-        prefs.theme = cfgPayload.theme;
-        savePrefs();
-      }
-      if (cfgPayload.bgTheme && ['aurora', 'emerald', 'ocean', 'sunset', 'slate', 'clean'].includes(cfgPayload.bgTheme) && cfgPayload.bgTheme !== prefs.bgTheme) {
-        prefs.bgTheme = cfgPayload.bgTheme;
-        savePrefs();
-      }
-
-      if (changed) saveSbConfig();
-      applyTheme();
-      applyStoreIdentity(sbConfig.storeName, sbConfig.storeTagline, sbConfig.storeLogo);
     }
 
     async function pullCloudData(showFeedback = false) {
-      if (!sbConfig.url || !sbConfig.anonKey) {
-        updateConnectionBadge('unconfigured', 'Demo');
-        document.getElementById('unconfiguredBanner')?.classList.remove('hidden');
-        renderDashboard();
+      if (!cfg.sbUrl || !cfg.sbKey || !window.supabase) {
+        if (showFeedback) showToast('Atur Supabase URL & Anon Key terlebih dahulu', true);
         return;
       }
-
-      if (isPulling) return;
-      isPulling = true;
-      updateConnectionBadge('syncing', 'Sync...');
-      const iconEl = document.getElementById('pullIcon');
-      if (iconEl) iconEl.classList.add('animate-spin');
-
       try {
-        const storeKey = encodeURIComponent(sbConfig.storeKey || 'alhajj-store-01');
-        const cfgKey = encodeURIComponent(`_config:${sbConfig.storeKey || 'alhajj-store-01'}`);
-        const endpoint = `${sbConfig.url}/rest/v1/kasir_cloud_state?store_key=in.(${storeKey},${cfgKey})&select=store_key,payload,updated_at`;
+        const client = window.supabase.createClient(cfg.sbUrl, cfg.sbKey);
+        const { data, error } = await client
+          .from('kasir_cloud_state')
+          .select('payload')
+          .eq('store_key', cfg.storeKey || 'alhajj-store-01')
+          .maybeSingle();
 
-        const res = await fetch(endpoint, {
-          headers: {
-            'apikey': sbConfig.anonKey,
-            'Authorization': `Bearer ${sbConfig.anonKey}`
-          }
-        });
-
-        if (!res.ok) {
-          const errText = await res.text();
-          throw new Error(`HTTP ${res.status}: ${errText}`);
-        }
-
-        const rows = await res.json();
-        const storeRow = rows.find(r => r.store_key === (sbConfig.storeKey || 'alhajj-store-01'));
-        const cfgRow = rows.find(r => r.store_key === `_config:${sbConfig.storeKey || 'alhajj-store-01'}`);
-
-        if (cfgRow && cfgRow.payload) {
-          applyCloudConfigRecord(cfgRow.payload);
-        }
-
-        if (storeRow && storeRow.payload) {
-          cloudPayload = normalizePayload(storeRow.payload);
-          if (storeRow.payload.storeProfile) {
-            applyCloudConfigRecord(storeRow.payload.storeProfile);
-          }
-          try {
-            localStorage.setItem(STORAGE_KEYS.CACHE_PREFIX + sbConfig.storeKey, JSON.stringify(cloudPayload));
-          } catch (e) {}
-        }
-
-        lastSyncTime = new Date();
-        document.getElementById('unconfiguredBanner')?.classList.add('hidden');
-        updateConnectionBadge('connected', 'Terhubung');
-        renderDashboard();
-        if (showFeedback) {
-          showToast('Data cloud berhasil diperbarui!', 'success');
+        if (error) throw error;
+        if (data && data.payload) {
+          storeData = { ...storeData, ...data.payload };
+          applyThemeAndHeader();
+          renderDashboard();
+          if (showFeedback) showToast('✅ Data terbaru berhasil ditarik dari Cloud');
+        } else if (showFeedback) {
+          showToast('Data Cloud masih kosong untuk Store Key ini');
         }
       } catch (err) {
-        updateConnectionBadge('error', 'Error');
-        if (showFeedback) {
-          showToast(`Gagal Pull Cloud: ${err.message}`, 'error');
-        }
-        renderDashboard();
-      } finally {
-        isPulling = false;
-        if (iconEl) iconEl.classList.remove('animate-spin');
+        if (showFeedback) showToast('Gagal menarik data Cloud: ' + (err.message || 'Cek koneksi'), true);
       }
     }
 
     function handleAutoSyncToggle() {
-      const chk = document.getElementById('autoSyncToggle');
-      const enabled = chk ? Boolean(chk.checked) : Boolean(sbConfig.autoSync);
-      sbConfig.autoSync = enabled;
-      saveSbConfig();
+      cfg.autoSync = Boolean(document.getElementById('autoSyncToggle')?.checked);
+      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      setupAutoSyncTimer();
+    }
 
-      if (autoSyncTimer) {
-        clearInterval(autoSyncTimer);
-        autoSyncTimer = null;
-      }
-
-      if (enabled) {
-        autoSyncTimer = setInterval(() => {
-          if (sbConfig.url && sbConfig.anonKey && !document.hidden) {
-            pullCloudData(false);
-          }
-        }, 12000);
+    function setupAutoSyncTimer() {
+      if (autoSyncIntervalId) clearInterval(autoSyncIntervalId);
+      if (cfg.autoSync && cfg.sbUrl && cfg.sbKey) {
+        autoSyncIntervalId = setInterval(() => pullCloudData(false), 12000);
       }
     }
 
-    async function updateOnlineOrderStatus(orderId, nextStatus) {
-      const normalizedStatus = String(nextStatus || '').toUpperCase();
-      if (normalizedStatus === 'PROCESSING') {
-        showToast('Fungsi Terima / Proses pesanan online sedang dinonaktifkan.', 'warn');
-        renderOnlineTab();
-        return;
-      }
+    function openSupabaseModal() {
+      document.getElementById('modalSbUrl').value = cfg.sbUrl || '';
+      document.getElementById('modalSbKey').value = cfg.sbKey || '';
+      document.getElementById('modalStoreKey').value = cfg.storeKey || 'alhajj-store-01';
+      document.getElementById('modalBgThemeSelect').value = cfg.bgTheme || 'aurora';
+      document.getElementById('supabaseSettingsModal').classList.remove('hidden');
+    }
 
-      const idx = (cloudPayload.onlineOrders || []).findIndex(o => String(o.id) === String(orderId));
-      if (idx === -1) return;
+    function closeSupabaseModal() {
+      document.getElementById('supabaseSettingsModal').classList.add('hidden');
+    }
 
-      cloudPayload.onlineOrders[idx].status = normalizedStatus;
-      cloudPayload.onlineOrders[idx].updatedAt = new Date().toISOString();
-      renderDashboard();
-
-      if (!sbConfig.url || !sbConfig.anonKey) {
-        showToast(`Status pesanan diubah ke ${nextStatus} (lokal).`, 'info');
-        return;
-      }
-
-      try {
-        const res = await fetch(`${sbConfig.url}/rest/v1/kasir_cloud_state?on_conflict=store_key`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': sbConfig.anonKey,
-            'Authorization': `Bearer ${sbConfig.anonKey}`,
-            'Prefer': 'resolution=merge-duplicates,return=minimal'
-          },
-          body: JSON.stringify([{
-            store_key: sbConfig.storeKey,
-            payload: cloudPayload,
-            updated_at: new Date().toISOString()
-          }])
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        showToast(`Pesanan diperbarui ke ${nextStatus} & disinkronkan.`, 'success');
-      } catch (err) {
-        showToast(`Gagal sinkron status: ${err.message}`, 'error');
+    function saveSupabaseModalConfig() {
+      cfg.sbUrl = document.getElementById('modalSbUrl').value.trim();
+      cfg.sbKey = document.getElementById('modalSbKey').value.trim();
+      cfg.storeKey = document.getElementById('modalStoreKey').value.trim() || 'alhajj-store-01';
+      localStorage.setItem(DASH_CONFIG_KEY, JSON.stringify(cfg));
+      closeSupabaseModal();
+      updateConnectionBadge();
+      applyThemeAndHeader();
+      if (cfg.sbUrl && cfg.sbKey) {
+        document.getElementById('unconfiguredBanner')?.classList.add('hidden');
+        pullCloudData(true);
+        setupAutoSyncTimer();
       }
     }
 
-    // =========================================================================
-    // SAMPLE DATA
-    // =========================================================================
     function loadSampleDataset() {
-      const now = Date.now();
-      const dayMs = 86400000;
-
-      cloudPayload = {
-        appMeta: { version: 'v2026.12.02-r3' },
+      const now = new Date();
+      const isoNow = now.toISOString();
+      storeData = {
+        settings: { storeName: 'Al-HAJJ_kasir.pro (Demo)' },
         products: [
-          { id: 'P1', sku: 'BRS-001', name: 'Beras Ramos Super 5kg', category: 'Sembako', hpp: 62000, price: 72000, stock: 3, minStock: 6 },
-          { id: 'P2', sku: 'MNY-002', name: 'Minyak Goreng Pouch 2L', category: 'Sembako', hpp: 32500, price: 37500, stock: 18, minStock: 8 },
-          { id: 'P3', sku: 'GL-003', name: 'Gula Pasir Putih 1kg', category: 'Sembako', hpp: 15500, price: 18000, stock: 2, minStock: 10 },
-          { id: 'P4', sku: 'TL-004', name: 'Telur Ayam Negeri 1kg', category: 'Protein', hpp: 24000, price: 28000, stock: 14, minStock: 6 },
-          { id: 'P5', sku: 'KP-005', name: 'Kopi Sachet Renteng', category: 'Minuman', hpp: 11000, price: 14000, stock: 25, minStock: 8 }
+          { id: 'p1', name: 'Beras Pandan Wangi 5kg', stock: 18, unit: 'sak', price: 72000, buyPrice: 64000 },
+          { id: 'p2', name: 'Minyak Goreng Kita 2L', stock: 4, unit: 'pouch', price: 35000, buyPrice: 31000 },
+          { id: 'p3', name: 'Gula Pasir Putih 1kg', stock: 25, unit: 'kg', price: 17500, buyPrice: 15500 },
+          { id: 'p4', name: 'Telur Ayam Negeri 1kg', stock: 3, unit: 'kg', price: 28500, buyPrice: 25500 }
         ],
         transactions: [
-          {
-            id: 'INV-20261202-001',
-            createdAt: new Date(now - 2 * 3600000).toISOString(),
-            customerName: 'Bu Aminah',
-            channel: 'POS',
-            paymentMethod: 'CASH',
-            total: 144000,
-            hppTotal: 124000,
-            items: [{ name: 'Beras Ramos Super 5kg', qty: 2, price: 72000, hpp: 62000 }]
-          },
-          {
-            id: 'INV-20261202-002',
-            createdAt: new Date(now - 1.2 * 3600000).toISOString(),
-            customerName: 'Pak Hendra',
-            channel: 'POS',
-            paymentMethod: 'QRIS',
-            total: 103000,
-            hppTotal: 89000,
-            items: [
-              { name: 'Minyak Goreng Pouch 2L', qty: 2, price: 37500, hpp: 32500 },
-              { name: 'Telur Ayam Negeri 1kg', qty: 1, price: 28000, hpp: 24000 }
-            ]
-          },
-          {
-            id: 'INV-20261202-003',
-            createdAt: new Date(now - 45 * 60000).toISOString(),
-            customerName: 'Mbak Sari',
-            channel: 'ONLINE',
-            paymentMethod: 'TRANSFER',
-            total: 90000,
-            hppTotal: 77500,
-            items: [{ name: 'Gula Pasir Putih 1kg', qty: 5, price: 18000, hpp: 15500 }]
-          },
-          {
-            id: 'INV-20261201-019',
-            createdAt: new Date(now - dayMs).toISOString(),
-            customerName: 'Bu Yanti',
-            channel: 'POS',
-            paymentMethod: 'CASH',
-            total: 182000,
-            hppTotal: 155000,
-            items: [{ name: 'Beras Ramos Super 5kg', qty: 2, price: 72000, hpp: 62000 }]
-          }
+          { id: 't1', invoice: 'INV-1001', date: isoNow, customerName: 'Bu Siti Aminah', method: 'Tunai', total: 144000, cashPaid: 150000, items: [{ name: 'Beras Pandan Wangi 5kg', qty: 2, price: 72000, buyPrice: 64000 }] },
+          { id: 't2', invoice: 'INV-1002', date: isoNow, customerName: 'Pak Hendra', method: 'QRIS', total: 70000, cashPaid: 70000, items: [{ name: 'Minyak Goreng Kita 2L', qty: 2, price: 35000, buyPrice: 31000 }] },
+          { id: 't3', invoice: 'INV-1003', date: isoNow, customerName: 'Mbak Rina', method: 'Transfer', total: 85500, cashPaid: 85500, items: [{ name: 'Telur Ayam Negeri 1kg', qty: 3, price: 28500, buyPrice: 25500 }] },
+          { id: 't4', invoice: 'INV-1004', date: isoNow, customerName: 'Pak Budi', method: 'Kasbon', total: 50000, cashPaid: 10000, items: [{ name: 'Gula Pasir Putih 1kg', qty: 2, price: 17500, buyPrice: 15500 }] }
         ],
         cashflow: [
-          { id: 'CF-1', createdAt: new Date(now - 3 * 3600000).toISOString(), type: 'IN', paymentMethod: 'CASH', category: 'Modal Awal Laci', note: 'Uang pecahan kembalian', amount: 150000 },
-          { id: 'CF-2', createdAt: new Date(now - 90 * 60000).toISOString(), type: 'OUT', paymentMethod: 'CASH', category: 'Beli Plastik & Kresek', note: 'Belanja kemasan toko', amount: 35000 },
-          { id: 'CF-3', createdAt: new Date(now - 20 * 60000).toISOString(), type: 'OUT', paymentMethod: 'TRANSFER', category: 'Token Listrik Toko', note: 'Pembayaran via transfer', amount: 100000 }
-        ],
-        onlineOrders: [
-          {
-            id: 'ORD-901',
-            createdAt: new Date(now - 35 * 60000).toISOString(),
-            customerName: 'Mbak Sari',
-            phone: '081234567890',
-            address: 'Jl. Melati No. 14',
-            paymentMethod: 'TRANSFER',
-            status: 'NEW',
-            total: 90000,
-            items: [{ name: 'Gula Pasir Putih 1kg', qty: 5, price: 18000 }]
-          },
-          {
-            id: 'ORD-902',
-            createdAt: new Date(now - 2 * 3600000).toISOString(),
-            customerName: 'Mas Rizky',
-            phone: '085678901234',
-            address: 'Perum Griya Asri Blok C2',
-            paymentMethod: 'QRIS',
-            status: 'PROCESSING',
-            total: 100000,
-            items: [{ name: 'Telur Ayam Negeri 1kg', qty: 2, price: 28000 }, { name: 'Kopi Sachet Renteng', qty: 3, price: 14000 }]
-          }
+          { id: 'c1', date: isoNow, type: 'in', account: 'Tunai', category: 'Modal Laci', amount: 200000, note: 'Modal awal laci kasir pagi' },
+          { id: 'c2', date: isoNow, type: 'out', account: 'Tunai', category: 'Operasional', amount: 25000, note: 'Beli kantong plastik & lakban' },
+          { id: 'c3', date: isoNow, type: 'out', account: 'Transfer', category: 'Kulakan', amount: 150000, note: 'Transfer kulakan air mineral' }
         ],
         customers: [
-          { id: 'C-1', name: 'Bu Aminah', phone: '0811223344', points: 145, debt: 45000 },
-          { id: 'C-2', name: 'Pak Hendra', phone: '0822334455', points: 90, debt: 0 },
-          { id: 'C-3', name: 'Mbak Sari', phone: '0833445566', points: 65, debt: 25000 }
+          { id: 'cu1', name: 'Pak Budi', phone: '08123456789', points: 25, debt: 40000 },
+          { id: 'cu2', name: 'Bu Siti Aminah', phone: '08521122334', points: 60, debt: 0 }
         ],
-        suppliers: [
-          { id: 'S-1', name: 'Distributor Beras Makmur', contact: '0819001122', debt: 480000, dueDate: '2026-12-08' },
-          { id: 'S-2', name: 'Agen Minyak & Gula Sejahtera', contact: '0818002233', debt: 215000, dueDate: '2026-12-12' }
+        supplierDebts: [
+          { id: 'sd1', supplier: 'Agen Sembako Jaya', note: 'Faktur #FJ-88', amount: 500000, paid: 200000 }
         ],
-        stockOpname: [
-          { id: 'OP-1', createdAt: new Date(now - 2 * dayMs).toISOString(), auditor: 'Kasir 1', matchedItems: 42, diffItems: 1, notes: 'Selisih 1 bungkus gula' }
+        onlineOrders: [
+          { id: 'on1', date: isoNow, customerName: 'Ibu Dewi', customerPhone: '08134455667', status: 'Baru', paymentMethod: 'QRIS', total: 107000, items: [{ name: 'Beras Pandan Wangi 5kg', qty: 1 }, { name: 'Minyak Goreng Kita 2L', qty: 1 }] }
+        ],
+        opnameLogs: [
+          { id: 'op1', date: isoNow, type: 'IN', productName: 'Beras Pandan Wangi 5kg', qty: 10, reason: 'Kulakan pagi' }
         ]
       };
-
       renderDashboard();
-      showToast('Data demo dimuat.', 'info');
+      showToast('🧪 Data contoh dimuat — Uang Laci Tunai & QRIS/TF otomatis terpisah');
     }
 
     // =========================================================================
-    // FILTERS & METRICS
+    // FILTER PERIODE & TAB NAVIGASI
     // =========================================================================
     function setPeriodFilter(period) {
-      prefs.period = period;
-      savePrefs();
-
+      currentPeriod = period;
       document.querySelectorAll('.period-btn').forEach(btn => {
         const active = btn.getAttribute('data-period') === period;
         btn.className = active
-          ? 'period-btn px-2 py-0.5 rounded-lg text-[10px] font-extrabold btn-gradient whitespace-nowrap'
-          : 'period-btn px-2 py-0.5 rounded-lg text-[10px] font-extrabold dash-pill whitespace-nowrap';
+          ? 'period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient whitespace-nowrap'
+          : 'period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap';
       });
-
       const customBox = document.getElementById('customDateRangeBox');
       if (customBox) {
         customBox.classList.toggle('hidden', period !== 'custom');
         customBox.classList.toggle('flex', period === 'custom');
       }
-
       renderDashboard();
     }
 
-    function isWithinPeriod(ts) {
-      const period = prefs.period || 'today';
-      if (period === 'all') return true;
-      const d = new Date(ts);
-      if (Number.isNaN(d.getTime())) return true;
-
-      const todayKey = toLocalDateKey(new Date());
-      const itemKey = toLocalDateKey(d);
-
-      if (period === 'today') return itemKey === todayKey;
-      if (period === '7days') {
-        const cutoff = new Date();
-        cutoff.setHours(0, 0, 0, 0);
-        cutoff.setDate(cutoff.getDate() - 6);
-        return d >= cutoff;
-      }
-      if (period === 'month') {
-        const now = new Date();
-        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      }
-      if (period === 'custom') {
-        const s = document.getElementById('customStartDate')?.value || '';
-        const e = document.getElementById('customEndDate')?.value || '';
-        if (s && itemKey < s) return false;
-        if (e && itemKey > e) return false;
-        return true;
-      }
-      return true;
-    }
-
-    function matchesSearch(text) {
-      const q = (document.getElementById('globalSearchInput')?.value || '').trim().toLowerCase();
-      if (!q) return true;
-      return String(text || '').toLowerCase().includes(q);
-    }
-
-    function extractNumericField(obj, keys) {
-      if (!obj || typeof obj !== 'object') return 0;
-      for (const k of keys) {
-        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== '') {
-          const val = Number(obj[k]);
-          if (!Number.isNaN(val) && val > 0) return val;
-        }
-      }
-      return 0;
-    }
-
-    const HPP_FIELD_KEYS = [
-      'hpp', 'hppPrice', 'hargaBeli', 'harga_beli', 'buyPrice', 'buy_price',
-      'purchasePrice', 'purchase_price', 'hargaModal', 'harga_modal',
-      'modal', 'cost', 'costPrice', 'cost_price', 'basePrice', 'base_price'
-    ];
-
-    const TX_TOTAL_HPP_KEYS = [
-      'hppTotal', 'totalHpp', 'total_hpp', 'hpp', 'modalTotal', 'totalModal',
-      'total_modal', 'totalCost', 'costTotal', 'totalBuyPrice'
-    ];
-
-    function resolveProductUnitHpp(product) {
-      return extractNumericField(product, HPP_FIELD_KEYS);
-    }
-
-    function resolveTxHpp(tx) {
-      if (!tx || typeof tx !== 'object') return 0;
-      const directHpp = extractNumericField(tx, TX_TOTAL_HPP_KEYS);
-      if (directHpp > 0) return directHpp;
-
-      const items = Array.isArray(tx.items)
-        ? tx.items
-        : (Array.isArray(tx.cart) ? tx.cart : (Array.isArray(tx.details) ? tx.details : []));
-      if (!items.length) return 0;
-
-      const productHppById = new Map();
-      const productHppByName = new Map();
-      (cloudPayload.products || []).forEach(p => {
-        const pHpp = resolveProductUnitHpp(p);
-        if (pHpp > 0) {
-          if (p.id != null) productHppById.set(String(p.id), pHpp);
-          if (p.sku) productHppById.set(String(p.sku), pHpp);
-          if (p.barcode) productHppById.set(String(p.barcode), pHpp);
-          if (p.name) productHppByName.set(String(p.name).trim().toLowerCase(), pHpp);
-        }
+    function switchMainTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.maintab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-maintab') === tab;
+        btn.className = active
+          ? 'maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient shrink-0 flex items-center gap-1'
+          : 'maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 flex items-center gap-1';
       });
-
-      return items.reduce((sum, it) => {
-        const qty = Number(it.qty ?? it.quantity ?? it.jumlah ?? 1) || 1;
-        // Cek apakah item menyimpan total HPP baris atau HPP satuan
-        const lineTotalHpp = extractNumericField(it, ['totalHpp', 'hppTotal', 'subtotalHpp', 'totalModal', 'totalCost']);
-        if (lineTotalHpp > 0) return sum + lineTotalHpp;
-
-        let unitHpp = extractNumericField(it, HPP_FIELD_KEYS);
-        if (unitHpp <= 0) {
-          const lookupIds = [it.productId, it.product_id, it.id, it.sku, it.barcode].filter(v => v != null);
-          for (const lid of lookupIds) {
-            if (productHppById.has(String(lid))) {
-              unitHpp = productHppById.get(String(lid));
-              break;
-            }
-          }
-        }
-        if (unitHpp <= 0) {
-          const itemName = String(it.name ?? it.productName ?? it.title ?? '').trim().toLowerCase();
-          if (itemName && productHppByName.has(itemName)) {
-            unitHpp = productHppByName.get(itemName);
-          }
-        }
-        return sum + unitHpp * qty;
-      }, 0);
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tab)?.classList.remove('hidden');
     }
 
-    function computeFilteredMetrics() {
-      const txs = (cloudPayload.transactions || []).filter(t => isWithinPeriod(t.createdAt));
-      const cfs = (cloudPayload.cashflow || []).filter(c => isWithinPeriod(c.createdAt));
-      const orders = (cloudPayload.onlineOrders || []).filter(o => isWithinPeriod(o.createdAt));
+    function filterRecordsByPeriod(list) {
+      const now = new Date();
+      const todayKey = getLocalDateKey(now);
+      return (list || []).filter(item => {
+        const d = parseSafeDate(item.date);
+        const dk = getLocalDateKey(d);
+        if (currentPeriod === 'today') return dk === todayKey;
+        if (currentPeriod === '7days') return (now - d) <= 7 * 86400000;
+        if (currentPeriod === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+        if (currentPeriod === 'custom') {
+          const s = document.getElementById('customStartDate')?.value;
+          const e = document.getElementById('customEndDate')?.value;
+          if (s && dk < s) return false;
+          if (e && dk > e) return false;
+        }
+        return true;
+      });
+    }
 
-      let omzet = 0;
-      let hppTotal = 0;
-      let cashSales = 0;
-      let qrisSales = 0;
-      let transferSales = 0;
-      let debtSales = 0;
-      let cashTrxCount = 0;
+    // =========================================================================
+    // KALKULASI PEMISAHAN UANG LACI TUNAI VS QRIS & TRANSFER BANK
+    // =========================================================================
+    function computeSeparatedFinancials() {
+      const txs = filterRecordsByPeriod(storeData.transactions || []);
+      const cfs = filterRecordsByPeriod(storeData.cashflow || []);
+
+      let totalOmzet = 0;
+      let totalHpp = 0;
+
+      // Pemisahan Transaksi Penjualan
+      let drawerCashSales = 0;
+      let drawerCashTrxCount = 0;
+      let qrisSalesTotal = 0;
+      let transferSalesTotal = 0;
       let digitalTrxCount = 0;
+      let kasbonSalesTotal = 0;
 
       txs.forEach(t => {
-        const total = Number(t.total) || 0;
-        const hpp = resolveTxHpp(t);
-        const pm = String(t.paymentMethod || 'CASH').toUpperCase();
-        omzet += total;
-        hppTotal += hpp;
+        const tot = Number(t.total || 0);
+        const ch = classifyPaymentChannel(t.method);
+        totalOmzet += tot;
 
-        if (pm === 'CASH' || pm === 'TUNAI') {
-          cashSales += total;
-          cashTrxCount += 1;
-        } else if (pm === 'QRIS') {
-          qrisSales += total;
-          digitalTrxCount += 1;
-        } else if (pm === 'TRANSFER' || pm === 'BANK') {
-          transferSales += total;
-          digitalTrxCount += 1;
-        } else if (pm === 'DEBT' || pm === 'KASBON') {
-          debtSales += total;
-        } else {
-          cashSales += total;
-          cashTrxCount += 1;
+        if (ch === 'cash') {
+          drawerCashSales += tot;
+          drawerCashTrxCount++;
+        } else if (ch === 'qris') {
+          qrisSalesTotal += tot;
+          digitalTrxCount++;
+        } else if (ch === 'transfer') {
+          transferSalesTotal += tot;
+          digitalTrxCount++;
+        } else if (ch === 'kasbon') {
+          const dpTunai = Number(t.cashPaid || 0);
+          drawerCashSales += dpTunai;
+          if (dpTunai > 0) drawerCashTrxCount++;
+          kasbonSalesTotal += Math.max(0, tot - dpTunai);
         }
+
+        (t.items || []).forEach(it => {
+          totalHpp += Number(it.buyPrice || 0) * Number(it.qty || 0);
+        });
       });
 
-      let cashInAll = 0;
-      let cashOutAll = 0;
+      // Pemisahan Arus Kas (Uang Laci Tunai vs Rekening Non-Tunai)
       let drawerCashIn = 0;
       let drawerCashOut = 0;
-      let digitalCashNet = 0;
+      let digitalCashIn = 0;
+      let digitalCashOut = 0;
+      let allOtherCashIn = 0;
+      let allCashOut = 0;
 
       cfs.forEach(c => {
-        const amt = Number(c.amount) || 0;
-        const type = String(c.type || 'OUT').toUpperCase();
-        const pm = String(c.paymentMethod || 'CASH').toUpperCase();
-        const isCash = pm === 'CASH' || pm === 'TUNAI';
-
-        if (type === 'IN') {
-          cashInAll += amt;
-          if (isCash) drawerCashIn += amt;
-          else digitalCashNet += amt;
+        const amt = Number(c.amount || 0);
+        const accCh = classifyPaymentChannel(c.account || 'Tunai');
+        if (c.type === 'in') {
+          allOtherCashIn += amt;
+          if (accCh === 'cash') drawerCashIn += amt;
+          else digitalCashIn += amt;
         } else {
-          cashOutAll += amt;
-          if (isCash) drawerCashOut += amt;
-          else digitalCashNet -= amt;
+          allCashOut += amt;
+          if (accCh === 'cash') drawerCashOut += amt;
+          else digitalCashOut += amt;
         }
       });
 
-      const drawerCashNet = cashSales + drawerCashIn - drawerCashOut;
-      const digitalSalesTotal = qrisSales + transferSales;
-      const digitalNet = digitalSalesTotal + digitalCashNet;
-      // Laba Bersih = Omzet - HPP
-      const grossProfit = omzet - hppTotal;
-      const netProfit = omzet - hppTotal;
+      // Saldo Bersih Uang Tunai di Laci Kasir
+      const drawerCashNet = (drawerCashSales + drawerCashIn) - drawerCashOut;
 
-      const receivables = (cloudPayload.customers || []).reduce((acc, c) => acc + (Number(c.debt) || 0), 0);
-      const debtorCount = (cloudPayload.customers || []).filter(c => (Number(c.debt) || 0) > 0).length;
-      const supplierDebt = (cloudPayload.suppliers || []).reduce((acc, s) => acc + (Number(s.debt) || 0), 0);
-      const supplierCount = (cloudPayload.suppliers || []).filter(s => (Number(s.debt) || 0) > 0).length;
+      // Saldo Bersih QRIS & Transfer Bank (Non-Tunai)
+      const digitalSalesTotal = qrisSalesTotal + transferSalesTotal;
+      const digitalCashflowNet = digitalCashIn - digitalCashOut;
+      const digitalNetTotal = digitalSalesTotal + digitalCashflowNet;
+
+      const netProfit = (totalOmzet - totalHpp) - allCashOut;
+
+      const debtors = (storeData.customers || []).filter(c => Number(c.debt || 0) > 0);
+      const totalReceivables = debtors.reduce((s, c) => s + Number(c.debt || 0), 0);
+
+      const openSupDebts = (storeData.supplierDebts || []).filter(d => Number(d.amount || 0) > Number(d.paid || 0));
+      const totalSupplierDebt = openSupDebts.reduce((s, d) => s + Math.max(0, Number(d.amount || 0) - Number(d.paid || 0)), 0);
 
       return {
         txs,
         cfs,
-        orders,
-        txCount: txs.length,
-        onlineCount: orders.length,
-        omzet,
-        hppTotal,
-        grossProfit,
+        totalOmzet,
+        totalHpp,
         netProfit,
-        cashInAll,
-        cashOutAll,
-        receivables,
-        debtorCount,
-        supplierDebt,
-        supplierCount,
+        allOtherCashIn,
+        allCashOut,
+        totalReceivables,
+        debtorCount: debtors.length,
+        totalSupplierDebt,
+        supDebtCount: openSupDebts.length,
+        // Laci Tunai
         drawerCashNet,
-        cashSales,
+        drawerCashSales,
         drawerCashIn,
         drawerCashOut,
-        cashTrxCount,
-        digitalNet,
-        qrisSales,
-        transferSales,
-        digitalCashNet,
+        drawerCashTrxCount,
+        // Non-Tunai (QRIS & Transfer)
+        digitalNetTotal,
+        digitalSalesTotal,
+        qrisSalesTotal,
+        transferSalesTotal,
+        digitalCashflowNet,
         digitalTrxCount,
-        debtSales
+        kasbonSalesTotal
       };
     }
 
     // =========================================================================
-    // RENDER DASHBOARD & TABS
+    // RENDER SEMUA KOMPONEN DASHBOARD
     // =========================================================================
     function renderDashboard() {
-      const m = computeFilteredMetrics();
+      const m = computeSeparatedFinancials();
+      const q = (document.getElementById('globalSearchInput')?.value || '').trim().toLowerCase();
+      const onlineOrders = storeData.onlineOrders || [];
+      const newOnlineCount = onlineOrders.filter(o => o.status === 'Baru').length;
 
-      document.getElementById('kpiTxCount').textContent = formatNumber(m.txCount);
-      document.getElementById('kpiOnlineCountSub').textContent = `Order online: ${formatNumber(m.onlineCount)}`;
-      document.getElementById('kpiSalesOmzet').textContent = formatRp(m.omzet);
-      document.getElementById('kpiHppHint').textContent = `HPP: ${formatRp(m.hppTotal)}`;
-      const kpiNetProfitEl = document.getElementById('kpiNetProfit');
-      kpiNetProfitEl.textContent = formatRp(m.netProfit);
-      kpiNetProfitEl.className = `text-sm sm:text-base font-black font-mono-num truncate leading-tight ${m.netProfit >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`;
-      document.getElementById('kpiGrossProfitHint').textContent = `${formatRp(m.omzet)} − ${formatRp(m.hppTotal)}`;
-      document.getElementById('kpiCashOut').textContent = formatRp(m.cashOutAll);
-      document.getElementById('kpiCashInHint').textContent = `Masuk lain: ${formatRp(m.cashInAll)}`;
-      document.getElementById('kpiReceivables').textContent = formatRp(m.receivables);
+      // KPI Top Cards
+      document.getElementById('kpiTxCount').textContent = m.txs.length;
+      document.getElementById('kpiOnlineCountSub').textContent = `Order online: ${onlineOrders.length}`;
+      document.getElementById('kpiSalesOmzet').textContent = formatRp(m.totalOmzet);
+      document.getElementById('kpiHppHint').textContent = `HPP: ${formatRp(m.totalHpp)}`;
+      document.getElementById('kpiNetProfit').textContent = formatRp(m.netProfit);
+      document.getElementById('kpiCashOut').textContent = formatRp(m.allCashOut);
+      document.getElementById('kpiCashInHint').textContent = `Masuk lain: ${formatRp(m.allOtherCashIn)}`;
+      document.getElementById('kpiReceivables').textContent = formatRp(m.totalReceivables);
       document.getElementById('kpiDebtorCountHint').textContent = `${m.debtorCount} pelanggan kasbon`;
-      document.getElementById('kpiSupplierDebt').textContent = formatRp(m.supplierDebt);
-      document.getElementById('kpiSupplierCountHint').textContent = `${m.supplierCount} tagihan supplier`;
+      document.getElementById('kpiSupplierDebt').textContent = formatRp(m.totalSupplierDebt);
+      document.getElementById('kpiSupplierCountHint').textContent = `${m.supDebtCount} tagihan supplier`;
 
+      // Kartu Pemisahan 1: Uang Tunai di Laci Kasir
       document.getElementById('drawerCashNetRp').textContent = formatRp(m.drawerCashNet);
-      document.getElementById('drawerCashTrxBadge').textContent = `${m.cashTrxCount} trx tunai`;
-      document.getElementById('drawerCashSalesRp').textContent = formatRp(m.cashSales);
+      document.getElementById('drawerCashTrxBadge').textContent = `${m.drawerCashTrxCount} trx tunai`;
+      document.getElementById('drawerCashSalesRp').textContent = formatRp(m.drawerCashSales);
       document.getElementById('drawerCashInRp').textContent = formatRp(m.drawerCashIn);
       document.getElementById('drawerCashOutRp').textContent = formatRp(m.drawerCashOut);
 
-      document.getElementById('digitalNetRp').textContent = formatRp(m.digitalNet);
+      // Kartu Pemisahan 2: QRIS & Transfer Bank (Non-Tunai)
+      document.getElementById('digitalNetRp').textContent = formatRp(m.digitalNetTotal);
       document.getElementById('digitalTrxBadge').textContent = `${m.digitalTrxCount} trx non-tunai`;
-      document.getElementById('digitalQrisAllRp').textContent = formatRp(m.qrisSales);
-      document.getElementById('digitalTransferAllRp').textContent = formatRp(m.transferSales);
-      document.getElementById('digitalCashflowNetRp').textContent = formatRp(m.digitalCashNet);
+      document.getElementById('digitalQrisAllRp').textContent = formatRp(m.qrisSalesTotal);
+      document.getElementById('digitalTransferAllRp').textContent = formatRp(m.transferSalesTotal);
+      document.getElementById('digitalCashflowNetRp').textContent = formatRp(m.digitalCashflowNet);
 
-      const newOrdersCount = (cloudPayload.onlineOrders || []).filter(o => String(o.status || '').toUpperCase() === 'NEW').length;
-      const badge = document.getElementById('tabOnlineNewBadge');
-      if (badge) {
-        badge.textContent = newOrdersCount;
-        badge.classList.toggle('hidden', newOrdersCount <= 0);
+      // Badge Order Online
+      const onlineBadge = document.getElementById('tabOnlineNewBadge');
+      if (onlineBadge) {
+        onlineBadge.textContent = newOnlineCount;
+        onlineBadge.classList.toggle('hidden', newOnlineCount <= 0);
       }
+      document.getElementById('onlineSummaryPill').textContent = `${onlineOrders.length} order`;
 
-      renderOverviewTab(m);
-      renderOnlineTab();
-      renderSalesTab();
-      renderCashflowTab(m);
-      renderProductsTab();
-      renderOpnameTab();
-      renderCustomersTab();
-      applyChartMinimizeState();
+      // Tab 1: Overview
+      document.getElementById('overviewRecentOnlineList').innerHTML = onlineOrders.length
+        ? onlineOrders.slice(0, 5).map(o => `
+          <div class="dash-pill p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">${escapeHtml(o.customerName)}</div>
+              <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(o.date)} • ${escapeHtml(o.paymentMethod || 'Tunai')}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono-num font-black text-pink-600 dark:text-pink-400">${formatRp(o.total)}</div>
+              <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300">${escapeHtml(o.status)}</span>
+            </div>
+          </div>`).join('')
+        : '<div class="text-xs text-[var(--text-muted)] py-3 text-center">Belum ada pesanan online.</div>';
+
+      const lowStocks = (storeData.products || []).filter(p => Number(p.stock || 0) <= 5);
+      document.getElementById('overviewStockAlertsList').innerHTML = lowStocks.length
+        ? lowStocks.slice(0, 5).map(p => `
+          <div class="dash-pill p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold truncate">${escapeHtml(p.name)}</span>
+            <span class="font-mono-num font-black ${Number(p.stock) <= 0 ? 'text-rose-600' : 'text-amber-600'} shrink-0">
+              ${Number(p.stock) <= 0 ? 'HABIS (0)' : `Sisa ${p.stock} ${escapeHtml(p.unit || 'pcs')}`}
+            </span>
+          </div>`).join('')
+        : '<div class="text-xs text-emerald-600 font-bold py-3 text-center">✅ Semua stok produk aman (> 5).</div>';
+
+      // Tab 2: Pesanan Online
+      document.getElementById('onlineOrdersGrid').innerHTML = onlineOrders.length
+        ? onlineOrders.map(o => `
+          <div class="dash-pill p-3 rounded-xl space-y-1.5 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-extrabold truncate">${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || '-')})</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-500/15 text-pink-600">${escapeHtml(o.status)}</span>
+            </div>
+            <div class="text-[10.5px] text-[var(--text-muted)]">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(', ')}</div>
+            <div class="flex items-center justify-between pt-1 border-t border-[var(--border-soft)]">
+              <span class="text-[10px] font-extrabold">${classifyPaymentChannel(o.paymentMethod) === 'qris' ? '📱 QRIS' : '💵 Tunai'}</span>
+              <span class="font-mono-num font-black text-pink-600 dark:text-pink-400">${formatRp(o.total)}</span>
+            </div>
+          </div>`).join('')
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada pesanan online masuk.</div>';
+
+      // Tab 3: Nota Penjualan (Filter Tunai / QRIS / Transfer / Kasbon)
+      const salesFilter = document.getElementById('salesMethodFilter')?.value || 'Semua';
+      const filteredSales = m.txs.filter(t => {
+        const ch = classifyPaymentChannel(t.method);
+        const matchMethod = salesFilter === 'Semua' ||
+          (salesFilter === 'Tunai' && ch === 'cash') ||
+          (salesFilter === 'QRIS' && ch === 'qris') ||
+          (salesFilter === 'Transfer' && ch === 'transfer') ||
+          (salesFilter === 'Kasbon' && ch === 'kasbon');
+        const matchQ = !q || (t.invoice || '').toLowerCase().includes(q) || (t.customerName || '').toLowerCase().includes(q);
+        return matchMethod && matchQ;
+      });
+
+      document.getElementById('salesTransactionsList').innerHTML = filteredSales.length
+        ? filteredSales.map(t => {
+          const ch = classifyPaymentChannel(t.method);
+          const badgeCls = ch === 'cash'
+            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+            : (ch === 'qris' ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+              : (ch === 'transfer' ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' : 'bg-amber-500/15 text-amber-700'));
+          return `
+            <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">${escapeHtml(t.invoice)} • ${escapeHtml(t.customerName || 'Pelanggan Umum')}</div>
+                <div class="text-[10px] text-[var(--text-muted)] flex items-center gap-1.5 mt-0.5">
+                  <span>${formatDateTimeId(t.date)}</span>
+                  <span class="px-1.5 py-0.2 rounded font-extrabold ${badgeCls}">${escapeHtml(t.method || 'Tunai')}</span>
+                </div>
+              </div>
+              <div class="font-mono-num font-black text-pink-600 dark:text-pink-400 shrink-0">${formatRp(t.total)}</div>
+            </div>`;
+        }).join('')
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Tidak ada nota penjualan pada filter ini.</div>';
+
+      // Tab 4: Arus Kas & Laci
+      const cfFilter = document.getElementById('cashflowAccountFilter')?.value || 'Semua';
+      const filteredCf = m.cfs.filter(c => {
+        const ch = classifyPaymentChannel(c.account || 'Tunai');
+        const matchAcc = cfFilter === 'Semua' ||
+          (cfFilter === 'Tunai' && ch === 'cash') ||
+          (cfFilter === 'NonTunai' && ch !== 'cash');
+        const matchQ = !q || (c.note || '').toLowerCase().includes(q) || (c.category || '').toLowerCase().includes(q);
+        return matchAcc && matchQ;
+      });
+
+      document.getElementById('cashflowList').innerHTML = filteredCf.length
+        ? filteredCf.map(c => {
+          const ch = classifyPaymentChannel(c.account || 'Tunai');
+          return `
+            <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">${escapeHtml(c.note)}</div>
+                <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(c.date)} • ${escapeHtml(c.category)} • <b>${ch === 'cash' ? '💵 Uang Laci' : '📱 Non-Tunai'}</b></div>
+              </div>
+              <span class="font-mono-num font-black shrink-0 ${c.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}">
+                ${c.type === 'in' ? '+' : '-'}${formatRp(c.amount)}
+              </span>
+            </div>`;
+        }).join('')
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Tidak ada catatan arus kas pada filter ini.</div>';
+
+      // Tab 5: Produk & Stok
+      const filteredProds = (storeData.products || []).filter(p => !q || (p.name || '').toLowerCase().includes(q));
+      document.getElementById('productsStockGrid').innerHTML = filteredProds.length
+        ? filteredProds.map(p => `
+          <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
+              <div class="font-mono-num text-[11px] font-bold text-pink-600 dark:text-pink-400">${formatRp(p.price)}</div>
+            </div>
+            <span class="font-mono-num font-black ${Number(p.stock) <= 5 ? 'text-amber-600' : 'text-emerald-600'} shrink-0">
+              ${p.stock} ${escapeHtml(p.unit || 'pcs')}
+            </span>
+          </div>`).join('')
+        : '<div class="col-span-full text-xs text-center text-[var(--text-muted)] py-5">Belum ada data produk.</div>';
+
+      // Tab 6: Stok Opname
+      document.getElementById('opnameHistoryList').innerHTML = (storeData.opnameLogs || []).length
+        ? storeData.opnameLogs.map(l => `
+          <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">[${escapeHtml(l.type)}] ${escapeHtml(l.productName)}</div>
+              <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(l.date)} • ${escapeHtml(l.reason || '-')}</div>
+            </div>
+            <span class="font-mono-num font-black ${l.type === 'IN' ? 'text-emerald-600' : 'text-rose-600'}">${l.type === 'IN' ? '+' : '-'}${l.qty}</span>
+          </div>`).join('')
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada riwayat stok opname.</div>';
+
+      // Tab 7: Pelanggan & Utang
+      const custCards = [
+        ...(storeData.customers || []).map(c => `
+          <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+            <div>
+              <div class="font-extrabold">👤 ${escapeHtml(c.name)}</div>
+              <div class="text-[10px] text-[var(--text-muted)]">⭐ ${c.points || 0} Poin ${Number(c.debt || 0) > 0 ? `• Kasbon: <b class="text-amber-600">${formatRp(c.debt)}</b>` : ''}</div>
+            </div>
+          </div>`),
+        ...(storeData.supplierDebts || []).map(d => {
+          const rem = Math.max(0, Number(d.amount || 0) - Number(d.paid || 0));
+          return `
+            <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs border-l-4 border-l-violet-500">
+              <div>
+                <div class="font-extrabold">🚚 ${escapeHtml(d.supplier)}</div>
+                <div class="text-[10px] text-[var(--text-muted)]">${escapeHtml(d.note || '-')}</div>
+              </div>
+              <span class="font-mono-num font-black text-violet-600">${rem > 0 ? formatRp(rem) : 'LUNAS'}</span>
+            </div>`;
+        })
+      ];
+      document.getElementById('customersAndDebtsGrid').innerHTML = custCards.length
+        ? custCards.join('')
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada data pelanggan atau utang supplier.</div>';
+
       renderCharts(m);
     }
 
-    function switchMainTab(tabName) {
-      prefs.mainTab = tabName;
-      savePrefs();
+    // =========================================================================
+    // GRAFIK KANVAS RESPONSIF (TREN HARIAN & KOMPOSISI LACI VS QRIS/TF)
+    // =========================================================================
+    function renderCharts(metrics = null) {
+      const m = metrics || computeSeparatedFinancials();
+      const isDark = Boolean(cfg.darkMode);
+      const labelColor = isDark ? '#94a3b8' : '#64748b';
 
-      document.querySelectorAll('.maintab-btn').forEach(btn => {
-        const active = btn.getAttribute('data-maintab') === tabName;
-        const hasBadge = btn.querySelector('#tabOnlineNewBadge');
-        btn.className = active
-          ? `maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient shrink-0 ${hasBadge ? 'flex items-center gap-1' : ''}`
-          : `maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 ${hasBadge ? 'flex items-center gap-1' : ''}`;
-      });
+      // 1. Bar Chart Tren 7 Hari Terakhir
+      const barCanvas = document.getElementById('trendBarChartCanvas');
+      if (barCanvas && !trendChartMinimized) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = barCanvas.getBoundingClientRect();
+        barCanvas.width = Math.max(260, rect.width) * dpr;
+        barCanvas.height = Math.max(160, rect.height) * dpr;
+        const ctx = barCanvas.getContext('2d');
+        ctx.scale(dpr, dpr);
 
-      document.querySelectorAll('.tab-panel').forEach(panel => {
-        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
-      });
-    }
+        const w = rect.width;
+        const h = rect.height;
+        ctx.clearRect(0, 0, w, h);
 
-    function renderOverviewTab(m) {
-      const onlineBox = document.getElementById('overviewRecentOnlineList');
-      const recentOrders = (cloudPayload.onlineOrders || []).slice(0, 4);
-      onlineBox.innerHTML = recentOrders.length
-        ? recentOrders.map(o => `
-            <div class="p-2 rounded-xl dash-pill flex items-center justify-between gap-2 text-[10.5px]">
-              <div class="min-w-0">
-                <div class="font-extrabold truncate">${escapeHtml(o.customerName || 'Pelanggan')} • <span class="font-mono-num text-[9.5px] text-[var(--text-muted)]">${escapeHtml(o.id)}</span></div>
-                <div class="text-[9.5px] text-[var(--text-muted)] truncate">${formatDateTime(o.createdAt)} • ${escapeHtml(o.paymentMethod || 'QRIS')}</div>
-              </div>
-              <div class="text-right shrink-0">
-                <div class="font-black font-mono-num text-pink-600 dark:text-pink-400">${formatRp(o.total)}</div>
-                <span class="px-1.5 py-0.2 rounded-full text-[9px] font-extrabold bg-amber-500/15 text-amber-700 dark:text-amber-300">${escapeHtml(o.status || 'NEW')}</span>
-              </div>
-            </div>`).join('')
-        : `<div class="text-[10.5px] text-[var(--text-muted)] py-3 text-center">Belum ada pesanan online.</div>`;
+        const days = [];
+        for (let i = 6; i >= 0; i--) {
+          const d = new Date(Date.now() - i * 86400000);
+          const key = getLocalDateKey(d);
+          const label = d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+          const daySales = (storeData.transactions || []).filter(t => getLocalDateKey(t.date) === key).reduce((s, t) => s + Number(t.total || 0), 0);
+          const dayOut = (storeData.cashflow || []).filter(c => c.type === 'out' && getLocalDateKey(c.date) === key).reduce((s, c) => s + Number(c.amount || 0), 0);
+          days.push({ label, daySales, dayOut });
+        }
 
-      const lowBox = document.getElementById('overviewLowStockList');
-      const lowProducts = (cloudPayload.products || []).filter(p => (Number(p.stock) || 0) <= (Number(p.minStock) || 5)).slice(0, 4);
-      lowBox.innerHTML = lowProducts.length
-        ? lowProducts.map(p => `
-            <div class="p-2 rounded-xl dash-pill flex items-center justify-between gap-2 text-[10.5px]">
-              <div class="min-w-0">
-                <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
-                <div class="text-[9.5px] text-[var(--text-muted)] font-mono-num">SKU: ${escapeHtml(p.sku || '-')} • Min: ${formatNumber(p.minStock || 5)}</div>
-              </div>
-              <span class="px-2 py-0.5 rounded-lg font-mono-num font-black text-[10px] bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">
-                Stok ${formatNumber(p.stock)}
-              </span>
-            </div>`).join('')
-        : `<div class="text-[10.5px] text-[var(--text-muted)] py-3 text-center">Semua stok produk aman.</div>`;
+        const maxVal = Math.max(10000, ...days.map(d => Math.max(d.daySales, d.dayOut)));
+        const padL = 12, padR = 12, padT = 16, padB = 24;
+        const chartW = w - padL - padR;
+        const chartH = h - padT - padB;
+        const slotW = chartW / days.length;
 
-      const topBox = document.getElementById('overviewTopProductsList');
-      const qtyMap = {};
-      m.txs.forEach(t => {
-        (t.items || []).forEach(it => {
-          const key = it.name || 'Produk';
-          qtyMap[key] = (qtyMap[key] || 0) + (Number(it.qty) || 1);
+        days.forEach((d, idx) => {
+          const xCenter = padL + slotW * idx + slotW / 2;
+          const barW = Math.min(16, slotW * 0.28);
+
+          const hSales = (d.daySales / maxVal) * chartH;
+          ctx.fillStyle = '#e11d74';
+          ctx.beginPath();
+          ctx.roundRect(xCenter - barW - 2, padT + chartH - hSales, barW, Math.max(2, hSales), 4);
+          ctx.fill();
+
+          const hOut = (d.dayOut / maxVal) * chartH;
+          ctx.fillStyle = '#f43f5e';
+          ctx.beginPath();
+          ctx.roundRect(xCenter + 2, padT + chartH - hOut, barW, Math.max(2, hOut), 4);
+          ctx.fill();
+
+          ctx.fillStyle = labelColor;
+          ctx.font = '600 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(d.label, xCenter, h - 6);
         });
-      });
-      const topList = Object.entries(qtyMap).sort((a, b) => b[1] - a[1]).slice(0, 4);
-      topBox.innerHTML = topList.length
-        ? topList.map(([name, qty], i) => `
-            <div class="p-2 rounded-xl dash-pill flex items-center justify-between gap-2 text-[10.5px]">
-              <div class="flex items-center gap-2 min-w-0">
-                <span class="w-5 h-5 rounded-md btn-gradient text-[9.5px] font-black flex items-center justify-center shrink-0">#${i + 1}</span>
-                <span class="font-bold truncate">${escapeHtml(name)}</span>
-              </div>
-              <span class="font-mono-num font-black text-emerald-700 dark:text-emerald-400 shrink-0">${formatNumber(qty)} terjual</span>
-            </div>`).join('')
-        : `<div class="text-[10.5px] text-[var(--text-muted)] py-3 text-center">Belum ada penjualan pada periode ini.</div>`;
-
-      const salesBox = document.getElementById('overviewRecentSalesList');
-      const recentSales = m.txs.slice(0, 4);
-      salesBox.innerHTML = recentSales.length
-        ? recentSales.map(t => `
-            <button type="button" onclick="openTxDetailModal('${escapeHtml(t.id)}')" class="w-full p-2 rounded-xl dash-pill flex items-center justify-between gap-2 text-[10.5px] text-left hover:border-pink-500/40">
-              <div class="min-w-0">
-                <div class="font-extrabold font-mono-num truncate">${escapeHtml(t.id)} • ${escapeHtml(t.customerName || 'Umum')}</div>
-                <div class="text-[9.5px] text-[var(--text-muted)]">${formatDateTime(t.createdAt)} • ${escapeHtml(t.paymentMethod || 'CASH')}</div>
-              </div>
-              <span class="font-black font-mono-num text-pink-600 dark:text-pink-400 shrink-0">${formatRp(t.total)}</span>
-            </button>`).join('')
-        : `<div class="text-[10.5px] text-[var(--text-muted)] py-3 text-center">Belum ada transaksi pada periode ini.</div>`;
-    }
-
-    function setOnlineStatusFilter(st) {
-      prefs.onlineStatus = st;
-      savePrefs();
-      document.querySelectorAll('.ostatus-btn').forEach(btn => {
-        const active = btn.getAttribute('data-ostatus') === st;
-        btn.className = active
-          ? 'ostatus-btn px-2 py-1 rounded-lg text-[10px] font-extrabold btn-gradient whitespace-nowrap'
-          : 'ostatus-btn px-2 py-1 rounded-lg text-[10px] font-extrabold dash-pill whitespace-nowrap';
-      });
-      renderOnlineTab();
-    }
-
-    function renderOnlineTab() {
-      const container = document.getElementById('onlineOrdersContainer');
-      if (!container) return;
-      const stFilter = prefs.onlineStatus || 'ALL';
-      const list = (cloudPayload.onlineOrders || []).filter(o => {
-        if (stFilter !== 'ALL' && String(o.status || 'NEW').toUpperCase() !== stFilter) return false;
-        return matchesSearch(`${o.id} ${o.customerName} ${o.phone} ${o.address}`);
-      });
-
-      if (!list.length) {
-        container.innerHTML = `<div class="col-span-full dash-card p-6 text-center text-xs text-[var(--text-muted)]">Tidak ada pesanan online sesuai filter.</div>`;
-        return;
       }
 
-      container.innerHTML = list.map(o => {
-        const itemsText = (o.items || []).map(it => `${it.qty}x ${it.name}`).join(', ');
-        const currentStatus = String(o.status || 'NEW').toUpperCase();
-        const isDoneOrCancel = currentStatus === 'DONE' || currentStatus === 'CANCELLED';
-        const statusMeta = {
-          NEW: { label: 'BARU / MENUNGGU', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300' },
-          PROCESSING: { label: 'DITERIMA / DIPROSES', cls: 'bg-sky-500/15 text-sky-700 dark:text-sky-300' },
-          READY: { label: 'SIAP / DIKIRIM', cls: 'bg-violet-500/15 text-violet-700 dark:text-violet-300' },
-          DONE: { label: 'SELESAI', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' },
-          CANCELLED: { label: 'DIBATALKAN', cls: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' }
-        };
-        const stBadge = statusMeta[currentStatus] || statusMeta.NEW;
-        const safeId = escapeHtml(String(o.id ?? ''));
+      // 2. Donut Chart Pemisahan Metode Pembayaran
+      const donutCanvas = document.getElementById('paymentDonutCanvas');
+      const legendBox = document.getElementById('paymentBreakdownLegend');
+      if (donutCanvas && legendBox && !paymentChartMinimized) {
+        const segments = [
+          { label: 'Tunai (Laci)', val: m.drawerCashSales, color: '#10b981' },
+          { label: 'QRIS', val: m.qrisSalesTotal, color: '#0284c7' },
+          { label: 'Transfer Bank', val: m.transferSalesTotal, color: '#6366f1' },
+          { label: 'Kasbon', val: m.kasbonSalesTotal, color: '#f59e0b' }
+        ];
+        const sum = segments.reduce((s, x) => s + x.val, 0);
 
-        return `
-          <div class="dash-card p-3 space-y-2 text-[11px] border ${currentStatus === 'NEW' ? 'border-amber-500/40' : 'border-[var(--border-soft)]'}">
-            <div class="flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-black font-mono-num">${safeId}</span>
-                  <span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold ${stBadge.cls}">${stBadge.label}</span>
-                </div>
-                <div class="font-bold truncate mt-0.5">${escapeHtml(o.customerName || 'Pelanggan')} • <span class="text-[var(--text-muted)] font-mono-num">${escapeHtml(o.phone || '-')}</span></div>
-              </div>
-              <span class="font-black font-mono-num text-pink-600 dark:text-pink-400 shrink-0">${formatRp(o.total)}</span>
-            </div>
-            <div class="text-[10px] text-[var(--text-muted)]">${escapeHtml(o.address || '-')}</div>
-            <div class="p-2 rounded-lg dash-pill text-[10px]">${escapeHtml(itemsText || '-')}</div>
+        const dpr = window.devicePixelRatio || 1;
+        const rect = donutCanvas.getBoundingClientRect();
+        donutCanvas.width = Math.max(140, rect.width) * dpr;
+        donutCanvas.height = Math.max(140, rect.height) * dpr;
+        const ctx = donutCanvas.getContext('2d');
+        ctx.scale(dpr, dpr);
 
-            <!-- Tombol aksi cepat Terima / Proses / Siap / Selesai / Batal -->
-            <div class="flex flex-wrap items-center gap-1 pt-1">
-              ${currentStatus === 'NEW' ? `
-                <button type="button" disabled aria-disabled="true" title="Fungsi Terima / Proses dinonaktifkan" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold dash-pill opacity-50 cursor-not-allowed">
-                  🚫 Terima & Proses (Nonaktif)
-                </button>` : ''}
-              ${currentStatus === 'PROCESSING' ? `
-                <button type="button" onclick="updateOnlineOrderStatus('${safeId}', 'READY')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold btn-gradient">
-                  🚚 Siap / Kirim
-                </button>` : ''}
-              ${currentStatus === 'READY' ? `
-                <button type="button" onclick="updateOnlineOrderStatus('${safeId}', 'DONE')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold btn-gradient">
-                  ✅ Selesai
-                </button>` : ''}
-              ${!isDoneOrCancel ? `
-                <button type="button" onclick="updateOnlineOrderStatus('${safeId}', 'CANCELLED')" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold text-rose-600 dark:text-rose-400 dash-pill">
-                  ✕ Tolak / Batal
-                </button>` : ''}
-            </div>
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+        const radius = Math.min(cx, cy) - 10;
+        ctx.clearRect(0, 0, rect.width, rect.height);
 
-            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-[var(--border-soft)]">
-              <span class="text-[9.5px] text-[var(--text-muted)]">${formatDateTime(o.createdAt)} • ${escapeHtml(o.paymentMethod || 'QRIS')}</span>
-              <select aria-label="Status pesanan ${safeId}" onchange="updateOnlineOrderStatus('${safeId}', this.value)" class="dash-input px-2 py-0.5 text-[10px] font-extrabold">
-                ${['NEW', 'PROCESSING', 'READY', 'DONE', 'CANCELLED'].map(st => `<option value="${st}" ${currentStatus === st ? 'selected' : ''} ${st === 'PROCESSING' ? 'disabled' : ''}>${st === 'PROCESSING' ? 'PROCESSING (Nonaktif)' : st}</option>`).join('')}
-              </select>
-            </div>
-          </div>`;
-      }).join('');
-    }
-
-    function renderSalesTab() {
-      const tbody = document.getElementById('salesTableBody');
-      if (!tbody) return;
-      const chFilter = document.getElementById('salesChannelFilter')?.value || 'ALL';
-      const pmFilter = document.getElementById('salesPaymentFilter')?.value || 'ALL';
-
-      const rows = (cloudPayload.transactions || []).filter(t => {
-        if (!isWithinPeriod(t.createdAt)) return false;
-        if (chFilter !== 'ALL' && String(t.channel || 'POS').toUpperCase() !== chFilter) return false;
-        if (pmFilter !== 'ALL' && String(t.paymentMethod || 'CASH').toUpperCase() !== pmFilter) return false;
-        return matchesSearch(`${t.id} ${t.customerName} ${t.paymentMethod} ${t.channel}`);
-      });
-
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-[var(--text-muted)]">Belum ada transaksi pada filter ini.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map(t => {
-        const profit = (Number(t.total) || 0) - resolveTxHpp(t);
-        return `
-          <tr class="hover:bg-[var(--bg-subtle)]/50">
-            <td class="py-2 px-3 font-mono-num font-bold">${escapeHtml(t.id)}</td>
-            <td class="py-2 px-3 text-[10px] text-[var(--text-muted)]">${formatDateTime(t.createdAt)}</td>
-            <td class="py-2 px-3 font-semibold">${escapeHtml(t.customerName || 'Umum')}</td>
-            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-md dash-pill text-[9.5px] font-bold">${escapeHtml(t.channel || 'POS')}</span></td>
-            <td class="py-2 px-3"><span class="px-1.5 py-0.5 rounded-md dash-pill text-[9.5px] font-bold">${escapeHtml(t.paymentMethod || 'CASH')}</span></td>
-            <td class="py-2 px-3 text-right font-mono-num font-black text-pink-600 dark:text-pink-400">${formatRp(t.total)}</td>
-            <td class="py-2 px-3 text-right font-mono-num font-bold ${profit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatRp(profit)}</td>
-            <td class="py-2 px-3 text-center">
-              <button type="button" onclick="openTxDetailModal('${escapeHtml(t.id)}')" class="px-2 py-0.5 rounded-md dash-pill text-[10px] font-extrabold">Detail</button>
-            </td>
-          </tr>`;
-      }).join('');
-    }
-
-    function openTxDetailModal(txId) {
-      const tx = (cloudPayload.transactions || []).find(t => String(t.id) === String(txId));
-      if (!tx) return;
-
-      document.getElementById('txModalTitle').textContent = `Nota ${tx.id}`;
-      document.getElementById('txModalSubtitle').textContent = `${formatDateTime(tx.createdAt)} • ${tx.customerName || 'Umum'} • ${tx.paymentMethod || 'CASH'}`;
-
-      const txHpp = resolveTxHpp(tx);
-      const txNetProfit = (Number(tx.total) || 0) - txHpp;
-
-      const itemsHtml = (tx.items || []).length
-        ? (tx.items || []).map(it => `
-            <div class="flex items-center justify-between py-1.5 border-b border-[var(--border-soft)]">
-              <div>
-                <div class="font-bold">${escapeHtml(it.name)}</div>
-                <div class="text-[10px] text-[var(--text-muted)] font-mono-num">${formatNumber(it.qty)} × ${formatRp(it.price)}</div>
-              </div>
-              <div class="font-mono-num font-extrabold">${formatRp((Number(it.qty) || 1) * (Number(it.price) || 0))}</div>
-            </div>`).join('')
-        : `<div class="text-[var(--text-muted)] py-2">Rincian item tidak tersedia.</div>`;
-
-      document.getElementById('txModalBody').innerHTML = `
-        <div class="space-y-1">${itemsHtml}</div>
-        <div class="p-2.5 rounded-xl dash-pill space-y-1">
-          <div class="flex items-center justify-between font-black">
-            <span>Total Omzet Nota</span>
-            <span class="font-mono-num text-pink-600 dark:text-pink-400">${formatRp(tx.total)}</span>
-          </div>
-          <div class="flex items-center justify-between text-[10px] text-[var(--text-muted)]">
-            <span>Total HPP</span>
-            <span class="font-mono-num">${formatRp(txHpp)}</span>
-          </div>
-          <div class="flex items-center justify-between font-extrabold border-t border-[var(--border-soft)] pt-1">
-            <span>Laba Bersih (Omzet − HPP)</span>
-            <span class="font-mono-num ${txNetProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatRp(txNetProfit)}</span>
-          </div>
-        </div>`;
-
-      document.getElementById('txDetailModal')?.classList.remove('hidden');
-    }
-
-    function closeTxDetailModal() {
-      document.getElementById('txDetailModal')?.classList.add('hidden');
-    }
-
-    function renderCashflowTab(m) {
-      document.getElementById('cfTabDrawerNet').textContent = formatRp(m.drawerCashNet);
-      document.getElementById('cfTabDigitalNet').textContent = formatRp(m.digitalNet);
-
-      const rows = (cloudPayload.cashflow || []).filter(c => {
-        if (!isWithinPeriod(c.createdAt)) return false;
-        return matchesSearch(`${c.category} ${c.note} ${c.paymentMethod}`);
-      });
-
-      document.getElementById('cashflowCountBadge').textContent = `${rows.length} catatan`;
-      const tbody = document.getElementById('cashflowTableBody');
-      if (!tbody) return;
-
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-[var(--text-muted)]">Belum ada catatan arus kas.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map(c => {
-        const isIn = String(c.type || 'OUT').toUpperCase() === 'IN';
-        return `
-          <tr>
-            <td class="py-2 px-3 text-[10px] text-[var(--text-muted)]">${formatDateTime(c.createdAt)}</td>
-            <td class="py-2 px-3">
-              <span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold ${isIn ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}">
-                ${isIn ? 'MASUK' : 'KELUAR'}
-              </span>
-            </td>
-            <td class="py-2 px-3 font-mono-num text-[10px]">${escapeHtml(c.paymentMethod || 'CASH')}</td>
-            <td class="py-2 px-3">
-              <div class="font-bold">${escapeHtml(c.category || 'Umum')}</div>
-              <div class="text-[9.5px] text-[var(--text-muted)]">${escapeHtml(c.note || '')}</div>
-            </td>
-            <td class="py-2 px-3 text-right font-mono-num font-black ${isIn ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">
-              ${isIn ? '+' : '-'}${formatRp(c.amount)}
-            </td>
-          </tr>`;
-      }).join('');
-    }
-
-    function renderProductsTab() {
-      const tbody = document.getElementById('productsTableBody');
-      if (!tbody) return;
-      const filter = document.getElementById('productStockFilter')?.value || 'ALL';
-
-      const rows = (cloudPayload.products || []).filter(p => {
-        const stock = Number(p.stock) || 0;
-        const minStock = Number(p.minStock) || 5;
-        const isLow = stock <= minStock;
-        if (filter === 'LOW' && !isLow) return false;
-        if (filter === 'OK' && isLow) return false;
-        return matchesSearch(`${p.name} ${p.sku} ${p.category}`);
-      });
-
-      document.getElementById('productSummaryBadge').textContent = `${rows.length} item`;
-
-      if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-[var(--text-muted)]">Tidak ada produk sesuai filter.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = rows.map(p => {
-        const hpp = resolveProductUnitHpp(p);
-        const price = Number(p.price ?? p.sellPrice ?? p.hargaJual ?? p.harga_jual ?? 0) || 0;
-        const unitNetProfit = price - hpp;
-        const stock = Number(p.stock ?? p.stok ?? 0) || 0;
-        const minStock = Number(p.minStock ?? p.min_stock ?? 5) || 5;
-        const isLow = stock <= minStock;
-        return `
-          <tr>
-            <td class="py-2 px-3 font-bold">${escapeHtml(p.name)}</td>
-            <td class="py-2 px-3 font-mono-num text-[10px] text-[var(--text-muted)]">${escapeHtml(p.sku || '-')}</td>
-            <td class="py-2 px-3 text-[10px]">${escapeHtml(p.category || '-')}</td>
-            <td class="py-2 px-3 text-right font-mono-num">${formatRp(hpp)}</td>
-            <td class="py-2 px-3 text-right font-mono-num font-bold">${formatRp(price)}</td>
-            <td class="py-2 px-3 text-right font-mono-num font-extrabold ${unitNetProfit >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${formatRp(unitNetProfit)}</td>
-            <td class="py-2 px-3 text-right font-mono-num font-black">${formatNumber(stock)}</td>
-            <td class="py-2 px-3 text-center">
-              <span class="px-1.5 py-0.5 rounded-md text-[9.5px] font-extrabold ${isLow ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'}">
-                ${isLow ? 'MENIPIS' : 'AMAN'}
-              </span>
-            </td>
-          </tr>`;
-      }).join('');
-    }
-
-    function renderOpnameTab() {
-      const box = document.getElementById('opnameListContainer');
-      if (!box) return;
-      const list = cloudPayload.stockOpname || [];
-      document.getElementById('opnameCountBadge').textContent = `${list.length} sesi`;
-
-      if (!list.length) {
-        box.innerHTML = `<div class="col-span-full dash-card p-6 text-center text-xs text-[var(--text-muted)]">Belum ada riwayat stok opname.</div>`;
-        return;
-      }
-
-      box.innerHTML = list.map(op => `
-        <div class="dash-card p-3 space-y-1 text-[11px]">
-          <div class="flex items-center justify-between">
-            <span class="font-black font-mono-num">${escapeHtml(op.id)}</span>
-            <span class="text-[10px] text-[var(--text-muted)]">${formatDateTime(op.createdAt)}</span>
-          </div>
-          <div class="text-[10px]">Petugas: <b>${escapeHtml(op.auditor || '-')}</b> • Selisih item: <b class="font-mono-num">${formatNumber(op.diffItems)}</b></div>
-          <div class="text-[10px] text-[var(--text-muted)]">${escapeHtml(op.notes || '-')}</div>
-        </div>`).join('');
-    }
-
-    function renderCustomersTab() {
-      const custBox = document.getElementById('customersListContainer');
-      const suppBox = document.getElementById('suppliersListContainer');
-
-      const custs = (cloudPayload.customers || []).filter(c => matchesSearch(`${c.name} ${c.phone}`));
-      document.getElementById('customerCountBadge').textContent = `${custs.length}`;
-
-      custBox.innerHTML = custs.length
-        ? custs.map(c => `
-            <div class="p-2 rounded-xl dash-pill flex items-center justify-between gap-2 text-[10.5px]">
-              <div>
-                <div class="font-extrabold">${escapeHtml(c.name)}</div>
-                <div class="text-[9.5px] text-[var(--text-muted)] font-mono-num">${escapeHtml(c.phone || '-')} • Poin: ${formatNumber(c.points || 0)}</div>
-              </div>
-              <div class="text-right font-mono-num font-black ${(Number(c.debt) || 0) > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">
-                ${(Number(c.debt) || 0) > 0 ? 'Kasbon ' + formatRp(c.debt) : 'Lunas'}
-              </div>
-            </div>`).join('')
-        : `<div class="text-[10.5px] text-[var(--text-muted)] py-3 text-center">Belum ada data pelanggan.</div>`;
-
-      const supps = (cloudPayload.suppliers || []).filter(s => matchesSearch(`${s.name} ${s.contact}`));
-      document.getElementById('supplierCountBadge').textContent = `${supps.length}`;
-
-      suppBox.innerHTML = supps.length
-        ? supps.map(s => `
-            <div class="p-2 rounded-xl dash-pill flex items-center justify-between gap-2 text-[10.5px]">
-              <div>
-                <div class="font-extrabold">${escapeHtml(s.name)}</div>
-                <div class="text-[9.5px] text-[var(--text-muted)] font-mono-num">Jatuh tempo: ${escapeHtml(s.dueDate || '-')}</div>
-              </div>
-              <div class="font-mono-num font-black text-violet-600 dark:text-violet-400">${formatRp(s.debt)}</div>
-            </div>`).join('')
-        : `<div class="text-[10.5px] text-[var(--text-muted)] py-3 text-center">Tidak ada tagihan supplier.</div>`;
-    }
-
-    // =========================================================================
-    // CANVAS CHARTS
-    // =========================================================================
-    function renderCharts(m = null) {
-      const metrics = m || computeFilteredMetrics();
-      drawTrendBarChart(metrics);
-      drawPaymentDonutChart(metrics);
-    }
-
-    function drawTrendBarChart(metrics) {
-      if (prefs.trendChartMinimized) return;
-      const canvas = document.getElementById('trendBarChartCanvas');
-      if (!canvas) return;
-      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 4);
-      const rect = canvas.getBoundingClientRect();
-      const width = Math.max(240, Math.round(rect.width || canvas.parentElement.clientWidth || 380));
-      const height = Math.max(150, Math.round(rect.height || 176));
-
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.textRendering = 'geometricPrecision';
-      ctx.clearRect(0, 0, width, height);
-
-      const isDark = document.documentElement.classList.contains('dark') || resolveEffectiveTheme(prefs.theme) === 'dark';
-      const gridColor = isDark ? 'rgba(255,255,255,0.10)' : 'rgba(15,23,42,0.10)';
-      const labelColor = isDark ? '#cbd5e1' : '#475569';
-      const dayMap = {};
-      metrics.txs.forEach(t => {
-        const k = toLocalDateKey(t.createdAt) || 'Hari Ini';
-        if (!dayMap[k]) dayMap[k] = { omzet: 0, out: 0 };
-        dayMap[k].omzet += Number(t.total) || 0;
-      });
-      metrics.cfs.forEach(c => {
-        if (String(c.type || 'OUT').toUpperCase() === 'OUT') {
-          const k = toLocalDateKey(c.createdAt) || 'Hari Ini';
-          if (!dayMap[k]) dayMap[k] = { omzet: 0, out: 0 };
-          dayMap[k].out += Number(c.amount) || 0;
-        }
-      });
-
-      const keys = Object.keys(dayMap).sort().slice(-7);
-      if (!keys.length) {
-        ctx.fillStyle = labelColor;
-        ctx.font = '600 12px Inter, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('Belum ada data tren pada periode ini', Math.round(width / 2), Math.round(height / 2));
-        return;
-      }
-
-      const maxVal = Math.max(10000, ...keys.map(k => Math.max(dayMap[k].omzet, dayMap[k].out)));
-      const padL = 12;
-      const padR = 12;
-      const padT = 12;
-      const padB = 26;
-      const plotW = width - padL - padR;
-      const plotH = height - padT - padB;
-
-      ctx.strokeStyle = gridColor;
-      ctx.lineWidth = 1;
-      for (let i = 0; i <= 3; i++) {
-        const y = Math.round(padT + (plotH / 3) * i) + 0.5;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(width - padR, y);
-        ctx.stroke();
-      }
-
-      const slotW = plotW / keys.length;
-      const barW = Math.min(16, Math.max(7, Math.round(slotW * 0.25)));
-
-      keys.forEach((k, idx) => {
-        const centerX = Math.round(padL + slotW * (idx + 0.5));
-        const oH = Math.round((dayMap[k].omzet / maxVal) * plotH);
-        const cH = Math.round((dayMap[k].out / maxVal) * plotH);
-        const baseY = Math.round(padT + plotH);
-
-        ctx.fillStyle = '#e11d74';
-        ctx.fillRect(centerX - barW - 2, baseY - oH, barW, oH);
-
-        ctx.fillStyle = '#f43f5e';
-        ctx.fillRect(centerX + 2, baseY - cH, barW, cH);
-
-        ctx.fillStyle = labelColor;
-        ctx.font = '700 12px JetBrains Mono, monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText(k.slice(5), centerX, height - 7);
-      });
-    }
-
-    function drawPaymentDonutChart(metrics) {
-      if (prefs.paymentChartMinimized) return;
-      const canvas = document.getElementById('paymentDonutCanvas');
-      const legend = document.getElementById('paymentBreakdownLegend');
-      if (!canvas || !legend) return;
-
-      const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 2), 4);
-      const size = Math.round(Math.min(168, canvas.parentElement.clientWidth || 168));
-      canvas.width = Math.round(size * dpr);
-      canvas.height = Math.round(size * dpr);
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.textRendering = 'geometricPrecision';
-      ctx.clearRect(0, 0, size, size);
-
-      const segments = [
-        { label: 'Tunai Laci', val: metrics.cashSales, color: '#10b981' },
-        { label: 'QRIS', val: metrics.qrisSales, color: '#0284c7' },
-        { label: 'Transfer', val: metrics.transferSales, color: '#6366f1' },
-        { label: 'Kasbon', val: metrics.debtSales, color: '#f59e0b' }
-      ].filter(s => s.val > 0);
-
-      const total = segments.reduce((a, b) => a + b.val, 0);
-      const cx = size / 2;
-      const cy = size / 2;
-      const outerR = size * 0.43;
-      const innerR = size * 0.25;
-
-      if (total <= 0) {
-        ctx.strokeStyle = 'rgba(148,163,184,0.25)';
-        ctx.lineWidth = outerR - innerR;
-        ctx.beginPath();
-        ctx.arc(cx, cy, (outerR + innerR) / 2, 0, Math.PI * 2);
-        ctx.stroke();
-        legend.innerHTML = `<div class="text-[11px] text-[var(--text-muted)]">Belum ada transaksi pembayaran.</div>`;
-        return;
-      }
-
-      let startAngle = -Math.PI / 2;
-      segments.forEach(s => {
-        const slice = (s.val / total) * Math.PI * 2;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.arc(cx, cy, outerR, startAngle, startAngle + slice);
-        ctx.closePath();
-        ctx.fill();
-        startAngle += slice;
-      });
-
-      const isDark = document.documentElement.classList.contains('dark') || resolveEffectiveTheme(prefs.theme) === 'dark';
-      ctx.fillStyle = isDark ? '#111821' : '#ffffff';
-      ctx.beginPath();
-      ctx.arc(cx, cy, innerR, 0, Math.PI * 2);
-      ctx.fill();
-
-      legend.innerHTML = segments.map(s => {
-        const pct = Math.round((s.val / total) * 100);
-        return `
-          <div class="flex items-center justify-between gap-1.5 text-[11px]">
-            <span class="flex items-center gap-1.5 truncate font-bold">
-              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${s.color}"></span>
-              <span class="truncate">${escapeHtml(s.label)}</span>
-            </span>
-            <span class="font-mono-num font-extrabold shrink-0">${pct}%</span>
-          </div>`;
-      }).join('');
-    }
-
-    // =========================================================================
-    // INITIALIZATION
-    // =========================================================================
-    function initDashboard() {
-      loadPrefs();
-      loadSbConfig();
-      applyTheme();
-      applyTopHeaderCollapse();
-      applyStoreIdentity(sbConfig.storeName, sbConfig.storeTagline, sbConfig.storeLogo);
-
-      const pill = document.getElementById('activeStoreKeyPill');
-      if (pill) pill.textContent = sbConfig.storeKey || 'alhajj-store-01';
-
-      const autoChk = document.getElementById('autoSyncToggle');
-      if (autoChk) autoChk.checked = Boolean(sbConfig.autoSync);
-
-      setPeriodFilter(prefs.period || 'today');
-      switchMainTab(prefs.mainTab || 'overview');
-      setOnlineStatusFilter(prefs.onlineStatus || 'ALL');
-      applyChartMinimizeState();
-      try {
-        const cached = localStorage.getItem(STORAGE_KEYS.CACHE_PREFIX + (sbConfig.storeKey || 'alhajj-store-01'));
-        if (cached) {
-          cloudPayload = normalizePayload(JSON.parse(cached));
+        if (sum <= 0) {
+          ctx.strokeStyle = isDark ? '#1e293b' : '#e2e8f0';
+          ctx.lineWidth = 16;
+          ctx.beginPath();
+          ctx.arc(cx, cy, radius - 8, 0, Math.PI * 2);
+          ctx.stroke();
         } else {
-          loadSampleDataset();
+          let startAngle = -Math.PI / 2;
+          segments.forEach(seg => {
+            if (seg.val <= 0) return;
+            const slice = (seg.val / sum) * Math.PI * 2;
+            ctx.strokeStyle = seg.color;
+            ctx.lineWidth = 18;
+            ctx.beginPath();
+            ctx.arc(cx, cy, radius - 9, startAngle, startAngle + slice);
+            ctx.stroke();
+            startAngle += slice;
+          });
         }
-      } catch (e) {
-        loadSampleDataset();
+
+        legendBox.innerHTML = segments.map(seg => `
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="flex items-center gap-1.5 font-bold truncate">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${seg.color}"></span>
+              <span class="truncate">${seg.label}</span>
+            </span>
+            <span class="font-mono-num font-black shrink-0">${formatRp(seg.val)}</span>
+          </div>
+        `).join('');
       }
-
-      if (sbConfig.url && sbConfig.anonKey) {
-        document.getElementById('unconfiguredBanner')?.classList.add('hidden');
-        pullCloudData(false);
-      } else {
-        updateConnectionBadge('unconfigured', 'Demo');
-        document.getElementById('unconfiguredBanner')?.classList.remove('hidden');
-        renderDashboard();
-      }
-
-      handleAutoSyncToggle();
-
-      if (window.matchMedia) {
-        const mq = window.matchMedia('(prefers-color-scheme: dark)');
-        const onSysThemeChange = () => {
-          if (prefs.theme === 'auto') {
-            applyTheme();
-            renderCharts();
-          }
-        };
-        if (typeof mq.addEventListener === 'function') mq.addEventListener('change', onSysThemeChange);
-        else if (typeof mq.addListener === 'function') mq.addListener(onSysThemeChange);
-      }
-
-      window.addEventListener('resize', () => {
-        renderCharts();
-      });
     }
 
-    document.addEventListener('DOMContentLoaded', initDashboard);
+    window.addEventListener('resize', () => renderCharts());
+    window.addEventListener('DOMContentLoaded', () => {
+      initConfigAndData();
+      renderDashboard();
+    });
   </script>
 </body>
 </html>
