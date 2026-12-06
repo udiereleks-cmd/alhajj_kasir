@@ -263,80 +263,73 @@
           </div>
         </div>
 
-        <div class="relative w-36 sm:w-64 shrink-0">
-          <input id="globalSearchInput" type="search" oninput="renderDashboard()" placeholder="Cari nota, nama..." class="w-full dash-input pl-6 pr-2.5 py-1 text-[11px] font-medium" />
-          <span class="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] text-[var(--text-muted)] pointer-events-none">🔍</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <input id="globalSearchInput" type="search" oninput="renderDashboard()" placeholder="Cari nota, produk, pelanggan..." class="dash-input px-2.5 py-1 text-[11px] w-36 sm:w-56" />
         </div>
       </div>
     </div>
   </header>
 
-  <!-- MAIN CONTENT -->
-  <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-3.5 sm:pt-4 pb-14 space-y-3.5 sm:space-y-4">
-
-    <!-- UNCONFIGURED BANNER -->
-    <div id="unconfiguredBanner" class="hidden dash-card p-3 sm:p-3.5 border-l-4 border-l-amber-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-      <div class="space-y-0.5">
-        <div class="text-[11.5px] font-black text-amber-700 dark:text-amber-400">
-          ⚠️ Mode Demo / Lokal — Supabase Belum Terhubung
-        </div>
-        <p class="text-[10.5px] text-[var(--text-muted)]">
-          Buka <b>Setelan</b> untuk menghubungkan Supabase URL & Anon Key, atau muat data contoh untuk menguji pemisahan Uang Laci vs TF & QRIS.
-        </p>
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4 space-y-3 sm:space-y-4">
+    <!-- UNCONFIGURED CLOUD BANNER -->
+    <div id="unconfiguredBanner" class="hidden dash-card p-3 border border-amber-500/40 bg-amber-500/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2">
+        <span>☁️</span>
+        <span>Belum terhubung ke Supabase Cloud. Klik <b>Setelan</b> untuk mengisi URL & Anon Key, atau muat data contoh.</span>
       </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" onclick="openSupabaseModal()" class="px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold btn-gradient">
-          ⚡ Atur Supabase
-        </button>
-        <button type="button" onclick="loadSampleDataset()" class="px-3 py-1.5 rounded-xl text-[10.5px] font-extrabold dash-pill">
-          🧪 Muat Data Contoh
-        </button>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="loadSampleDataset()" class="px-2.5 py-1 rounded-lg dash-pill font-extrabold">🧪 Muat Data Contoh</button>
+        <button type="button" onclick="openSupabaseModal()" class="px-2.5 py-1 rounded-lg btn-gradient font-extrabold">⚙️ Hubungkan Cloud</button>
       </div>
     </div>
 
-    <!-- KPI GRID -->
-    <section class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3">
-      <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
+    <!-- KPI GRID (6 KOLOM SESUAI REKAP LAPORAN & KASIR) -->
+    <section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
+      <!-- 1. Uang Laci (Tunai) -->
+      <div class="dash-card p-3 sm:p-3.5 border border-emerald-500/35 flex flex-col justify-between gap-1.5">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Transaksi</span>
-          <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xs shrink-0">🧾</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-emerald-700 dark:text-emerald-400">Uang Laci</span>
+          <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs shrink-0">💵</span>
         </div>
-        <div class="my-0.5">
-          <div id="kpiTxCount" class="text-base sm:text-lg font-black font-mono-num leading-tight">0</div>
-          <div id="kpiOnlineCountSub" class="text-[10px] text-[var(--text-muted)] mt-0.5">Order online: 0</div>
+        <div class="my-0.5 min-w-0">
+          <div id="kpiDrawerCashNet" class="text-sm sm:text-base font-black font-mono-num text-emerald-600 dark:text-emerald-400 truncate leading-tight">Rp 0</div>
+          <div id="kpiDrawerCashHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Masuk: Rp 0 • Keluar: Rp 0</div>
         </div>
-        <button type="button" onclick="switchMainTab('sales')" class="text-[10px] font-extrabold text-sky-600 dark:text-sky-400 text-left hover:underline">
-          Lihat nota ›
-        </button>
+        <span class="text-[10px] text-[var(--text-muted)]">Kas tunai laci</span>
       </div>
 
+      <!-- 2. Non-Tunai (QRIS & TF) -->
+      <div class="dash-card p-3 sm:p-3.5 border border-sky-500/35 flex flex-col justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-sky-700 dark:text-sky-400">Non-Tunai</span>
+          <span class="w-6 h-6 rounded-lg bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xs shrink-0">📱</span>
+        </div>
+        <div class="my-0.5 min-w-0">
+          <div id="kpiNonCashTotal" class="text-sm sm:text-base font-black font-mono-num text-sky-600 dark:text-sky-400 truncate leading-tight">Rp 0</div>
+          <div id="kpiNonCashSplitHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">QRIS: Rp 0 • TF: Rp 0</div>
+        </div>
+        <span class="text-[10px] text-[var(--text-muted)]">QRIS & Transfer Bank</span>
+      </div>
+
+      <!-- 3. Total Omzet Jual & Transaksi -->
       <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Omzet</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Omzet Jual</span>
           <span class="w-6 h-6 rounded-lg bg-pink-500/15 text-pink-600 dark:text-pink-400 flex items-center justify-center text-xs shrink-0">💰</span>
         </div>
         <div class="my-0.5 min-w-0">
           <div id="kpiSalesOmzet" class="text-sm sm:text-base font-black font-mono-num text-pink-600 dark:text-pink-400 truncate leading-tight">Rp 0</div>
-          <div id="kpiHppHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">HPP: Rp 0</div>
+          <div id="kpiTxCountSub" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">0 nota • Online: 0</div>
         </div>
-        <span class="text-[10px] text-[var(--text-muted)]">Penjualan periode</span>
+        <button type="button" onclick="switchMainTab('sales')" class="text-[10px] font-extrabold text-pink-600 dark:text-pink-400 text-left hover:underline">
+          Lihat nota ›
+        </button>
       </div>
 
+      <!-- 4. Uang Keluar Kas -->
       <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Laba Bersih</span>
-          <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs shrink-0">✨</span>
-        </div>
-        <div class="my-0.5 min-w-0">
-          <div id="kpiNetProfit" class="text-sm sm:text-base font-black font-mono-num text-emerald-600 dark:text-emerald-400 truncate leading-tight">Rp 0</div>
-          <div id="kpiGrossProfitHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">Omzet − HPP − Keluar</div>
-        </div>
-        <span class="text-[10px] text-[var(--text-muted)]">Profit riil</span>
-      </div>
-
-      <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
-        <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Pengeluaran</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Uang Keluar</span>
           <span class="w-6 h-6 rounded-lg bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center text-xs shrink-0">💸</span>
         </div>
         <div class="my-0.5 min-w-0">
@@ -348,32 +341,32 @@
         </button>
       </div>
 
+      <!-- 5. Piutang Kasbon & Utang Supplier -->
       <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Piutang Kasbon</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Piutang / Utang</span>
           <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs shrink-0">📒</span>
         </div>
         <div class="my-0.5 min-w-0">
-          <div id="kpiReceivables" class="text-sm sm:text-base font-black font-mono-num text-amber-600 dark:text-amber-400 truncate leading-tight">Rp 0</div>
-          <div id="kpiDebtorCountHint" class="text-[10px] text-[var(--text-muted)] truncate mt-0.5">0 pelanggan kasbon</div>
+          <div id="kpiReceivableVal" class="text-xs sm:text-sm font-black font-mono-num text-amber-600 dark:text-amber-400 truncate leading-tight">Piutang: Rp 0</div>
+          <div id="kpiSupplierDebtVal" class="text-[10px] text-rose-600 dark:text-rose-400 font-mono-num font-bold truncate mt-0.5">Utang: Rp 0</div>
         </div>
-        <button type="button" onclick="switchMainTab('customers')" class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 text-left hover:underline">
-          Cek pelanggan ›
+        <button type="button" onclick="switchMainTab('debts')" class="text-[10px] font-extrabold text-amber-600 dark:text-amber-400 text-left hover:underline">
+          Cek kasbon ›
         </button>
       </div>
 
-      <div class="dash-card p-3 sm:p-3.5 flex flex-col justify-between gap-1.5">
+      <!-- 6. Laba Bersih Riil -->
+      <div class="dash-card p-3 sm:p-3.5 border border-[var(--accent-primary)]/35 flex flex-col justify-between gap-1.5">
         <div class="flex items-center justify-between gap-1">
-          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--text-muted)]">Utang Supplier</span>
-          <span class="w-6 h-6 rounded-lg bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center text-xs shrink-0">🚚</span>
+          <span class="text-[10px] font-extrabold uppercase tracking-wide text-[var(--accent-primary)]">Laba Bersih</span>
+          <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs shrink-0">✨</span>
         </div>
         <div class="my-0.5 min-w-0">
-          <div id="kpiSupplierDebt" class="text-sm sm:text-base font-black font-mono-num text-violet-600 dark:text-violet-400 truncate leading-tight">Rp 0</div>
-          <div id="kpiSupplierCountHint" class="text-[10px] text-[var(--text-muted)] truncate mt-0.5">0 tagihan supplier</div>
+          <div id="kpiNetProfit" class="text-sm sm:text-base font-black font-mono-num text-emerald-600 dark:text-emerald-400 truncate leading-tight">Rp 0</div>
+          <div id="kpiHppHint" class="text-[10px] text-[var(--text-muted)] font-mono-num truncate mt-0.5">HPP: Rp 0</div>
         </div>
-        <button type="button" onclick="switchMainTab('customers')" class="text-[10px] font-extrabold text-violet-600 dark:text-violet-400 text-left hover:underline">
-          Rincian utang ›
-        </button>
+        <span class="text-[10px] text-[var(--text-muted)]">Profit riil periode</span>
       </div>
     </section>
 
@@ -472,7 +465,7 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <h2 class="text-xs sm:text-sm font-extrabold">💳 Metode Pembayaran</h2>
-            <p class="text-[10px] text-[var(--text-muted)]">Tunai, QRIS, Transfer & Kasbon</p>
+            <p class="text-[10px] text-[var(--text-muted)]">Tunai, QRIS & Transfer Bank</p>
           </div>
           <button type="button" id="btnTogglePaymentChart" onclick="toggleChartCardMinimize('payment')" class="px-2 py-1 rounded-lg dash-pill text-[10.5px] font-extrabold flex items-center gap-1 shrink-0">
             <span id="paymentMinimizeIcon">−</span>
@@ -488,7 +481,7 @@
       </div>
     </section>
 
-    <!-- TABS -->
+    <!-- TABS (SESUAI STRUKTUR APLIKASI KASIR) -->
     <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" id="mainTabsNav">
       <button type="button" data-maintab="overview" onclick="switchMainTab('overview')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient shrink-0">
         📊 Ringkasan
@@ -502,6 +495,9 @@
       </button>
       <button type="button" data-maintab="cashflow" onclick="switchMainTab('cashflow')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0">
         💵 Arus Kas & Laci
+      </button>
+      <button type="button" data-maintab="debts" onclick="switchMainTab('debts')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0">
+        📒 Piutang & Utang
       </button>
       <button type="button" data-maintab="products" onclick="switchMainTab('products')" class="maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0">
         📦 Produk & Stok
@@ -555,8 +551,8 @@
             <option value="Semua">Semua Metode</option>
             <option value="Tunai">💵 Tunai (Laci)</option>
             <option value="QRIS">📱 QRIS</option>
-            <option value="Transfer">🏦 Transfer</option>
-            <option value="Kasbon">📝 Kasbon</option>
+            <option value="Transfer">🏦 Transfer Bank</option>
+            <option value="Kasbon">📝 Kasbon / Piutang</option>
           </select>
         </div>
         <div id="salesTransactionsList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
@@ -567,14 +563,34 @@
     <section id="tab-cashflow" class="tab-panel hidden space-y-2.5">
       <div class="dash-card p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-xs sm:text-sm font-extrabold">💵 Catatan Arus Kas (Uang Laci Tunai vs Rekening Non-Tunai)</h3>
+          <h3 class="text-xs sm:text-sm font-extrabold">💵 Catatan Arus Kas (Kas Laci Tunai vs Rekening / Non-Tunai)</h3>
           <select id="cashflowAccountFilter" onchange="renderDashboard()" class="dash-input px-2.5 py-1 text-[11px] font-extrabold">
             <option value="Semua">Semua Akun Kas</option>
-            <option value="Tunai">💵 Uang Laci (Tunai)</option>
-            <option value="NonTunai">📱 Rekening / QRIS / TF</option>
+            <option value="Tunai">💵 Kas Laci (Tunai)</option>
+            <option value="NonTunai">🏦 Rekening / QRIS / Non-Tunai</option>
           </select>
         </div>
         <div id="cashflowList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4B: PIUTANG KASBON & UTANG SUPPLIER -->
+    <section id="tab-debts" class="tab-panel hidden space-y-2.5">
+      <div class="dash-card p-3.5 space-y-3">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold">👤 Piutang Kasbon Pelanggan</h3>
+            <span id="debtsReceivableBadge" class="px-2.5 py-0.5 rounded-full dash-pill text-[10px] font-mono-num font-bold">Rp 0</span>
+          </div>
+          <div id="receivablesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        </div>
+        <div class="space-y-2 pt-2.5 border-t border-[var(--border-soft)]">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-extrabold">🚚 Utang Supplier / Kulakan</h3>
+            <span id="debtsSupplierBadge" class="px-2.5 py-0.5 rounded-full dash-pill text-[10px] font-mono-num font-bold">Rp 0</span>
+          </div>
+          <div id="supplierDebtsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        </div>
       </div>
     </section>
 
@@ -589,7 +605,13 @@
     <!-- TAB 6: STOK OPNAME -->
     <section id="tab-opname" class="tab-panel hidden space-y-2.5">
       <div class="dash-card p-3.5 space-y-2.5">
-        <h3 class="text-xs sm:text-sm font-extrabold">📋 Riwayat Mutasi Stok Opname (IN / OUT)</h3>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs sm:text-sm font-extrabold">📋 Riwayat Mutasi Stok Opname (IN / OUT)</h3>
+          <div id="opnameSummaryBadges" class="flex items-center gap-1.5 text-[10px] font-mono-num font-extrabold">
+            <span id="opnameInBadge" class="px-2 py-0.5 rounded-lg bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">IN: +0</span>
+            <span id="opnameOutBadge" class="px-2 py-0.5 rounded-lg bg-rose-500/15 text-rose-700 dark:text-rose-300">OUT: -0</span>
+          </div>
+        </div>
         <div id="opnameHistoryList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
     </section>
@@ -597,8 +619,8 @@
     <!-- TAB 7: PELANGGAN & POIN -->
     <section id="tab-customers" class="tab-panel hidden space-y-2.5">
       <div class="dash-card p-3.5 space-y-2.5">
-        <h3 class="text-xs sm:text-sm font-extrabold">👥 Pelanggan, Poin Loyalitas & Buku Kasbon / Utang Supplier</h3>
-        <div id="customersAndDebtsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
+        <h3 class="text-xs sm:text-sm font-extrabold">👥 Daftar Pelanggan & Poin Loyalitas</h3>
+        <div id="customersListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
       </div>
     </section>
 
@@ -662,8 +684,8 @@
       products: [],
       transactions: [],
       cashflow: [],
-      customers: [],
       supplierDebts: [],
+      customers: [],
       onlineOrders: [],
       opnameLogs: []
     };
@@ -675,7 +697,8 @@
     let paymentChartMinimized = false;
 
     // =========================================================================
-    // HELPER KLASIFIKASI PEMBAYARAN: UANG LACI (TUNAI) VS QRIS VS TRANSFER
+    // HELPER KLASIFIKASI PEMBAYARAN: UANG LACI (TUNAI) VS QRIS, TRANSFER & KASBON
+    // (Selaras 100% dengan fungsi classifyPaymentChannel di Al-HAJJ_kasir.pro)
     // =========================================================================
     function classifyPaymentChannel(rawMethod) {
       const m = String(rawMethod || '').trim().toLowerCase();
@@ -735,7 +758,6 @@
         cfg = { ...cfg, ...savedCfg };
       } catch (_) {}
 
-      // Baca juga konfigurasi lokal dari aplikasi kasir utama jika dibuka di browser yang sama
       try {
         const mainRaw = JSON.parse(localStorage.getItem(MAIN_POS_STORAGE_KEY) || 'null');
         if (mainRaw) {
@@ -746,7 +768,6 @@
         }
       } catch (_) {}
 
-      // Override dari parameter URL bila link dibagikan
       const params = new URLSearchParams(window.location.search);
       if (params.get('sb_url')) cfg.sbUrl = params.get('sb_url');
       if (params.get('sb_key')) cfg.sbKey = params.get('sb_key');
@@ -814,15 +835,12 @@
     function updateConnectionBadge() {
       const dot = document.getElementById('sbStatusDot');
       const lbl = document.getElementById('sbStatusLabel');
-      const cfgDot = document.getElementById('headerSavedConfigDot');
       if (cfg.sbUrl && cfg.sbKey) {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0';
         lbl.textContent = 'Cloud Live';
-        if (cfgDot) cfgDot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
       } else {
         dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0';
         lbl.textContent = 'Lokal';
-        if (cfgDot) cfgDot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500';
       }
     }
 
@@ -899,50 +917,49 @@
       storeData = {
         settings: { storeName: 'Al-HAJJ_kasir.pro (Demo)' },
         products: [
-          { id: 'p1', name: 'Beras Pandan Wangi 5kg', stock: 18, unit: 'sak', price: 72000, buyPrice: 64000 },
-          { id: 'p2', name: 'Minyak Goreng Kita 2L', stock: 4, unit: 'pouch', price: 35000, buyPrice: 31000 },
-          { id: 'p3', name: 'Gula Pasir Putih 1kg', stock: 25, unit: 'kg', price: 17500, buyPrice: 15500 },
-          { id: 'p4', name: 'Telur Ayam Negeri 1kg', stock: 3, unit: 'kg', price: 28500, buyPrice: 25500 }
+          { id: 'p1', name: 'Beras Pandan Wangi 5kg', category: 'Sembako', sku: '8991001', stock: 18, unit: 'sak', price: 72000, grosirPrice: 69500, buyPrice: 64000 },
+          { id: 'p2', name: 'Minyak Goreng Kita 2L', category: 'Sembako', sku: '8991002', stock: 4, unit: 'pouch', price: 35000, grosirPrice: 33500, buyPrice: 31000 },
+          { id: 'p3', name: 'Gula Pasir Putih 1kg', category: 'Sembako', sku: '8991003', stock: 25, unit: 'kg', price: 17500, grosirPrice: 16800, buyPrice: 15500 },
+          { id: 'p4', name: 'Telur Ayam Negeri 1kg', category: 'Sembako', sku: '8991004', stock: 3, unit: 'kg', price: 28500, grosirPrice: 27500, buyPrice: 25500 }
         ],
         transactions: [
-          { id: 't1', invoice: 'INV-1001', date: isoNow, customerName: 'Bu Siti Aminah', method: 'Tunai', total: 144000, cashPaid: 150000, items: [{ name: 'Beras Pandan Wangi 5kg', qty: 2, price: 72000, buyPrice: 64000 }] },
-          { id: 't2', invoice: 'INV-1002', date: isoNow, customerName: 'Pak Hendra', method: 'QRIS', total: 70000, cashPaid: 70000, items: [{ name: 'Minyak Goreng Kita 2L', qty: 2, price: 35000, buyPrice: 31000 }] },
-          { id: 't3', invoice: 'INV-1003', date: isoNow, customerName: 'Mbak Rina', method: 'Transfer', total: 85500, cashPaid: 85500, items: [{ name: 'Telur Ayam Negeri 1kg', qty: 3, price: 28500, buyPrice: 25500 }] },
-          { id: 't4', invoice: 'INV-1004', date: isoNow, customerName: 'Pak Budi', method: 'Kasbon', total: 50000, cashPaid: 10000, items: [{ name: 'Gula Pasir Putih 1kg', qty: 2, price: 17500, buyPrice: 15500 }] }
+          { id: 't1', invoiceNo: 'INV-100101', date: isoNow, cashierName: 'Kasir', customerName: 'Bu Siti Aminah', method: 'Tunai', subtotal: 144000, discount: 0, total: 144000, cashPaid: 150000, change: 6000, items: [{ name: 'Beras Pandan Wangi 5kg', qty: 2, price: 72000, buyPrice: 64000 }] },
+          { id: 't2', invoiceNo: 'INV-100102', date: isoNow, cashierName: 'Kasir', customerName: 'Pak Hendra', method: 'QRIS', subtotal: 70000, discount: 0, total: 70000, cashPaid: 70000, change: 0, items: [{ name: 'Minyak Goreng Kita 2L', qty: 2, price: 35000, buyPrice: 31000 }] },
+          { id: 't3', invoiceNo: 'INV-100103', date: isoNow, cashierName: 'Admin', customerName: 'Mbak Rina', method: 'Transfer', subtotal: 85500, discount: 0, total: 85500, cashPaid: 85500, change: 0, items: [{ name: 'Telur Ayam Negeri 1kg', qty: 3, price: 28500, buyPrice: 25500 }] },
+          { id: 't4', invoiceNo: 'INV-100104', date: isoNow, cashierName: 'Kasir', customerName: 'Pak Budi', method: 'Kasbon', subtotal: 35000, discount: 0, total: 35000, cashPaid: 10000, change: 0, items: [{ name: 'Gula Pasir Putih 1kg', qty: 2, price: 17500, buyPrice: 15500 }] }
         ],
         cashflow: [
           { id: 'c1', date: isoNow, type: 'in', account: 'Tunai', category: 'Modal Laci', amount: 200000, note: 'Modal awal laci kasir pagi' },
           { id: 'c2', date: isoNow, type: 'out', account: 'Tunai', category: 'Operasional', amount: 25000, note: 'Beli kantong plastik & lakban' },
           { id: 'c3', date: isoNow, type: 'out', account: 'Transfer', category: 'Kulakan', amount: 150000, note: 'Transfer kulakan air mineral' }
         ],
-        customers: [
-          { id: 'cu1', name: 'Pak Budi', phone: '08123456789', points: 25, debt: 40000 },
-          { id: 'cu2', name: 'Bu Siti Aminah', phone: '08521122334', points: 60, debt: 0 }
-        ],
         supplierDebts: [
-          { id: 'sd1', supplier: 'Agen Sembako Jaya', note: 'Faktur #FJ-88', amount: 500000, paid: 200000 }
+          { id: 'sd1', date: isoNow, supplierName: 'Agen Sembako Jaya', note: 'Faktur Kulakan Beras #88', amount: 500000, paidAmount: 200000, dueDate: getLocalDateKey(new Date(Date.now() + 5 * 86400000)) }
+        ],
+        customers: [
+          { id: 'cu1', name: 'Pak Budi', phone: '08123456789', notes: 'Jl. Melati No. 12', points: 25 },
+          { id: 'cu2', name: 'Bu Siti Aminah', phone: '08521122334', notes: 'Komplek Griya Asri', points: 60 }
         ],
         onlineOrders: [
-          { id: 'on1', date: isoNow, customerName: 'Ibu Dewi', customerPhone: '08134455667', status: 'Baru', paymentMethod: 'QRIS', total: 107000, items: [{ name: 'Beras Pandan Wangi 5kg', qty: 1 }, { name: 'Minyak Goreng Kita 2L', qty: 1 }] }
+          { id: 'on1', date: isoNow, customerName: 'Ibu Dewi', customerPhone: '08134455667', address: 'Jl. Veteran Blok B', status: 'Baru', paymentMethod: 'QRIS', total: 107000, items: [{ name: 'Beras Pandan Wangi 5kg', qty: 1 }, { name: 'Minyak Goreng Kita 2L', qty: 1 }] }
         ],
         opnameLogs: [
-          { id: 'op1', date: isoNow, type: 'IN', productName: 'Beras Pandan Wangi 5kg', qty: 10, reason: 'Kulakan pagi' }
+          { id: 'op1', date: isoNow, type: 'IN', productName: 'Beras Pandan Wangi 5kg', qty: 10, unitCost: 64000, reason: 'Kulakan pagi', stockAfter: 18 }
         ]
       };
       renderDashboard();
-      showToast('🧪 Data contoh dimuat — Uang Laci Tunai & QRIS/TF otomatis terpisah');
+      showToast('🧪 Data contoh dimuat — Selaras penuh dengan kolom Al-HAJJ_kasir.pro');
     }
 
     // =========================================================================
-    // FILTER PERIODE & TAB NAVIGASI
+    // FILTER PERIODE & NAVIGASI TAB UTAMA
     // =========================================================================
     function setPeriodFilter(period) {
       currentPeriod = period;
       document.querySelectorAll('.period-btn').forEach(btn => {
-        const active = btn.getAttribute('data-period') === period;
-        btn.className = active
-          ? 'period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient whitespace-nowrap'
-          : 'period-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill whitespace-nowrap';
+        const isActive = btn.getAttribute('data-period') === period;
+        btn.classList.toggle('btn-gradient', isActive);
+        btn.classList.toggle('dash-pill', !isActive);
       });
       const customBox = document.getElementById('customDateRangeBox');
       if (customBox) {
@@ -952,80 +969,102 @@
       renderDashboard();
     }
 
-    function switchMainTab(tab) {
-      currentTab = tab;
+    function switchMainTab(tabId) {
+      currentTab = tabId;
       document.querySelectorAll('.maintab-btn').forEach(btn => {
-        const active = btn.getAttribute('data-maintab') === tab;
-        btn.className = active
-          ? 'maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold btn-gradient shrink-0 flex items-center gap-1'
-          : 'maintab-btn px-2.5 py-1 rounded-lg text-[10.5px] font-extrabold dash-pill shrink-0 flex items-center gap-1';
+        const isActive = btn.getAttribute('data-maintab') === tabId;
+        btn.classList.toggle('btn-gradient', isActive);
+        btn.classList.toggle('dash-pill', !isActive);
       });
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-      document.getElementById('tab-' + tab)?.classList.remove('hidden');
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabId}`);
+      });
     }
 
-    function filterRecordsByPeriod(list) {
+    function filterRecordsByPeriod(records) {
+      const list = Array.isArray(records) ? records : [];
+      if (currentPeriod === 'all') return list;
+
       const now = new Date();
       const todayKey = getLocalDateKey(now);
-      return (list || []).filter(item => {
-        const d = parseSafeDate(item.date);
-        const dk = getLocalDateKey(d);
-        if (currentPeriod === 'today') return dk === todayKey;
-        if (currentPeriod === '7days') return (now - d) <= 7 * 86400000;
-        if (currentPeriod === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+
+      return list.filter(item => {
+        const itemDate = parseSafeDate(item.date);
+        const itemKey = getLocalDateKey(itemDate);
+
+        if (currentPeriod === 'today') {
+          return itemKey === todayKey;
+        }
+        if (currentPeriod === '7days') {
+          const sevenDaysAgo = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6);
+          return itemDate >= sevenDaysAgo;
+        }
+        if (currentPeriod === 'month') {
+          return itemDate.getFullYear() === now.getFullYear() && itemDate.getMonth() === now.getMonth();
+        }
         if (currentPeriod === 'custom') {
-          const s = document.getElementById('customStartDate')?.value;
-          const e = document.getElementById('customEndDate')?.value;
-          if (s && dk < s) return false;
-          if (e && dk > e) return false;
+          const startVal = document.getElementById('customStartDate')?.value;
+          const endVal = document.getElementById('customEndDate')?.value;
+          if (startVal && itemKey < startVal) return false;
+          if (endVal && itemKey > endVal) return false;
+          return true;
         }
         return true;
       });
     }
 
     // =========================================================================
-    // KALKULASI PEMISAHAN UANG LACI TUNAI VS QRIS & TRANSFER BANK
+    // KALKULASI PEMISAHAN UANG LACI TUNAI VS QRIS, TRANSFER & PIUTANG/UTANG
     // =========================================================================
     function computeSeparatedFinancials() {
-      const txs = filterRecordsByPeriod(storeData.transactions || []);
+      const allTxs = storeData.transactions || [];
+      const txs = filterRecordsByPeriod(allTxs);
       const cfs = filterRecordsByPeriod(storeData.cashflow || []);
 
       let totalOmzet = 0;
       let totalHpp = 0;
 
-      // Pemisahan Transaksi Penjualan
+      // Pemisahan Transaksi Penjualan (sesuai renderReportsModule & renderHomeDashboard di aplikasi kasir)
       let drawerCashSales = 0;
       let drawerCashTrxCount = 0;
       let qrisSalesTotal = 0;
       let transferSalesTotal = 0;
       let digitalTrxCount = 0;
-      let kasbonSalesTotal = 0;
+      let kasbonPeriodTotal = 0;
 
       txs.forEach(t => {
         const tot = Number(t.total || 0);
+        const paid = Number(t.cashPaid ?? tot);
         const ch = classifyPaymentChannel(t.method);
         totalOmzet += tot;
 
-        if (ch === 'cash') {
-          drawerCashSales += tot;
-          drawerCashTrxCount++;
-        } else if (ch === 'qris') {
+        if (ch === 'qris') {
           qrisSalesTotal += tot;
           digitalTrxCount++;
         } else if (ch === 'transfer') {
           transferSalesTotal += tot;
           digitalTrxCount++;
         } else if (ch === 'kasbon') {
-          const dpTunai = Number(t.cashPaid || 0);
-          drawerCashSales += dpTunai;
-          if (dpTunai > 0) drawerCashTrxCount++;
-          kasbonSalesTotal += Math.max(0, tot - dpTunai);
+          const dpCash = Math.min(tot, Math.max(0, paid));
+          drawerCashSales += dpCash;
+          kasbonPeriodTotal += Math.max(0, tot - dpCash);
+          if (dpCash > 0) drawerCashTrxCount++;
+        } else {
+          drawerCashSales += Math.min(tot, Math.max(0, paid));
+          drawerCashTrxCount++;
         }
 
         (t.items || []).forEach(it => {
           totalHpp += Number(it.buyPrice || 0) * Number(it.qty || 0);
         });
       });
+
+      // Total Piutang Kasbon Aktif & Utang Supplier Aktif (keseluruhan)
+      const receivableList = allTxs.filter(t => Math.max(0, (Number(t.total) || 0) - (Number(t.cashPaid) || 0)) > 0);
+      const totalReceivable = receivableList.reduce((s, t) => s + Math.max(0, (Number(t.total) || 0) - (Number(t.cashPaid) || 0)), 0);
+
+      const activeSupplierDebts = (storeData.supplierDebts || []).filter(d => Math.max(0, (Number(d.amount) || 0) - (Number(d.paidAmount) || 0)) > 0);
+      const totalSupplierDebt = activeSupplierDebts.reduce((s, d) => s + Math.max(0, (Number(d.amount) || 0) - (Number(d.paidAmount) || 0)), 0);
 
       // Pemisahan Arus Kas (Uang Laci Tunai vs Rekening Non-Tunai)
       let drawerCashIn = 0;
@@ -1049,48 +1088,36 @@
         }
       });
 
-      // Saldo Bersih Uang Tunai di Laci Kasir
-      const drawerCashNet = (drawerCashSales + drawerCashIn) - drawerCashOut;
-
-      // Saldo Bersih QRIS & Transfer Bank (Non-Tunai)
+      const drawerCashNet = Math.max(0, (drawerCashSales + drawerCashIn) - drawerCashOut);
       const digitalSalesTotal = qrisSalesTotal + transferSalesTotal;
       const digitalCashflowNet = digitalCashIn - digitalCashOut;
       const digitalNetTotal = digitalSalesTotal + digitalCashflowNet;
-
       const netProfit = (totalOmzet - totalHpp) - allCashOut;
-
-      const debtors = (storeData.customers || []).filter(c => Number(c.debt || 0) > 0);
-      const totalReceivables = debtors.reduce((s, c) => s + Number(c.debt || 0), 0);
-
-      const openSupDebts = (storeData.supplierDebts || []).filter(d => Number(d.amount || 0) > Number(d.paid || 0));
-      const totalSupplierDebt = openSupDebts.reduce((s, d) => s + Math.max(0, Number(d.amount || 0) - Number(d.paid || 0)), 0);
 
       return {
         txs,
         cfs,
+        receivableList,
+        activeSupplierDebts,
+        totalReceivable,
+        totalSupplierDebt,
+        kasbonPeriodTotal,
         totalOmzet,
         totalHpp,
         netProfit,
         allOtherCashIn,
         allCashOut,
-        totalReceivables,
-        debtorCount: debtors.length,
-        totalSupplierDebt,
-        supDebtCount: openSupDebts.length,
-        // Laci Tunai
         drawerCashNet,
         drawerCashSales,
         drawerCashIn,
         drawerCashOut,
         drawerCashTrxCount,
-        // Non-Tunai (QRIS & Transfer)
         digitalNetTotal,
         digitalSalesTotal,
         qrisSalesTotal,
         transferSalesTotal,
         digitalCashflowNet,
-        digitalTrxCount,
-        kasbonSalesTotal
+        digitalTrxCount
       };
     }
 
@@ -1103,18 +1130,24 @@
       const onlineOrders = storeData.onlineOrders || [];
       const newOnlineCount = onlineOrders.filter(o => o.status === 'Baru').length;
 
-      // KPI Top Cards
-      document.getElementById('kpiTxCount').textContent = m.txs.length;
-      document.getElementById('kpiOnlineCountSub').textContent = `Order online: ${onlineOrders.length}`;
+      // 6 KPI Top Cards (Selaras dengan Laporan Keuangan Al-HAJJ_kasir.pro)
+      document.getElementById('kpiDrawerCashNet').textContent = formatRp(m.drawerCashNet);
+      document.getElementById('kpiDrawerCashHint').textContent = `Masuk: ${formatRp(m.drawerCashSales + m.drawerCashIn)} • Keluar: ${formatRp(m.drawerCashOut)}`;
+
+      document.getElementById('kpiNonCashTotal').textContent = formatRp(m.digitalSalesTotal);
+      document.getElementById('kpiNonCashSplitHint').textContent = `QRIS: ${formatRp(m.qrisSalesTotal)} • TF: ${formatRp(m.transferSalesTotal)}`;
+
       document.getElementById('kpiSalesOmzet').textContent = formatRp(m.totalOmzet);
-      document.getElementById('kpiHppHint').textContent = `HPP: ${formatRp(m.totalHpp)}`;
-      document.getElementById('kpiNetProfit').textContent = formatRp(m.netProfit);
+      document.getElementById('kpiTxCountSub').textContent = `${m.txs.length} nota • Online: ${onlineOrders.length}`;
+
       document.getElementById('kpiCashOut').textContent = formatRp(m.allCashOut);
       document.getElementById('kpiCashInHint').textContent = `Masuk lain: ${formatRp(m.allOtherCashIn)}`;
-      document.getElementById('kpiReceivables').textContent = formatRp(m.totalReceivables);
-      document.getElementById('kpiDebtorCountHint').textContent = `${m.debtorCount} pelanggan kasbon`;
-      document.getElementById('kpiSupplierDebt').textContent = formatRp(m.totalSupplierDebt);
-      document.getElementById('kpiSupplierCountHint').textContent = `${m.supDebtCount} tagihan supplier`;
+
+      document.getElementById('kpiReceivableVal').textContent = `Piutang: ${formatRp(m.totalReceivable)}`;
+      document.getElementById('kpiSupplierDebtVal').textContent = `Utang: ${formatRp(m.totalSupplierDebt)}`;
+
+      document.getElementById('kpiNetProfit').textContent = formatRp(m.netProfit);
+      document.getElementById('kpiHppHint').textContent = `HPP: ${formatRp(m.totalHpp)}`;
 
       // Kartu Pemisahan 1: Uang Tunai di Laci Kasir
       document.getElementById('drawerCashNetRp').textContent = formatRp(m.drawerCashNet);
@@ -1143,7 +1176,7 @@
         ? onlineOrders.slice(0, 5).map(o => `
           <div class="dash-pill p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
-              <div class="font-extrabold truncate">${escapeHtml(o.customerName)}</div>
+              <div class="font-extrabold truncate">${escapeHtml(o.customerName)} ${o.customerPhone ? `(${escapeHtml(o.customerPhone)})` : ''}</div>
               <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(o.date)} • ${escapeHtml(o.paymentMethod || 'Tunai')}</div>
             </div>
             <div class="text-right shrink-0">
@@ -1164,7 +1197,7 @@
           </div>`).join('')
         : '<div class="text-xs text-emerald-600 font-bold py-3 text-center">✅ Semua stok produk aman (> 5).</div>';
 
-      // Tab 2: Pesanan Online
+      // Tab 2: Pesanan Online (kolom: customerName, customerPhone, address, status, paymentMethod, items, total)
       document.getElementById('onlineOrdersGrid').innerHTML = onlineOrders.length
         ? onlineOrders.map(o => `
           <div class="dash-pill p-3 rounded-xl space-y-1.5 text-xs">
@@ -1172,49 +1205,55 @@
               <span class="font-extrabold truncate">${escapeHtml(o.customerName)} (${escapeHtml(o.customerPhone || '-')})</span>
               <span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-pink-500/15 text-pink-600">${escapeHtml(o.status)}</span>
             </div>
+            ${o.address ? `<div class="text-[10px] text-[var(--text-muted)] truncate">📍 ${escapeHtml(o.address)}</div>` : ''}
             <div class="text-[10.5px] text-[var(--text-muted)]">${(o.items || []).map(i => `${i.qty}x ${i.name}`).join(', ')}</div>
             <div class="flex items-center justify-between pt-1 border-t border-[var(--border-soft)]">
-              <span class="text-[10px] font-extrabold">${classifyPaymentChannel(o.paymentMethod) === 'qris' ? '📱 QRIS' : '💵 Tunai'}</span>
+              <span class="text-[10px] font-extrabold">${classifyPaymentChannel(o.paymentMethod) === 'qris' ? '📱 QRIS' : '💵 Tunai'} • ${formatDateTimeId(o.date)}</span>
               <span class="font-mono-num font-black text-pink-600 dark:text-pink-400">${formatRp(o.total)}</span>
             </div>
           </div>`).join('')
         : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada pesanan online masuk.</div>';
 
-      // Tab 3: Nota Penjualan (Filter Tunai / QRIS / Transfer / Kasbon)
+      // Tab 3: Nota Penjualan (kolom: invoiceNo / invoice, customerName, cashierName, method, items, subtotal, discount, total, cashPaid)
       const salesFilter = document.getElementById('salesMethodFilter')?.value || 'Semua';
       const filteredSales = m.txs.filter(t => {
         const ch = classifyPaymentChannel(t.method);
+        const invCode = t.invoiceNo || t.invoice || '';
         const matchMethod = salesFilter === 'Semua' ||
           (salesFilter === 'Tunai' && ch === 'cash') ||
           (salesFilter === 'QRIS' && ch === 'qris') ||
           (salesFilter === 'Transfer' && ch === 'transfer') ||
           (salesFilter === 'Kasbon' && ch === 'kasbon');
-        const matchQ = !q || (t.invoice || '').toLowerCase().includes(q) || (t.customerName || '').toLowerCase().includes(q);
+        const matchQ = !q || invCode.toLowerCase().includes(q) || (t.customerName || '').toLowerCase().includes(q) || (t.items || []).some(i => (i.name || '').toLowerCase().includes(q));
         return matchMethod && matchQ;
       });
 
       document.getElementById('salesTransactionsList').innerHTML = filteredSales.length
         ? filteredSales.map(t => {
           const ch = classifyPaymentChannel(t.method);
+          const invCode = t.invoiceNo || t.invoice || 'INV';
           const badgeCls = ch === 'cash'
             ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-            : (ch === 'qris' ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
-              : (ch === 'transfer' ? 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300' : 'bg-amber-500/15 text-amber-700'));
+            : (ch === 'qris'
+              ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300'
+              : (ch === 'kasbon' ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300' : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'));
+          const itemSummary = (t.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
           return `
-            <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
-              <div class="min-w-0">
-                <div class="font-extrabold truncate">${escapeHtml(t.invoice)} • ${escapeHtml(t.customerName || 'Pelanggan Umum')}</div>
-                <div class="text-[10px] text-[var(--text-muted)] flex items-center gap-1.5 mt-0.5">
-                  <span>${formatDateTimeId(t.date)}</span>
-                  <span class="px-1.5 py-0.2 rounded font-extrabold ${badgeCls}">${escapeHtml(t.method || 'Tunai')}</span>
-                </div>
+            <div class="dash-pill p-3 rounded-xl space-y-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div class="font-extrabold truncate">${escapeHtml(invCode)} • ${escapeHtml(t.customerName || 'Pelanggan Umum')}</div>
+                <div class="font-mono-num font-black text-pink-600 dark:text-pink-400 shrink-0">${formatRp(t.total)}</div>
               </div>
-              <div class="font-mono-num font-black text-pink-600 dark:text-pink-400 shrink-0">${formatRp(t.total)}</div>
+              ${itemSummary ? `<div class="text-[10.5px] text-[var(--text-muted)] truncate">${escapeHtml(itemSummary)}</div>` : ''}
+              <div class="text-[10px] text-[var(--text-muted)] flex items-center justify-between gap-1.5 pt-0.5">
+                <span>${formatDateTimeId(t.date)} ${t.cashierName ? `• ${escapeHtml(t.cashierName)}` : ''}</span>
+                <span class="px-1.5 py-0.2 rounded font-extrabold ${badgeCls}">${escapeHtml(t.method || 'Tunai')}</span>
+              </div>
             </div>`;
         }).join('')
         : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Tidak ada nota penjualan pada filter ini.</div>';
 
-      // Tab 4: Arus Kas & Laci
+      // Tab 4: Arus Kas & Laci (kolom: note, category, account, type, amount, date)
       const cfFilter = document.getElementById('cashflowAccountFilter')?.value || 'Semua';
       const filteredCf = m.cfs.filter(c => {
         const ch = classifyPaymentChannel(c.account || 'Tunai');
@@ -1232,7 +1271,7 @@
             <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
               <div class="min-w-0">
                 <div class="font-extrabold truncate">${escapeHtml(c.note)}</div>
-                <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(c.date)} • ${escapeHtml(c.category)} • <b>${ch === 'cash' ? '💵 Uang Laci' : '📱 Non-Tunai'}</b></div>
+                <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(c.date)} • ${escapeHtml(c.category || 'Operasional')} • <b>${ch === 'cash' ? '💵 Kas Laci (Tunai)' : '🏦 Rekening / Non-Tunai'}</b></div>
               </div>
               <span class="font-mono-num font-black shrink-0 ${c.type === 'in' ? 'text-emerald-600' : 'text-rose-600'}">
                 ${c.type === 'in' ? '+' : '-'}${formatRp(c.amount)}
@@ -1241,14 +1280,52 @@
         }).join('')
         : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Tidak ada catatan arus kas pada filter ini.</div>';
 
-      // Tab 5: Produk & Stok
-      const filteredProds = (storeData.products || []).filter(p => !q || (p.name || '').toLowerCase().includes(q));
+      // Tab 4B: Piutang Kasbon & Utang Supplier
+      document.getElementById('debtsReceivableBadge').textContent = formatRp(m.totalReceivable);
+      document.getElementById('debtsSupplierBadge').textContent = formatRp(m.totalSupplierDebt);
+
+      document.getElementById('receivablesGrid').innerHTML = m.receivableList.length
+        ? m.receivableList.map(t => {
+          const invCode = t.invoiceNo || t.invoice || 'INV';
+          const sisa = Math.max(0, (Number(t.total) || 0) - (Number(t.cashPaid) || 0));
+          return `
+            <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">👤 ${escapeHtml(t.customerName || 'Pelanggan')} (${escapeHtml(invCode)})</div>
+                <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(t.date)} • Total: ${formatRp(t.total)} • DP: ${formatRp(t.cashPaid || 0)}</div>
+              </div>
+              <span class="font-mono-num font-black text-amber-600 dark:text-amber-400 shrink-0">${formatRp(sisa)}</span>
+            </div>`;
+        }).join('')
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-4">✅ Tidak ada piutang kasbon pelanggan yang belum lunas.</div>';
+
+      document.getElementById('supplierDebtsGrid').innerHTML = m.activeSupplierDebts.length
+        ? m.activeSupplierDebts.map(d => {
+          const sisa = Math.max(0, (Number(d.amount) || 0) - (Number(d.paidAmount) || 0));
+          return `
+            <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-extrabold truncate">🚚 ${escapeHtml(d.supplierName || 'Supplier')}</div>
+                <div class="text-[10px] text-[var(--text-muted)] truncate">${escapeHtml(d.note || '-')} ${d.dueDate ? `• Tempo: ${escapeHtml(d.dueDate)}` : ''}</div>
+              </div>
+              <span class="font-mono-num font-black text-rose-600 dark:text-rose-400 shrink-0">${formatRp(sisa)}</span>
+            </div>`;
+        }).join('')
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-4">✅ Tidak ada utang supplier aktif.</div>';
+
+      // Tab 5: Produk & Stok (kolom: name, category, sku, price, grosirPrice, buyPrice, stock, unit)
+      const filteredProds = (storeData.products || []).filter(p =>
+        !q || (p.name || '').toLowerCase().includes(q) || (p.category || '').toLowerCase().includes(q) || (p.sku || '').toLowerCase().includes(q)
+      );
       document.getElementById('productsStockGrid').innerHTML = filteredProds.length
         ? filteredProds.map(p => `
           <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-extrabold truncate">${escapeHtml(p.name)}</div>
-              <div class="font-mono-num text-[11px] font-bold text-pink-600 dark:text-pink-400">${formatRp(p.price)}</div>
+              <div class="text-[10px] text-[var(--text-muted)] truncate">${escapeHtml(p.category || 'Sembako')} ${p.sku ? `• ${escapeHtml(p.sku)}` : ''}</div>
+              <div class="font-mono-num text-[11px] font-bold text-pink-600 dark:text-pink-400 mt-0.5">
+                Ecer: ${formatRp(p.price)} ${Number(p.grosirPrice) > 0 ? `<span class="text-emerald-600 dark:text-emerald-400 text-[10px]">• Grosir: ${formatRp(p.grosirPrice)}</span>` : ''}
+              </div>
             </div>
             <span class="font-mono-num font-black ${Number(p.stock) <= 5 ? 'text-amber-600' : 'text-emerald-600'} shrink-0">
               ${p.stock} ${escapeHtml(p.unit || 'pcs')}
@@ -1256,42 +1333,39 @@
           </div>`).join('')
         : '<div class="col-span-full text-xs text-center text-[var(--text-muted)] py-5">Belum ada data produk.</div>';
 
-      // Tab 6: Stok Opname
-      document.getElementById('opnameHistoryList').innerHTML = (storeData.opnameLogs || []).length
-        ? storeData.opnameLogs.map(l => `
+      // Tab 6: Stok Opname (kolom: type, productName, qty, unitCost, reason, stockAfter, date)
+      const opLogs = storeData.opnameLogs || [];
+      const opTotalIn = opLogs.filter(l => l.type === 'IN').reduce((s, l) => s + (Number(l.qty) || 0), 0);
+      const opTotalOut = opLogs.filter(l => l.type === 'OUT').reduce((s, l) => s + (Number(l.qty) || 0), 0);
+      document.getElementById('opnameInBadge').textContent = `IN: +${opTotalIn}`;
+      document.getElementById('opnameOutBadge').textContent = `OUT: -${opTotalOut}`;
+
+      document.getElementById('opnameHistoryList').innerHTML = opLogs.length
+        ? opLogs.map(l => `
           <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-extrabold truncate">[${escapeHtml(l.type)}] ${escapeHtml(l.productName)}</div>
-              <div class="text-[10px] text-[var(--text-muted)]">${formatDateTimeId(l.date)} • ${escapeHtml(l.reason || '-')}</div>
+              <div class="text-[10px] text-[var(--text-muted)] truncate">
+                ${formatDateTimeId(l.date)} • ${escapeHtml(l.reason || '-')} ${l.stockAfter !== undefined ? `• Akhir: ${l.stockAfter}` : ''}
+              </div>
             </div>
-            <span class="font-mono-num font-black ${l.type === 'IN' ? 'text-emerald-600' : 'text-rose-600'}">${l.type === 'IN' ? '+' : '-'}${l.qty}</span>
+            <span class="font-mono-num font-black ${l.type === 'IN' ? 'text-emerald-600' : 'text-rose-600'} shrink-0">${l.type === 'IN' ? '+' : '-'}${l.qty}</span>
           </div>`).join('')
         : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada riwayat stok opname.</div>';
 
-      // Tab 7: Pelanggan & Utang
-      const custCards = [
-        ...(storeData.customers || []).map(c => `
+      // Tab 7: Pelanggan & Poin (kolom: name, phone, notes, points)
+      const filteredCusts = (storeData.customers || []).filter(c =>
+        !q || (c.name || '').toLowerCase().includes(q) || (c.phone || '').toLowerCase().includes(q) || (c.notes || '').toLowerCase().includes(q)
+      );
+      document.getElementById('customersListGrid').innerHTML = filteredCusts.length
+        ? filteredCusts.map(c => `
           <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs">
-            <div>
-              <div class="font-extrabold">👤 ${escapeHtml(c.name)}</div>
-              <div class="text-[10px] text-[var(--text-muted)]">⭐ ${c.points || 0} Poin ${Number(c.debt || 0) > 0 ? `• Kasbon: <b class="text-amber-600">${formatRp(c.debt)}</b>` : ''}</div>
+            <div class="min-w-0">
+              <div class="font-extrabold truncate">👤 ${escapeHtml(c.name)}</div>
+              <div class="text-[10px] text-[var(--text-muted)] truncate">⭐ ${c.points || 0} Poin ${c.phone ? `• ${escapeHtml(c.phone)}` : ''} ${c.notes ? `• ${escapeHtml(c.notes)}` : ''}</div>
             </div>
-          </div>`),
-        ...(storeData.supplierDebts || []).map(d => {
-          const rem = Math.max(0, Number(d.amount || 0) - Number(d.paid || 0));
-          return `
-            <div class="dash-pill p-3 rounded-xl flex items-center justify-between gap-2 text-xs border-l-4 border-l-violet-500">
-              <div>
-                <div class="font-extrabold">🚚 ${escapeHtml(d.supplier)}</div>
-                <div class="text-[10px] text-[var(--text-muted)]">${escapeHtml(d.note || '-')}</div>
-              </div>
-              <span class="font-mono-num font-black text-violet-600">${rem > 0 ? formatRp(rem) : 'LUNAS'}</span>
-            </div>`;
-        })
-      ];
-      document.getElementById('customersAndDebtsGrid').innerHTML = custCards.length
-        ? custCards.join('')
-        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada data pelanggan atau utang supplier.</div>';
+          </div>`).join('')
+        : '<div class="md:col-span-2 text-xs text-center text-[var(--text-muted)] py-5">Belum ada data pelanggan.</div>';
 
       renderCharts(m);
     }
@@ -1341,13 +1415,21 @@
           const hSales = (d.daySales / maxVal) * chartH;
           ctx.fillStyle = '#e11d74';
           ctx.beginPath();
-          ctx.roundRect(xCenter - barW - 2, padT + chartH - hSales, barW, Math.max(2, hSales), 4);
+          if (ctx.roundRect) {
+            ctx.roundRect(xCenter - barW - 2, padT + chartH - hSales, barW, Math.max(2, hSales), 4);
+          } else {
+            ctx.rect(xCenter - barW - 2, padT + chartH - hSales, barW, Math.max(2, hSales));
+          }
           ctx.fill();
 
           const hOut = (d.dayOut / maxVal) * chartH;
           ctx.fillStyle = '#f43f5e';
           ctx.beginPath();
-          ctx.roundRect(xCenter + 2, padT + chartH - hOut, barW, Math.max(2, hOut), 4);
+          if (ctx.roundRect) {
+            ctx.roundRect(xCenter + 2, padT + chartH - hOut, barW, Math.max(2, hOut), 4);
+          } else {
+            ctx.rect(xCenter + 2, padT + chartH - hOut, barW, Math.max(2, hOut));
+          }
           ctx.fill();
 
           ctx.fillStyle = labelColor;
@@ -1356,8 +1438,7 @@
           ctx.fillText(d.label, xCenter, h - 6);
         });
       }
-
-      // 2. Donut Chart Pemisahan Metode Pembayaran
+      // 2. Donut Chart Pemisahan Metode Pembayaran (Tunai, QRIS, Transfer Bank, Kasbon)
       const donutCanvas = document.getElementById('paymentDonutCanvas');
       const legendBox = document.getElementById('paymentBreakdownLegend');
       if (donutCanvas && legendBox && !paymentChartMinimized) {
@@ -1365,7 +1446,7 @@
           { label: 'Tunai (Laci)', val: m.drawerCashSales, color: '#10b981' },
           { label: 'QRIS', val: m.qrisSalesTotal, color: '#0284c7' },
           { label: 'Transfer Bank', val: m.transferSalesTotal, color: '#6366f1' },
-          { label: 'Kasbon', val: m.kasbonSalesTotal, color: '#f59e0b' }
+          { label: 'Kasbon / Piutang', val: m.kasbonPeriodTotal, color: '#f59e0b' }
         ];
         const sum = segments.reduce((s, x) => s + x.val, 0);
 
@@ -1385,7 +1466,7 @@
           ctx.strokeStyle = isDark ? '#1e293b' : '#e2e8f0';
           ctx.lineWidth = 16;
           ctx.beginPath();
-          ctx.arc(cx, cy, radius - 8, 0, Math.PI * 2);
+          ctx.arc(cx, cy, Math.max(10, radius - 8), 0, Math.PI * 2);
           ctx.stroke();
         } else {
           let startAngle = -Math.PI / 2;
@@ -1395,7 +1476,7 @@
             ctx.strokeStyle = seg.color;
             ctx.lineWidth = 18;
             ctx.beginPath();
-            ctx.arc(cx, cy, radius - 9, startAngle, startAngle + slice);
+            ctx.arc(cx, cy, Math.max(10, radius - 9), startAngle, startAngle + slice);
             ctx.stroke();
             startAngle += slice;
           });
@@ -1414,10 +1495,10 @@
     }
 
     window.addEventListener('resize', () => renderCharts());
-    window.addEventListener('DOMContentLoaded', () => {
+    window.onload = function () {
       initConfigAndData();
       renderDashboard();
-    });
+    };
   </script>
 </body>
 </html>
